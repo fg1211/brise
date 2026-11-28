@@ -1,0 +1,354 @@
+import QtQuick
+
+Rectangle {
+    id: sidebar
+    property var searchOverlay: null
+    width: Theme.sidebarWidth
+    height: parent ? parent.height : 0
+    color: "transparent"
+    z: 10
+
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0; color: Theme.day ? "#d3fbfffe" : "#cc0e1f2b" }
+            GradientStop { position: 1; color: Theme.day ? "#a0eef8f5" : "#a808121b" }
+        }
+    }
+    Rectangle {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.topMargin: 24
+        anchors.bottomMargin: 24
+        width: 2
+        color: Theme.accent
+        opacity: 0.35
+    }
+    Rectangle {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 1
+        color: Theme.line
+    }
+
+    Item {
+        id: inner
+        anchors.fill: parent
+        anchors.topMargin: sidebar.height > 780 ? 20 : 12
+        anchors.leftMargin: 15
+        anchors.rightMargin: 15
+
+        Rectangle {
+            id: searchButton
+            anchors.top: parent.top
+            width: parent.width
+            height: 38
+            radius: 11
+            color: Theme.day ? "#05ffffff" : "#05ffffff"
+            border.width: 1
+            border.color: Theme.lineStrong
+            border.style: Qt.DashLine
+            Row {
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 9
+                UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "search"; iconSize: 15 }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: brise.tr("Ort hinzufügen")
+                    color: Theme.text3
+                    font.pixelSize: 12
+                }
+            }
+            Rectangle {
+                anchors.right: parent.right
+                anchors.rightMargin: 9
+                anchors.verticalCenter: parent.verticalCenter
+                width: 17
+                height: 17
+                radius: 5
+                color: Theme.panelSoft
+                Text {
+                    anchors.centerIn: parent
+                    text: "+"
+                    color: Theme.text3
+                    font.pixelSize: 11
+                }
+            }
+            MouseArea { anchors.fill: parent; onClicked: searchOverlay.open() }
+        }
+
+        Item {
+            id: heading
+            anchors.top: searchButton.bottom
+            anchors.topMargin: 22
+            anchors.left: parent.left
+            anchors.leftMargin: 2
+            anchors.right: parent.right
+            anchors.rightMargin: 2
+            height: 18
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: brise.tr("Deine Orte").toUpperCase()
+                color: Theme.text3
+                font.pixelSize: 10
+                font.weight: Font.DemiBold
+                font.letterSpacing: 1.1
+            }
+            Rectangle {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: 20 + String(brise.favoriteList.length).length * 5
+                height: 18
+                radius: 99
+                color: Theme.panelSoft
+                Text {
+                    anchors.centerIn: parent
+                    text: brise.favoriteList.length
+                    color: Theme.text3
+                    font.pixelSize: 9.5
+                    font.weight: Font.DemiBold
+                }
+            }
+        }
+
+        ListView {
+            id: favorites
+            anchors.top: heading.bottom
+            anchors.topMargin: 10
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: bottomBlock.top
+            anchors.bottomMargin: 10
+            clip: true
+            model: brise.favoriteList
+            spacing: 5
+            delegate: Rectangle {
+                width: favorites.width
+                height: 58
+                radius: 13
+                color: rowArea.containsMouse ? Theme.panelSoft : (selected ? Theme.accentSoft : "transparent")
+                border.width: selected ? 1 : 0
+                border.color: Theme.lineStrong
+                property bool selected: brise.currentCity.id === modelData.id
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: 3
+                    radius: 2
+                    color: Theme.accent
+                    visible: selected
+                }
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 9
+                    Rectangle {
+                        width: 34
+                        height: 34
+                        radius: 10
+                        color: Theme.panelSoft
+                        WxIcon {
+                            anchors.centerIn: parent
+                            name: modelData.icon || "cloudy"
+                            iconSize: 27
+                        }
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Text {
+                            text: modelData.name
+                            color: Theme.text
+                            font.pixelSize: 12.5
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                            width: 128
+                        }
+                        Text {
+                            text: modelData.state
+                            color: Theme.text3
+                            font.pixelSize: 10
+                            elide: Text.ElideRight
+                            width: 128
+                        }
+                    }
+                }
+                Text {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData.temperature === null || modelData.temperature === undefined ? "–" : modelData.temperature + "°"
+                    color: Theme.text
+                    font.family: Theme.fontDisplay
+                    font.pixelSize: 17
+                    font.weight: Font.Medium
+                }
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.topMargin: 5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 5
+                    width: 19
+                    height: 19
+                    radius: 6
+                    visible: rowArea.containsMouse
+                    color: Theme.day ? "#e0f8fcff" : "#b3070f17"
+                    UiIcon { anchors.centerIn: parent; name: "x"; iconSize: 11 }
+                    MouseArea { anchors.fill: parent; onClicked: brise.removeFavorite(modelData.id) }
+                }
+                MouseArea {
+                    id: rowArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: brise.selectCity(modelData.id)
+                }
+            }
+
+            Text {
+                anchors.centerIn: parent
+                visible: brise.favoriteList.length === 0
+                text: brise.tr("No places yet — search worldwide and tap the star.")
+                color: Theme.text3
+                font.pixelSize: 11.5
+                width: 210
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        Item {
+            id: bottomBlock
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 15
+            height: sourceCard.visible ? 244 : 90
+
+            Column {
+                anchors.fill: parent
+                spacing: 10
+
+                Rectangle {
+                    width: parent.width
+                    height: 62
+                    radius: 13
+                    color: Theme.panelSoft
+                    border.width: 1
+                    border.color: Theme.line
+                    Row {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 10
+                        Rectangle {
+                            width: 30
+                            height: 30
+                            radius: 9
+                            color: Theme.skySoft
+                            UiIcon { anchors.centerIn: parent; name: "mapPinned"; iconSize: 16; variant: "accent" }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            Text {
+                                text: brise.tr("Ganz Deutschland")
+                                color: Theme.text
+                                font.pixelSize: 11.5
+                                font.weight: Font.DemiBold
+                            }
+                            Text {
+                                text: brise.tr("21 Städte im Blick")
+                                color: Theme.text3
+                                font.pixelSize: 9.5
+                            }
+                        }
+                    }
+                    UiIcon {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "arrowUpRight"
+                        iconSize: 13
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: brise.setView("germany") }
+                }
+
+                Rectangle {
+                    id: sourceCard
+                    width: parent.width
+                    height: sourceColumn.implicitHeight + 22
+                    visible: sidebar.height > 780
+                    radius: 13
+                    color: Theme.day ? "#05ffffff" : "#05ffffff"
+                    border.width: 1
+                    border.color: Theme.line
+                    Column {
+                        id: sourceColumn
+                        anchors.left: parent.left
+                        anchors.leftMargin: 11
+                        anchors.right: parent.right
+                        anchors.rightMargin: 11
+                        anchors.top: parent.top
+                        anchors.topMargin: 11
+                        spacing: 7
+                        Row {
+                            width: parent.width
+                            spacing: 4
+                            UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "shield"; iconSize: 14; variant: "accent" }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: brise.providerLabel
+                                color: Theme.text2
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 10.5
+                                font.weight: Font.DemiBold
+                            }
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 4
+                                height: 4
+                                radius: 2
+                                color: Theme.success
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: brise.tr("Daten aus offenen Wetterquellen").toUpperCase()
+                                color: Theme.text3
+                                font.pixelSize: 8.5
+                                font.letterSpacing: 0.4
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            text: brise.tr("Wetterdaten aus offenen Quellen – DWD und Open-Meteo.")
+                            color: Theme.text3
+                            font.pixelSize: 10
+                            wrapMode: Text.WordWrap
+                        }
+                        Row {
+                            width: parent.width
+                            Text { text: brise.tr("Kostenlos, ohne Anmeldung"); color: Theme.text4; font.pixelSize: 9 }
+                            Text { anchors.right: parent.right; text: brise.tr("Info"); color: Theme.text2; font.pixelSize: 9 }
+                        }
+                    }
+                }
+
+                Text {
+                    visible: sidebar.height > 780
+                    text: "Brise 1.1.0"
+                    color: Theme.text4
+                    font.pixelSize: 8.5
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                }
+            }
+        }
+    }
+}
