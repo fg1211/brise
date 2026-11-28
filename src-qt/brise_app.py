@@ -771,8 +771,8 @@ def main() -> int:
     def object_created(obj: QObject, _url: Any) -> None:
         if smoke:
             if hasattr(obj, "setWidth"):
-                obj.setWidth(1440)
-                obj.setHeight(900)
+                obj.setWidth(int(os.environ.get("BRISE_SMOKE_WIDTH", "1440")))
+                obj.setHeight(int(os.environ.get("BRISE_SMOKE_HEIGHT", "900")))
             return
         if hasattr(obj, "setScreen") and hasattr(obj, "setWidth"):
             place_window(obj)
@@ -795,7 +795,7 @@ def main() -> int:
             print(f"Smoke image: {target} ({image.width()}x{image.height()})")
             app.quit()
 
-        QTimer.singleShot(1500, capture)
+        QTimer.singleShot(2500, capture)
     return app.exec()
 
 
