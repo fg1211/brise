@@ -4,724 +4,1454 @@ import QtQuick.Layouts
 
 Item {
     id: view
-    width: parent ? parent.width : 0
-    height: parent ? parent.height : 0
 
-    property var wxData: brise.weatherData
-    property var moon: brise.moonInfo()
-    property bool loading: !wxData || !wxData.icon
-    property string family: {
-        const icon = wxData && wxData.icon ? wxData.icon : "cloudy";
+    property var wx: brise.weatherData || ({})
+    property var current: wx.current || ({})
+    property var sun: wx.sun || ({})
+    property var moon: wx.moon || ({})
+    property var alerts: wx.alerts || []
+    property var tip: wx.tip || ({ title: "", text: "", icon: "sparkles", tone: "neutral" })
+    property bool loading: !current || !current.temp
+    property string trendRange: "24h"
+    property var chart: (wx.charts && wx.charts[trendRange]) || ({})
+
+    property int gap: 16
+    property int contentWidth: Math.max(0, view.width - 64)
+    property int contentX: 26
+    property int columnWidth: Math.max(0, (contentWidth - 11 * gap) / 12)
+    property int span8: Math.round(columnWidth * 8 + 7 * gap)
+    property int span4: Math.max(0, contentWidth - span8 - gap)
+    property bool stacked: view.width <= 1140 || contentWidth <= 800
+    property real bannerHeight: alerts.length ? 48 : 0
+    property real row1Y: bannerHeight ? bannerHeight + gap : 0
+    property real row1Height: stacked ? 430 : 442
+    property real row2Y: row1Y + row1Height + gap
+    property real row2Height: stacked ? 320 : 442
+    property real row3Y: row2Y + row2Height + gap
+    property real row3Height: stacked ? 473 : 473
+    property real row4Y: row3Y + row3Height + gap
+    property real row4Height: 473
+    property real row5Y: row4Y + row4Height + gap
+    property real row5Height: 418
+    property real row6Y: row5Y + row5Height + gap
+    property real row6Height: 418
+    property real dashboardHeight: stacked ? row6Y + row6Height : row3Y + row3Height
+
+    function value(object, key, fallback) {
+        if (!object || object[key] === undefined || object[key] === null)
+            return fallback;
+        return object[key];
+    }
+    function text(object, key, fallback) {
+        const item = value(object, key, fallback);
+        return item === undefined || item === null ? "" : String(item);
+    }
+    function family() {
+        const icon = text(current, "icon", "cloudy");
         if (icon.indexOf("clear") === 0) return "clear";
         if (icon.indexOf("partly") === 0) return "partly";
-        if (["rain", "thunderstorm", "sleet", "snow", "hail", "fog", "wind"].indexOf(icon) !== -1) return icon;
+        if (["rain", "sleet", "snow", "hail", "thunderstorm", "fog", "wind"].indexOf(icon) !== -1) return icon;
         return "cloudy";
     }
-    property string artSource: {
-        const icon = wxData && wxData.icon ? wxData.icon : "cloudy";
+    function artSource(icon) {
         const known = ["clear-day", "clear-night", "partly-cloudy-day", "partly-cloudy-night", "cloudy", "fog", "rain", "sleet", "snow", "thunderstorm", "wind"];
         return Qt.resolvedUrl("../assets/art/" + (known.indexOf(icon) !== -1 ? icon : "cloudy") + ".svg");
     }
+    function heroGradient(fam) {
+        if (fam === "rain" || fam === "thunderstorm")
+            return Theme.day ? ["#dde8ec", "#e5eff1", "#edf5f4"] : ["#15303d", "#102735", "#0a1928"];
+        if (fam === "snow" || fam === "sleet" || fam === "hail")
+            return Theme.day ? ["#e2edf1", "#e9f2f3", "#f0f8f6"] : ["#15303d", "#0f2534", "#0a1a28"];
+        if (fam === "fog")
+            return Theme.day ? ["#e9eff1", "#edf2f1", "#f2f7f5"] : ["#182d37", "#11222e", "#0b1924"];
+        if (fam === "clear")
+            return Theme.day ? ["#f0e7d4", "#edf1e7", "#ecf6f2"] : ["#14333c", "#102a34", "#0a1b26"];
+        return Theme.day ? ["#edf1ea", "#edf3ee", "#ecf6f2"] : ["#132c39", "#0e2230", "#0a1925"];
+    }
 
-    function hasValue(value) { return value !== undefined && value !== null && value !== ""; }
-    function temp(value) { return hasValue(value) ? brise.formatTemp(value) : "–"; }
-    function time(value) { return hasValue(value) ? brise.shortTime(value) : ""; }
-    function date(value) { return hasValue(value) ? brise.shortDate(value) : ""; }
-    function stamp(value) { return brise.tr("{time} Uhr").replace("{time}", view.time(value)); }
-
-    ScrollView {
+    Flickable {
+        id: flick
         anchors.fill: parent
         clip: true
-        contentWidth: width
-        contentHeight: content.implicitHeight
+        contentWidth: view.width
+        contentHeight: inner.y + inner.height + 38
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
 
         Item {
-            id: content
+            id: inner
+            y: 22
             width: view.width
-            implicitHeight: inner.implicitHeight + 44
+            height: toolbar.height + 13 + dashboard.height
 
-            Column {
-                id: inner
-                anchors.top: parent.top
-                anchors.topMargin: 22
-                anchors.left: parent.left
-                anchors.leftMargin: 26
-                anchors.right: parent.right
-                anchors.rightMargin: 26
-                spacing: 13
+            // ---------- toolbar ----------
+            Item {
+                id: toolbar
+                x: view.contentX
+                y: 0
+                width: view.contentWidth
+                height: 34
 
                 Row {
-                    width: parent.width
-                    height: 34
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
                     spacing: 7
                     UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "pin"; iconSize: 12 }
                     Text {
-                        id: topCity
                         anchors.verticalCenter: parent.verticalCenter
-                        text: brise.currentCity.state + " · " + brise.currentCity.name
+                        text: brise.currentCity.country === "DE" ? "Deutschland" : brise.currentCity.country
                         color: Theme.text3
+                        font.family: Theme.fontBody
                         font.pixelSize: 10
                     }
-                    Item {
-                        width: Math.max(1, parent.width - topCity.implicitWidth - 4 - topStatus.implicitWidth - 30 - 13 - parent.spacing * 7)
-                        height: 1
-                    }
-                    Rectangle { width: 4; height: 4; radius: 2; color: Theme.success; anchors.verticalCenter: parent.verticalCenter }
                     Text {
-                        id: topStatus
                         anchors.verticalCenter: parent.verticalCenter
-                        text: wxData && wxData.stale ? brise.tr("Offline-Daten")
-                            : wxData && wxData.observed_at ? brise.tr("Aktualisiert {value}").replace("{value}", view.time(wxData.observed_at))
-                            : brise.tr("Daten aktuell")
-                        color: wxData && wxData.stale ? Theme.warm : Theme.text3
+                        text: "/"
+                        color: Theme.text4
                         font.pixelSize: 10
+                        opacity: 0.5
                     }
-                    Item { width: 1; height: 1 }
-                    Rectangle {
-                        width: 30; height: 30; radius: 9
-                        color: refreshHover.containsMouse ? Theme.panelSoft : "transparent"
-                        UiIcon { anchors.centerIn: parent; name: "refresh"; iconSize: 14 }
-                        MouseArea { id: refreshHover; anchors.fill: parent; hoverEnabled: true; onClicked: brise.loadWeather(true) }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: brise.currentCity.name
+                        color: Theme.text2
+                        font.family: Theme.fontBody
+                        font.pixelSize: 10
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: brise.currentCity.state
+                        color: Theme.text4
+                        font.pixelSize: 10
                     }
                 }
 
-                GridLayout {
-                    id: grid
+                Row {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 4
+                            height: 4
+                            radius: 2
+                            color: view.value(wx, "stale", false) ? Theme.warm : Theme.accent
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: view.value(wx, "stale", false) ? "Offline-Daten" : ("Aktualisiert " + view.text(wx, "fetched_text", "gerade eben"))
+                            color: view.value(wx, "stale", false) ? Theme.warm : Theme.text3
+                            font.family: Theme.fontBody
+                            font.pixelSize: 9
+                        }
+                    }
+                    Rectangle {
+                        width: 30
+                        height: 30
+                        radius: 9
+                        color: Theme.panelSoft
+                        border.width: 1
+                        border.color: Theme.line
+                        UiIcon {
+                            anchors.centerIn: parent
+                            name: "refresh"
+                            iconSize: 14
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: brise.loadWeather(true)
+                        }
+                    }
+                }
+            }
+
+            Item {
+                id: dashboard
+                x: view.contentX
+                y: toolbar.height + 13
+                width: view.contentWidth
+                height: view.dashboardHeight
+
+                // ---------- alert banner ----------
+                Rectangle {
+                    visible: view.alerts.length > 0 && !view.stacked
                     width: parent.width
-                    columns: 12
-                    rowSpacing: 16
-                    columnSpacing: 16
+                    height: view.bannerHeight
+                    radius: 14
+                    border.width: 1
+                    border.color: Theme.day ? "#33c14e37" : "#33ff9a86"
+                    color: Theme.day ? "#fff4f1f0" : "#1cff9a86"
+                    Row {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 11
+                        Rectangle {
+                            width: 28
+                            height: 28
+                            radius: 8
+                            color: Theme.alertSoft
+                            UiIcon { anchors.centerIn: parent; name: "warning"; iconSize: 15; variant: "alert" }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 2
+                            Text {
+                                text: view.alerts.length === 1 ? "Amtliche Wetterwarnung" : (view.alerts.length + " amtliche Wetterwarnungen")
+                                color: Theme.alert
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                            }
+                            Text {
+                                text: view.alerts.length ? (view.text(view.alerts[0], "event", "") + ": " + view.text(view.alerts[0], "headline", "")) : ""
+                                color: Theme.text2
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                                width: Math.min(700, dashboard.width - 220)
+                            }
+                        }
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 7
+                        UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "clock"; iconSize: 12 }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: view.alerts.length ? view.text(view.alerts[0], "expiry_text", "") : ""
+                            color: Theme.text3
+                            font.pixelSize: 9
+                        }
+                        UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; iconSize: 12 }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: alertsOverlay.open()
+                    }
+                }
+
+                // ---------- loading / error ----------
+                Item {
+                    visible: view.loading
+                    anchors.top: parent.top
+                    anchors.topMargin: view.bannerHeight ? view.bannerHeight + view.gap : 0
+                    width: parent.width
+                    height: 300
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 14
+                        Rectangle {
+                            width: 26
+                            height: 26
+                            radius: 13
+                            color: "transparent"
+                            border.width: 1
+                            border.color: Theme.lineStrong
+                        }
+                        Text {
+                            text: "Der Himmel über " + brise.currentCity.name + " wird geladen …"
+                            color: Theme.text3
+                            font.pixelSize: 12
+                        }
+                    }
+                }
+
+                // ---------- hero ----------
+                WeatherCard {
+                    id: hero
+                    visible: !view.loading
+                    x: 0
+                    y: view.row1Y
+                    width: view.stacked ? dashboard.width : view.span8
+                    height: view.row1Height
+                    radius: Theme.radiusXl
 
                     Rectangle {
-                        Layout.columnSpan: 12
-                        Layout.fillWidth: true
-                        visible: !!(wxData && Array.isArray(wxData.alerts) && wxData.alerts.length > 0)
-                        height: 50
-                        radius: 14
-                        color: Theme.alertSoft
-                        border.width: 1
-                        border.color: Theme.alert
+                        anchors.fill: parent
+                        radius: Theme.radiusXl
+                        opacity: 0.96
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: view.heroGradient(view.family())[0] }
+                            GradientStop { position: 0.42; color: view.heroGradient(view.family())[1] }
+                            GradientStop { position: 1; color: view.heroGradient(view.family())[2] }
+                        }
+                    }
+
+                    Image {
+                        anchors.right: parent.right
+                        anchors.rightMargin: -parent.width * 0.055
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width * (view.stacked ? 0.58 : 0.64)
+                        height: parent.height * 1.12
+                        source: view.artSource(view.text(view.current, "icon", "cloudy"))
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        cache: true
+                    }
+
+                    Item {
+                        anchors.left: parent.left
+                        anchors.leftMargin: view.stacked ? 18 : 24
+                        anchors.right: parent.right
+                        anchors.rightMargin: view.stacked ? 18 : 24
+                        anchors.top: parent.top
+                        anchors.topMargin: view.stacked ? 18 : 23
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 19
+
                         Row {
-                            anchors.left: parent.left; anchors.leftMargin: 14
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 11
+                            id: heroTop
+                            width: parent.width
+                            height: 28
+                            spacing: 8
                             Rectangle {
-                                width: 28; height: 28; radius: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: 22
+                                radius: 99
+                                color: Theme.accentSoft
+                                border.width: 1
+                                border.color: Theme.day ? "#330d9f86" : "#337deed3"
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 5
+                                    UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "sparkles"; iconSize: 11; variant: "accent" }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: view.value(wx, "stale", false) ? "Offline-Daten" : ("DWD aktuell")
+                                        color: Theme.accent
+                                        font.pixelSize: 9
+                                        font.weight: Font.DemiBold
+                                    }
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: view.text(wx, "observed_date", "")
+                                color: Theme.day ? "#2a5852" : "#cde4e4"
+                                opacity: 0.62
+                                font.family: Theme.fontBody
+                                font.pixelSize: 9
+                                elide: Text.ElideRight
+                            }
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: view.alerts.length > 0
+                                height: 22
+                                radius: 99
                                 color: Theme.alertSoft
-                                UiIcon { anchors.centerIn: parent; name: "warning"; iconSize: 15; variant: "alert" }
+                                border.width: 1
+                                border.color: Theme.day ? "#33c14e37" : "#33ff9a86"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: view.alerts.length === 1 ? "1 Warnung" : (view.alerts.length + " Warnungen")
+                                    color: Theme.alert
+                                    font.pixelSize: 9
+                                    font.weight: Font.DemiBold
+                                }
+                                width: childrenRect.width + 16
+                                MouseArea { anchors.fill: parent; onClicked: alertsOverlay.open() }
+                            }
+                            Item { Layout.fillWidth: true; width: 10 }
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 28
+                                height: 28
+                                radius: 8
+                                color: Theme.day ? "#0dffffff" : "#08181238"
+                                border.width: 1
+                                border.color: Theme.line
+                                UiIcon {
+                                    anchors.centerIn: parent
+                                    name: brise.favoriteIds.indexOf(brise.currentCity.id) !== -1 ? "starFilled" : "star"
+                                    iconSize: 14
+                                    variant: "warm"
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: brise.toggleFavorite(brise.currentCity.id)
+                                }
+                            }
+                        }
+
+                        Row {
+                            id: heroPlace
+                            anchors.top: heroTop.bottom
+                            anchors.topMargin: 18
+                            spacing: 9
+                            UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "pin"; iconSize: 15 }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: brise.currentCity.name
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 31
+                                font.weight: Font.Medium
+                                font.letterSpacing: -0.9
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: 5
+                                text: brise.currentCity.state
+                                color: Theme.text2
+                                opacity: 0.55
+                                font.pixelSize: 10
+                            }
+                        }
+
+                        Row {
+                            id: heroReading
+                            anchors.top: heroPlace.bottom
+                            anchors.topMargin: 26
+                            spacing: view.stacked ? 12 : 19
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: view.text(view.current, "temp", "–")
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: Math.round(Math.min(view.stacked ? 88 : 104, Math.max(68, (view.width + 264) * (view.stacked ? 0.09 : 0.073))))
+                                font.weight: Font.Light
+                                font.letterSpacing: -7
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                Text {
-                                    text: wxData && wxData.alerts && wxData.alerts.length === 1
-                                        ? brise.tr("Amtliche Wetterwarnung")
-                                        : brise.tr("{count} amtliche Wetterwarnungen").replace("{count}", wxData && wxData.alerts ? wxData.alerts.length : 0)
-                                    color: Theme.alert; font.pixelSize: 11; font.weight: Font.DemiBold
-                                }
-                                Text {
-                                    text: wxData && wxData.alerts && wxData.alerts[0] ? wxData.alerts[0].event + ": " + wxData.alerts[0].headline : ""
-                                    color: Theme.text2; font.pixelSize: 10
-                                    elide: Text.ElideRight; width: 520
-                                }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        id: hero
-                        Layout.columnSpan: 8
-                        Layout.fillWidth: true
-                        Layout.minimumHeight: 442
-                        Layout.preferredHeight: 442
-                        radius: Theme.radiusXl
-                        clip: true
-                        border.width: 1
-                        border.color: Theme.accent
-                        color: Theme.day ? "#dbece8" : "#0e2230"
-                        gradient: Gradient {
-                            GradientStop { position: 0; color: Theme.day ? "#dbece8" : "#132c39" }
-                            GradientStop { position: Theme.day ? 0.48 : 0.42; color: Theme.day ? "#e7f2ef" : "#0e2230" }
-                            GradientStop { position: 1; color: Theme.day ? "#eef7f4" : "#0a1925" }
-                        }
-
-                        Image {
-                            anchors.right: parent.right
-                            anchors.rightMargin: -parent.width * 0.055
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(parent.width * 0.64, 545)
-                            height: parent.height * 1.12
-                            source: view.artSource
-                            fillMode: Image.PreserveAspectFit
-                            opacity: Theme.day ? 0.9 : 1
-                            sourceSize.width: 620
-                            sourceSize.height: 440
-                        }
-                        Rectangle {
-                            anchors.fill: parent
-                            gradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0; color: Theme.day ? "#e6f2f9f6" : "#e008121b" }
-                                GradientStop { position: 0.35; color: Theme.day ? "#a6f2f9f6" : "#ad09141e" }
-                                GradientStop { position: 0.68; color: Theme.day ? "#14f2f9f6" : "#1f09141e" }
-                                GradientStop { position: 1; color: "transparent" }
-                            }
-                        }
-                        Rectangle {
-                            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                            height: 120
-                            gradient: Gradient {
-                                GradientStop { position: 0; color: "transparent" }
-                                GradientStop { position: 1; color: Theme.day ? "#9eeef7f3" : "#c2060e16" }
-                            }
-                        }
-
-                        Column {
-                            id: heroContent
-                            anchors.fill: parent
-                            anchors.margins: 0
-                            anchors.topMargin: 22
-                            anchors.leftMargin: 24
-                            anchors.rightMargin: 24
-                            anchors.bottomMargin: 20
-
-                            Row {
-                                spacing: 8
-                                Rectangle {
-                                    id: providerPill
-                                    height: 22; radius: 99
-                                    color: Theme.accentSoft
-                                    border.width: 1
-                                    border.color: Theme.accent
-                                    width: Math.max(130, providerPillText.implicitWidth + 26)
-                                    Row {
-                                        anchors.centerIn: parent
-                                        spacing: 5
-                                        UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "sparkles"; iconSize: 11; variant: "accent" }
-                                        Text {
-                                            id: providerPillText
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: wxData && wxData.stale ? brise.tr("Offline-Daten")
-                                                : (brise.providerLabel === "DWD" ? brise.tr("DWD aktuell") : brise.tr("Open-Meteo aktuell"))
-                                            color: Theme.accent; font.pixelSize: 9; font.weight: Font.DemiBold
-                                        }
-                                    }
-                                }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: wxData && wxData.observed_at ? brise.longDate(wxData.observed_at) : ""
-                                    color: Theme.day ? "#234d49" : "#cde4e4"
-                                    opacity: 0.62
-                                    font.pixelSize: 10
-                                }
-                                Item { width: 1; height: 1 }
-                            }
-
-                            Row {
-                                width: parent.width
-                                anchors.topMargin: 18
-                                spacing: 9
-                                UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "pin"; iconSize: 15; variant: "accent" }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: Math.max(80, heroContent.width - 203)
-                                    text: brise.currentCity.name
-                                    color: Theme.text
-                                    font.family: Theme.fontDisplay
-                                    font.pixelSize: 29
-                                    font.weight: Font.Medium
-                                    font.letterSpacing: -1.3
-                                    elide: Text.ElideRight
-                                }
-                                Rectangle {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 1; height: 20
-                                    color: Theme.day ? "#2a5852" : "#c4e4df"
-                                    opacity: 0.2
-                                }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: brise.currentCity.state
-                                    color: Theme.day ? "#2a5852" : "#c7e1e0"
-                                    opacity: 0.55
-                                    font.pixelSize: 10
-                                    elide: Text.ElideRight
-                                    width: Math.min(160, Math.max(40, heroContent.width - 123))
-                                }
-                            }
-
-                            Item { height: 26 }
-
-                            Row {
-                                spacing: 19
-                                Text {
-                                    anchors.bottom: parent.bottom
-                                    text: wxData ? view.temp(wxData.temperature) : "–"
-                                    color: Theme.text
-                                    font.family: Theme.fontDisplay
-                                    font.pixelSize: 92
-                                    font.weight: Font.Light
-                                    font.letterSpacing: -8
-                                    lineHeight: 0.8
-                                }
-                                Column {
-                                    anchors.bottom: parent.bottom
-                                    anchors.bottomMargin: 4
+                                spacing: 7
+                                Row {
                                     spacing: 7
-                                    Row {
-                                        spacing: 7
-                                        WxIcon { anchors.verticalCenter: parent.verticalCenter; name: wxData && wxData.icon ? wxData.icon : "cloudy"; iconSize: 30 }
-                                        Text {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: wxData ? brise.conditionText(wxData.condition || "", wxData.icon || "") : ""
-                                            color: Theme.text
-                                            font.family: Theme.fontDisplay
-                                            font.pixelSize: 17
-                                            font.weight: Font.Medium
-                                        }
-                                    }
+                                    WxIcon { anchors.verticalCenter: parent.verticalCenter; name: view.text(view.current, "icon", "cloudy"); iconSize: 30 }
                                     Text {
-                                        text: wxData && wxData.feels_like !== null && wxData.feels_like !== undefined
-                                            ? brise.tr("Gefühlt") + " " + view.temp(wxData.feels_like) + "  ·  " + brise.tr("Luftfeuchte") + " " + Math.round(wxData.humidity || 0) + " %" : ""
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: view.text(view.current, "label", "Bewölkt")
+                                        color: Theme.text
+                                        font.family: Theme.fontDisplay
+                                        font.pixelSize: 17
+                                        font.weight: Font.Medium
+                                        font.letterSpacing: -0.4
+                                    }
+                                }
+                                Row {
+                                    spacing: 7
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "Gefühlt " + view.text(view.current, "apparent", "–")
                                         color: Theme.day ? "#2c5752" : "#d0e7e5"
-                                        opacity: 0.65
+                                        opacity: 0.62
                                         font.pixelSize: 10
                                     }
-                                    Row {
-                                        spacing: 10
-                                        Text { text: wxData && wxData.days && wxData.days.length ? "↑ " + view.temp(wxData.days[0].high) : ""; color: Theme.warm; font.pixelSize: 11 }
-                                        Text { text: wxData && wxData.days && wxData.days.length ? "↓ " + view.temp(wxData.days[0].low) : ""; color: Theme.sky; font.pixelSize: 11 }
-                                        Text {
-                                            text: wxData && wxData.wind_speed !== null && wxData.wind_speed !== undefined ? brise.formatWind(wxData.wind_speed) : ""
-                                            color: Theme.day ? "#2c5752" : "#d0e7e5"
-                                            opacity: 0.65; font.pixelSize: 11
-                                        }
-                                    }
-                                }
-                            }
-
-                            Item { height: 17 }
-
-                            Row {
-                                width: parent.width
-                                spacing: 16
-                                Rectangle {
-                                    id: outlookCard
-                                    width: Math.max(180, Math.min(430, parent.width - 190))
-                                    height: 52
-                                    radius: 11
-                                    color: Theme.day ? "#4dffffff" : "#47050e15"
-                                    border.width: 1
-                                    border.color: Theme.day ? "#1c266258" : "#1ab9e2dc"
-                                    Row {
-                                        anchors.left: parent.left; anchors.leftMargin: 9
+                                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 3; height: 3; radius: 2; color: Theme.text4 }
+                                    Text {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        spacing: 9
-                                        Rectangle {
-                                            width: 28; height: 28; radius: 8
-                                            color: Theme.skySoft
-                                            UiIcon { anchors.centerIn: parent; name: "umbrella"; iconSize: 14; variant: "accent" }
-                                        }
-                                        Column {
-                                            width: outlookCard.width - 46
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            Text { text: brise.tr("Nächste Stunden"); color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 0.8 }
-                                            Text {
-                                                width: parent.width
-                                                text: brise.tr("Voraussichtlich trocken — ruhiges Wetter in Sicht.")
-                                                color: Theme.text2; font.pixelSize: 10
-                                                elide: Text.ElideRight
-                                            }
-                                        }
+                                        text: "Luftfeuchte " + view.text(view.current, "humidity_text", "–")
+                                        color: Theme.day ? "#2c5752" : "#d0e7e5"
+                                        opacity: 0.62
+                                        font.pixelSize: 10
                                     }
                                 }
-                                Column {
+                                Row {
+                                    spacing: 10
+                                    Text { anchors.verticalCenter: parent.verticalCenter; text: "↑ " + view.text(wx, "today_high", "–"); color: Theme.text; font.pixelSize: 11 }
+                                    Text { anchors.verticalCenter: parent.verticalCenter; text: "↓ " + view.text(wx, "today_low", "–"); color: Theme.text; font.pixelSize: 11 }
+                                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 3; height: 3; radius: 2; color: Theme.text4 }
+                                    Text { anchors.verticalCenter: parent.verticalCenter; text: view.text(view.current, "wind_text", "–"); color: Theme.text; font.pixelSize: 11 }
+                                }
+                            }
+                        }
+
+                        Row {
+                            id: heroFooter
+                            anchors.top: heroReading.bottom
+                            anchors.topMargin: 17
+                            width: parent.width
+                            height: 48
+                            spacing: 16
+                            Rectangle {
+                                width: Math.min(308, parent.width - 150)
+                                height: 48
+                                radius: 11
+                                color: Theme.day ? "#08ffffff" : "#05121a47"
+                                border.width: 1
+                                border.color: Theme.line
+                                Row {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    Text {
-                                        text: wxData && wxData.station ? wxData.station : brise.tr("Wetterstation")
-                                        color: Theme.text3; font.pixelSize: 8; font.weight: Font.Medium
+                                    spacing: 9
+                                    Rectangle {
+                                        width: 28
+                                        height: 28
+                                        radius: 8
+                                        color: Theme.skySoft
+                                        UiIcon {
+                                            anchors.centerIn: parent
+                                            name: view.value(wx, "rain_start", false) ? "umbrella" : "sun"
+                                            iconSize: 14
+                                            variant: "accent"
+                                        }
                                     }
-                                    Text {
-                                        text: wxData && wxData.observed_at ? view.stamp(wxData.observed_at) : ""
-                                        color: Theme.text4; font.pixelSize: 8
+                                    Column {
+                                        spacing: 2
+                                        Text {
+                                            text: view.value(wx, "rain_start", false) ? "Regen im Blick" : "NÄCHSTE STUNDEN"
+                                            color: Theme.text3
+                                            font.pixelSize: 8
+                                            font.weight: Font.DemiBold
+                                            font.letterSpacing: 0.7
+                                        }
+                                        Text {
+                                            text: view.text(wx, "hero_outlook", "Voraussichtlich trocken — ruhiges Wetter in Sicht.")
+                                            color: Theme.text2
+                                            font.pixelSize: 9
+                                            width: Math.min(240, heroFooter.width - 100)
+                                            elide: Text.ElideRight
+                                        }
                                     }
                                 }
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                Layout.fillWidth: true
+                                spacing: 2
+                                Text {
+                                    text: view.text(wx, "station_name", "Wetterstation")
+                                    color: Theme.text2
+                                    opacity: 0.78
+                                    font.pixelSize: 8
+                                    font.weight: Font.DemiBold
+                                }
+                                Text {
+                                    text: view.text(view.current, "observation_text", "") + " · " + (view.value(wx, "stale", false) ? "Offline-Daten" : ("Aktualisiert " + view.text(wx, "fetched_text", "gerade eben")))
+                                    color: Theme.text3
+                                    font.pixelSize: 8
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ---------- now card ----------
+                WeatherCard {
+                    id: nowCard
+                    visible: !view.loading
+                    x: view.stacked ? 0 : view.span8 + view.gap
+                    y: view.row1Y
+                    width: view.stacked ? dashboard.width : view.span4
+                    height: view.row1Height
+
+                    Item {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 20
+                        anchors.right: parent.right
+                        anchors.rightMargin: 20
+                        anchors.top: parent.top
+                        anchors.topMargin: 18
+                        height: 65
+                        Column {
+                            spacing: 5
+                            Text {
+                                text: "GERADE GEMESSEN"
+                                color: Theme.text3
+                                font.pixelSize: 9
+                                font.weight: Font.DemiBold
+                                font.letterSpacing: 1.26
+                            }
+                            Text {
+                                text: "Jetzt"
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 16
+                                font.weight: Font.Medium
+                                font.letterSpacing: -0.4
+                            }
+                        }
+                        Row {
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.topMargin: 1
+                            spacing: 5
+                            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 4; height: 4; radius: 2; color: Theme.accent }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: view.text(view.current, "observation_text", "") + " Uhr"
+                                color: Theme.text3
+                                font.pixelSize: 8
+                            }
+                        }
+                    }
+
+                    Row {
+                        x: 21
+                        y: 66
+                        width: parent.width - 42
+                        height: 109
+                        spacing: 12
+                        WindCompass { anchors.verticalCenter: parent.verticalCenter; degrees: Number(view.value(view.current, "wind_direction", 0)) || 0 }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 0
+                            Row {
+                                spacing: 5
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: view.text(view.current, "wind_num", "–")
+                                    color: Theme.text
+                                    font.family: Theme.fontDisplay
+                                    font.pixelSize: 27
+                                    font.weight: Font.Medium
+                                    font.letterSpacing: -1
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.verticalCenterOffset: 4
+                                    text: view.text(view.current, "wind_unit", "km/h")
+                                    color: Theme.text2
+                                    font.pixelSize: 10
+                                }
+                            }
+                            Item { height: 4 }
+                            Row {
+                                spacing: 5
+                                UiIcon { anchors.verticalCenter: parent.verticalCenter; name: view.value(view.current, "wind_direction", null) !== null ? "navigation" : "compass"; iconSize: 11 }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: view.text(view.current, "wind_dir", "Richtung unbekannt")
+                                    color: Theme.text2
+                                    font.pixelSize: 10
+                                }
+                            }
+                            Item { height: 5 }
+                            Row {
+                                spacing: 10
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: "Böen " + view.text(view.current, "gust_text", "–"); color: Theme.text3; font.pixelSize: 9 }
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: "Beaufort " + view.text(view.current, "beaufort", "–"); color: Theme.text3; font.pixelSize: 9 }
                             }
                         }
                     }
 
                     Rectangle {
-                        Layout.columnSpan: 4
-                        Layout.fillWidth: true
-                        Layout.minimumHeight: 442
-                        Layout.preferredHeight: 442
-                        radius: Theme.radiusXl
-                        color: Theme.day ? "#d9ffffff" : "#a6162936"
+                        x: 13
+                        y: 187
+                        width: parent.width - 26
+                        height: 244
+                        radius: 12
+                        color: Theme.line
                         border.width: 1
-                        border.color: Theme.lineStrong
-                        Column {
+                        border.color: Theme.line
+                        clip: true
+
+                        Grid {
                             anchors.fill: parent
-                            anchors.margins: 20
-                            spacing: 12
-                            Text { text: brise.tr("Gerade gemessen"); color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.4 }
-                            Text { text: brise.tr("Jetzt"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium }
-                            Rectangle { width: parent.width; height: 1; color: Theme.line }
-                            Row {
-                                spacing: 12
-                                Rectangle {
-                                    width: 84; height: 84; radius: 42
-                                    color: Theme.accentSoft
-                                    border.width: 1; border.color: Theme.lineStrong
-                                    Text { anchors.centerIn: parent; text: wxData && wxData.wind_dir !== null && wxData.wind_dir !== undefined ? brise.cardinal(wxData.wind_dir) : brise.tr("N"); color: Theme.accent; font.pixelSize: 20; font.family: Theme.fontDisplay }
-                                    Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 26; text: brise.tr("Wind"); color: Theme.text3; font.pixelSize: 7; font.letterSpacing: 1.2 }
-                                }
-                                Column {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    Text { text: wxData && view.hasValue(wxData.wind_speed) ? brise.formatWind(wxData.wind_speed) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 27; font.weight: Font.Light }
-                                    Text { text: wxData && view.hasValue(wxData.wind_gust) ? brise.tr("Böen") + " " + brise.formatWind(wxData.wind_gust) : ""; color: Theme.text3; font.pixelSize: 10 }
-                                }
+                            anchors.margins: 1
+                            columns: view.stacked ? 3 : 2
+                            columnSpacing: 1
+                            rowSpacing: 1
+
+                            MetricTileV1 {
+                                width: (parent.width - (parent.columns - 1)) / parent.columns
+                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                iconName: "droplets"; labelText: "Luftfeuchtigkeit"; valueText: view.text(view.current, "humidity_text", "–"); unitText: "%"; subText: "Wie feucht die Luft ist"; barValue: Number(view.value(view.current, "humidity", -1)); barColor: Theme.sky
                             }
-                            Rectangle { width: parent.width; height: 1; color: Theme.line }
-                            Grid {
-                                width: parent.width
-                                columns: 2
-                                columnSpacing: 1; rowSpacing: 1
-                                Repeater {
-                                    model: wxData ? [
-                                        { icon: "droplets", label: brise.tr("Luftfeuchtigkeit"), value: Math.round(wxData.humidity || 0) + " %", sub: brise.tr("Wie feucht die Luft ist") },
-                                        { icon: "gauge", label: brise.tr("Luftdruck"), value: wxData.pressure ? Math.round(wxData.pressure) : "–", sub: "hPa" },
-                                        { icon: "eye", label: brise.tr("Sichtweite"), value: wxData.visibility ? brise.formatVisibility(wxData.visibility) : "–", sub: brise.tr("Von der Messstation") },
-                                        { icon: "thermometer", label: brise.tr("Taupunkt"), value: wxData.dew_point !== null && wxData.dew_point !== undefined ? view.temp(wxData.dew_point) : "–", sub: brise.tr("Wann der Tau kommt") },
-                                        { icon: "cloud", label: brise.tr("Wolken"), value: wxData.cloud_cover !== null && wxData.cloud_cover !== undefined ? Math.round(wxData.cloud_cover) + " %" : "–", sub: brise.tr("Wie viel vom Himmel bedeckt ist") },
-                                        { icon: "sun", label: brise.tr("Sonnenschein"), value: wxData.sunshine_minutes ? brise.formatDuration(wxData.sunshine_minutes) : "–", sub: brise.tr("Tageslicht") },
-                                    ] : []
-                                    delegate: Rectangle {
-                                        width: (parent.width - 1) / 2
-                                        height: 62
-                                        color: Theme.day ? "#70ffffff" : "#8d09141d"
-                                        Column {
-                                            width: parent.width - 11
-                                            anchors.left: parent.left; anchors.leftMargin: 11
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            spacing: 3
-                                            Row {
-                                                width: parent.width
-                                                spacing: 5
-                                                UiIcon { name: modelData.icon; iconSize: 11 }
-                                                Text { width: parent.width - 16; text: modelData.label; color: Theme.text3; font.pixelSize: 8; elide: Text.ElideRight }
-                                            }
-                                            Text { width: parent.width; text: modelData.value; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15; font.weight: Font.Medium; elide: Text.ElideRight }
-                                            Text { width: parent.width; text: modelData.sub; color: Theme.text4; font.pixelSize: 8; elide: Text.ElideRight }
-                                        }
-                                    }
-                                }
+                            MetricTileV1 {
+                                width: (parent.width - (parent.columns - 1)) / parent.columns
+                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                iconName: "gauge"; labelText: "Luftdruck"; valueText: view.text(view.current, "pressure_text", "–"); unitText: "hPa"; subText: "Tendenz " + view.text(view.current, "pressure_trend_label", "stabil")
+                            }
+                            MetricTileV1 {
+                                width: (parent.width - (parent.columns - 1)) / parent.columns
+                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                iconName: "eye"; labelText: "Sichtweite"; valueText: view.text(view.current, "visibility_text", "–"); unitText: ""; subText: "Von der Messstation"
+                            }
+                            MetricTileV1 {
+                                width: (parent.width - (parent.columns - 1)) / parent.columns
+                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                iconName: "thermometer"; labelText: "Taupunkt"; valueText: view.text(view.current, "dew_point_text", "–"); unitText: ""; subText: "Wann der Tau kommt"
+                            }
+                            MetricTileV1 {
+                                visible: !view.stacked || view.contentWidth > 700
+                                width: (parent.width - (parent.columns - 1)) / parent.columns
+                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                iconName: "cloud"; labelText: "Wolken"; valueText: view.text(view.current, "cloud_text", "–"); unitText: "%"; subText: "Wie viel vom Himmel bedeckt ist"; barValue: Number(view.value(view.current, "cloud_cover", -1)); barColor: Theme.violet
+                            }
+                            MetricTileV1 {
+                                visible: !view.stacked || view.contentWidth > 700
+                                width: (parent.width - (parent.columns - 1)) / parent.columns
+                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                iconName: "sun"; labelText: "Sonnenschein"; valueText: view.text(view.current, "sunshine_text", "–"); unitText: ""; subText: view.text(wx, "daylight_caption", "Tageslicht"); barValue: Number(view.value(wx, "sunshine_bar", -1)); barColor: Theme.warm
                             }
                         }
                     }
+                }
 
-                    Rectangle {
-                        Layout.columnSpan: 8
-                        Layout.fillWidth: true
-                        Layout.minimumHeight: 402
-                        radius: Theme.radiusXl
-                        color: Theme.day ? "#d9ffffff" : "#a6162936"
-                        border.width: 1; border.color: Theme.lineStrong
+                // ---------- trend ----------
+                WeatherCard {
+                    id: trendCard
+                    visible: !view.loading
+                    x: 0
+                    y: view.row2Y
+                    width: view.stacked ? dashboard.width : view.span8
+                    height: view.row3Height
+
+                    Item {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 20
+                        anchors.right: parent.right
+                        anchors.rightMargin: 20
+                        anchors.top: parent.top
+                        anchors.topMargin: 1
+                        height: 68
                         Column {
-                            anchors.fill: parent
-                            anchors.margins: 20
-                            spacing: 10
+                            spacing: 5
                             Row {
-                                width: parent.width
-                                Column {
-                                    Text { text: brise.tr("Vorhersage"); color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.4 }
-                                    Text { text: brise.tr("Temperatur & Regen"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium }
+                                spacing: 5
+                                UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "calendar"; iconSize: 11; variant: "accent" }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "VORHERSAGE"
+                                    color: Theme.text3
+                                    font.pixelSize: 9
+                                    font.weight: Font.DemiBold
+                                    font.letterSpacing: 1.26
                                 }
                             }
-                            Canvas {
-                                id: chart
-                                width: parent.width
-                                height: 190
-                                onAvailableChanged: {
-                                    if (available)
-                                        chart.requestPaint()
-                                }
-                                onPaint: {
-                                    if (!available)
-                                        return
-                                    const ctx = getContext("2d");
-                                    if (!ctx)
-                                        return
-                                    ctx.clearRect(0, 0, width, height);
-                                    const hours = wxData && wxData.hours ? wxData.hours.slice(0, 24) : [];
-                                    if (!hours.length) return;
-                                    const left = 34, right = 12, top = 14, bottom = 28;
-                                    const pw = width - left - right, ph = height - top - bottom;
-                                    const values = hours.map(h => h.temperature);
-                                    const min = Math.min.apply(null, values) - 1;
-                                    const max = Math.max.apply(null, values) + 1;
-                                    ctx.strokeStyle = Theme.line;
-                                    ctx.lineWidth = 1;
-                                    ctx.setLineDash([2, 5]);
-                                    for (let i = 0; i < 4; i++) {
-                                        const y = top + (ph / 3) * i;
-                                        ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(width - right, y); ctx.stroke();
-                                    }
-                                    ctx.setLineDash([]);
-                                    ctx.fillStyle = Theme.text3;
-                                    ctx.font = "8.5px Inter";
-                                    ctx.fillText(Math.round(max) + "°", 2, top + 4);
-                                    ctx.fillText(Math.round(min) + "°", 2, top + ph + 4);
-                                    hours.forEach((hour, index) => {
-                                        const prob = hour.probability || 0;
-                                        if (prob < 4) return;
-                                        const x = left + (pw / Math.max(1, hours.length - 1)) * index;
-                                        const barHeight = 5 + Math.pow(prob / 100, 0.8) * 36;
-                                        ctx.fillStyle = Theme.sky;
-                                        ctx.globalAlpha = 0.24 + prob / 160;
-                                        ctx.fillRect(x - 3, height - bottom - barHeight, 6, barHeight);
-                                        ctx.globalAlpha = 1;
-                                    });
-                                    ctx.strokeStyle = Theme.accent;
-                                    ctx.lineWidth = 2.4;
-                                    ctx.lineJoin = "round";
-                                    ctx.beginPath();
-                                    hours.forEach((hour, index) => {
-                                        const x = left + (pw / Math.max(1, hours.length - 1)) * index;
-                                        const y = top + ph - (hour.temperature - min) / (max - min) * ph;
-                                        if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                                    });
-                                    ctx.stroke();
-                                    ctx.fillStyle = Theme.text3;
-                                    ctx.font = "8.5px Inter";
-                                    for (let i = 0; i < hours.length; i += 4) {
-                                        const x = left + (pw / Math.max(1, hours.length - 1)) * i;
-                                        ctx.fillText(view.time(hours[i].timestamp), x - 10, height - 8);
-                                    }
-                                }
-                                Component.onCompleted: {
-                                    if (available) {
-                                        const c = getContext("2d");
-                                        if (c)
-                                            c.setLineDash([]);
-                                    }
-                                }
-                                Connections { target: brise; function onWeatherChanged() { chart.requestPaint() } }
+                            Text {
+                                text: "Temperatur & Regen"
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 16
+                                font.weight: Font.Medium
+                                font.letterSpacing: -0.4
                             }
+                        }
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 162
+                            height: 32
+                            radius: 9
+                            color: Theme.panelSoft
+                            border.width: 1
+                            border.color: Theme.line
                             Row {
-                                spacing: 15
-                                Text { text: brise.tr("Temperatur"); color: Theme.text3; font.pixelSize: 9 }
-                                Text { text: brise.tr("Regenwahrscheinlichkeit in %"); color: Theme.text3; font.pixelSize: 9 }
-                            }
-                            Rectangle { width: parent.width; height: 1; color: Theme.line }
-                            Text { text: brise.tr("Stündlich"); color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1.1 }
-                            Row {
-                                width: parent.width
-                                clip: true
+                                anchors.centerIn: parent
                                 spacing: 2
                                 Repeater {
-                                    model: wxData && wxData.hours ? wxData.hours.slice(0, 12) : []
-                                    delegate: Column {
-                                        width: 57; height: 82
-                                        spacing: 4
-                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: view.time(modelData.timestamp); color: index === 0 ? Theme.accent : Theme.text3; font.pixelSize: 8 }
-                                        WxIcon { anchors.horizontalCenter: parent.horizontalCenter; name: modelData.icon; iconSize: 28 }
-                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: view.temp(modelData.temperature); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 13 }
-                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.probability ? Math.round(modelData.probability) + " %" : ""; color: Theme.sky; font.pixelSize: 8 }
+                                    model: ["24 Std.", "48 Std.", "7 Tage"]
+                                    Rectangle {
+                                        width: 50
+                                        height: 26
+                                        radius: 7
+                                        color: view.trendRange === ["24h", "48h", "7d"][index] ? Theme.accentSoft : "transparent"
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: modelData
+                                            color: view.trendRange === ["24h", "48h", "7d"][index] ? Theme.accent : Theme.text3
+                                            font.pixelSize: 9
+                                            font.weight: Font.DemiBold
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            onClicked: view.trendRange = ["24h", "48h", "7d"][index]
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
-                    Rectangle {
-                        Layout.columnSpan: 4
-                        Layout.fillWidth: true
-                        Layout.minimumHeight: 402
-                        radius: Theme.radiusXl
-                        color: Theme.day ? "#d9ffffff" : "#a6162936"
-                        border.width: 1; border.color: Theme.lineStrong
-                        Column {
-                            anchors.fill: parent
-                            anchors.margins: 20
-                            spacing: 10
-                            Text { text: brise.tr("Tageslicht"); color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.4 }
-                            Text { text: brise.tr("Sonne & Mond"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium }
-                            Canvas {
-                                id: sunArc
-                                width: parent.width; height: 140
-                                onAvailableChanged: {
-                                    if (available)
-                                        sunArc.requestPaint()
-                                }
-                                onPaint: {
-                                    if (!available)
-                                        return
-                                    const ctx = getContext("2d");
-                                    if (!ctx)
-                                        return
-                                    ctx.clearRect(0, 0, width, height);
-                                    const cx = width / 2, cy = 124, r = Math.min(116, width * 0.3625);
-                                    ctx.strokeStyle = Theme.line;
-                                    ctx.setLineDash([2, 4]);
-                                    const inset = width * 0.05625;
-                                    ctx.beginPath(); ctx.moveTo(inset, cy); ctx.lineTo(width - inset, cy); ctx.stroke();
-                                    ctx.setLineDash([]);
-                                    ctx.strokeStyle = Theme.warm;
-                                    ctx.lineWidth = 2;
-                                    ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 0); ctx.stroke();
-                                    ctx.fillStyle = Theme.warm;
-                                    ctx.beginPath(); ctx.arc(cx - r, cy, 5, 0, Math.PI * 2); ctx.fill();
-                                    ctx.fillStyle = Theme.violet;
-                                    ctx.beginPath(); ctx.arc(cx + r, cy, 5, 0, Math.PI * 2); ctx.fill();
-                                }
-                                Component.onCompleted: {
-                                    if (available)
-                                        requestPaint()
-                                }
-                            }
-                            Row {
+                    Item {
+                        x: 1
+                        y: 69
+                        width: parent.width - 2
+                        height: 268
+                        Item {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.right: parent.right
+                            anchors.rightMargin: 13
+                            anchors.top: parent.top
+                            height: 243
+                            clip: true
+                            TrendChart {
+                                anchors.fill: parent
+                                chartData: view.chart
                                 width: parent.width
-                                Rectangle {
-                                    width: parent.width / 2; height: 50
-                                    Row {
-                                        anchors.centerIn: parent; spacing: 8
-                                        UiIcon { name: "sun"; iconSize: 22; variant: "accent" }
+                                height: parent.height
+                            }
+                        }
+                        Row {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 14
+                            anchors.top: parent.top
+                            anchors.topMargin: 247
+                            spacing: 15
+                            Row {
+                                spacing: 5
+                                Rectangle { width: 12; height: 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.day ? "#0f9b83" : "#89f4d9" }
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: "Temperatur"; color: Theme.text3; font.pixelSize: 9 }
+                            }
+                            Row {
+                                spacing: 5
+                                Rectangle { width: 3; height: 9; anchors.verticalCenter: parent.verticalCenter; radius: 2; color: Theme.day ? "#378fd2" : "#65baff" }
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: "Regenwahrscheinlichkeit"; color: Theme.text3; font.pixelSize: 9 }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: view.text(view.chart, "hint_text", "trocken")
+                                color: Theme.text4
+                                font.pixelSize: 9
+                            }
+                        }
+                    }
+
+                    Item {
+                        x: 1
+                        y: 337
+                        width: parent.width - 2
+                        height: 135
+                        Row {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
+                            anchors.top: parent.top
+                            anchors.topMargin: 1
+                            spacing: 8
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "STÜNDLICH"
+                                color: Theme.text3
+                                font.pixelSize: 8
+                                font.weight: Font.DemiBold
+                                font.letterSpacing: 1
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Regenwahrscheinlichkeit in %"
+                                color: Theme.text4
+                                font.pixelSize: 8
+                            }
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
+                            anchors.right: parent.right
+                            anchors.rightMargin: 18
+                            anchors.top: parent.top
+                            anchors.topMargin: 23
+                            height: 1
+                            color: Theme.line
+                        }
+                        Flickable {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.topMargin: 27
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 11
+                            contentWidth: Math.max(width, railRepeater.count * 59)
+                            contentHeight: height
+                            clip: true
+                            flickableDirection: Flickable.HorizontalFlick
+                            Row {
+                                id: railRepeater
+                                anchors.left: parent.left
+                                anchors.leftMargin: 14
+                                spacing: 2
+                                Repeater {
+                                    model: view.wx.hourly_rail || []
+                                    Rectangle {
+                                        width: 57
+                                        height: 91
+                                        radius: 9
+                                        color: index === 0 ? Theme.accentSoft : "transparent"
+                                        border.width: index === 0 ? 1 : 0
+                                        border.color: Theme.lineStrong
                                         Column {
-                                            Text { text: brise.tr("Sonnenaufgang"); color: Theme.text3; font.pixelSize: 8; font.letterSpacing: 0.7 }
-                                            Text { text: wxData && wxData.days && wxData.days[0] ? view.time(wxData.days[0].sunrise) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15 }
-                                        }
-                                    }
-                                }
-                                Rectangle {
-                                    width: parent.width / 2; height: 50
-                                    Row {
-                                        anchors.centerIn: parent; spacing: 8
-                                        UiIcon { name: "sun"; iconSize: 22 }
-                                        Column {
-                                            Text { text: brise.tr("Sonnenuntergang"); color: Theme.text3; font.pixelSize: 8; font.letterSpacing: 0.7 }
-                                            Text { text: wxData && wxData.days && wxData.days[0] ? view.time(wxData.days[0].sunset) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15 }
+                                            anchors.centerIn: parent
+                                            spacing: 4
+                                            Text {
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                text: index === 0 ? "Jetzt" : view.text(modelData, "time", "")
+                                                color: index === 0 ? Theme.accent : Theme.text3
+                                                font.pixelSize: 8
+                                                font.weight: Font.DemiBold
+                                            }
+                                            WxIcon { anchors.horizontalCenter: parent.horizontalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 27 }
+                                            Text {
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                text: view.text(modelData, "temp", "–")
+                                                color: Theme.text
+                                                font.pixelSize: 10
+                                                font.weight: Font.DemiBold
+                                            }
+                                            Row {
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                spacing: 2
+                                                UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "droplet"; iconSize: 8; opacity: 0.7 }
+                                                Text {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    text: view.text(modelData, "prob_text", "–")
+                                                    color: view.value(modelData, "prob", null) !== null && view.value(modelData, "prob", 0) >= 20 ? Theme.sky : Theme.text4
+                                                    font.pixelSize: 8
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
-                            Rectangle { width: parent.width; height: 1; color: Theme.line }
+                        }
+                    }
+                }
+
+                // ---------- sun ----------
+                WeatherCard {
+                    id: sunCard
+                    visible: !view.loading
+                    x: view.stacked ? 0 : view.span8 + view.gap
+                    y: view.row3Y
+                    width: view.stacked ? dashboard.width : view.span4
+                    height: view.row4Height
+
+                    Item {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 20
+                        anchors.right: parent.right
+                        anchors.rightMargin: 20
+                        anchors.top: parent.top
+                        anchors.topMargin: 1
+                        height: 53
+                        Column {
+                            spacing: 5
+                            Text { text: "TAGESLICHT"; color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.26 }
+                            Text { text: "Sonne & Mond"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium; font.letterSpacing: -0.4 }
+                        }
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 22
+                            radius: 99
+                            color: Theme.panelSoft
+                            border.width: 1
+                            border.color: Theme.line
+                            Text {
+                                anchors.centerIn: parent
+                                text: view.sun.phase === "before" ? "Vor Sonnenaufgang" : view.sun.phase === "after" ? "Sonne ist untergegangen" : (view.text(view.sun, "progress_percent", "0") + " % des Tages")
+                                color: Theme.text3
+                                font.pixelSize: 8
+                                font.weight: Font.DemiBold
+                            }
+                            width: childrenRect.width + 16
+                        }
+                    }
+
+                    Item {
+                        x: 1
+                        y: 54
+                        width: parent.width - 2
+                        height: 147
+                        SunArc {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.top: parent.top
+                            anchors.topMargin: 4
+                            width: Math.min(326, parent.width - 32)
+                            height: width * 140 / 320
+                            progress: Number(view.value(view.sun, "progress", 0)) || 0
+                            moonProgress: Number(view.value(view.sun, "moon_progress", 0)) || 0
+                            night: view.value(view.sun, "is_night", false) === true
+                        }
+                    }
+
+                    Row {
+                        x: 20
+                        y: 203
+                        width: parent.width - 40
+                        height: 52
+                        Repeater {
+                            model: [
+                                { icon: "sunrise", label: "SONNENAUFGANG", value: view.text(view.sun, "sunrise_text", "–") },
+                                { icon: "sunset", label: "SONNENUNTERGANG", value: view.text(view.sun, "sunset_text", "–") },
+                            ]
                             Row {
-                                spacing: 16
-                                Image {
-                                    source: Qt.resolvedUrl("../assets/moon.svg")
-                                    width: 64; height: 64
-                                    sourceSize.width: 76; sourceSize.height: 76
+                                width: parent.width / 2
+                                spacing: 9
+                                Rectangle {
+                                    width: 28
+                                    height: 28
+                                    radius: 8
+                                    color: Theme.warmSoft
+                                    UiIcon { anchors.centerIn: parent; name: modelData.icon; iconSize: 14; variant: "warm" }
                                 }
                                 Column {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    Text { text: brise.tr("Mondphase"); color: Theme.violet; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 0.9 }
-                                    Text { text: view.moon.name; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14 }
-                                    Text {
-                                        text: view.moon.detail + " · " + brise.tr("{percent} % beleuchtet").replace("{percent}", view.moon.illumination)
-                                        color: Theme.text3; font.pixelSize: 9
-                                    }
+                                    spacing: 3
+                                    Text { text: modelData.label; color: Theme.text3; font.pixelSize: 7; font.weight: Font.DemiBold; font.letterSpacing: 0.8 }
+                                    Text { text: modelData.value; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; font.weight: Font.Medium }
                                 }
                             }
                         }
                     }
 
-                    Rectangle {
-                        Layout.columnSpan: 8
-                        Layout.fillWidth: true
-                        radius: Theme.radiusXl
-                        color: Theme.day ? "#d9ffffff" : "#a6162936"
-                        border.width: 1; border.color: Theme.lineStrong
-                        Column {
-                            anchors.fill: parent
-                            anchors.margins: 20
-                            spacing: 9
-                            Text { text: brise.tr("Ausblick"); color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.4 }
-                            Text { text: brise.tr("Die nächsten 7 Tage"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium }
-                            Repeater {
-                                model: wxData && wxData.days ? wxData.days.slice(0, 7) : []
-                                delegate: Column {
-                                    width: parent.width
-                                    height: 44
-                                    Rectangle { width: parent.width; height: 1; color: Theme.line; visible: index > 0 }
-                                    Row {
-                                        width: parent.width
-                                        height: 43
-                                        spacing: 8
-                                        Text { width: 70; anchors.verticalCenter: parent.verticalCenter; text: index === 0 ? brise.tr("Heute") : view.date(modelData.date); color: Theme.text; font.pixelSize: 11; elide: Text.ElideRight }
-                                        WxIcon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; iconSize: 30 }
-                                        Text {
-                                            id: outlookCondition
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: Math.max(40, Math.min(130, parent.width - 307))
-                                            text: brise.conditionText(modelData.condition || "", modelData.icon || "")
-                                            color: Theme.text2; font.pixelSize: 10; elide: Text.ElideRight
-                                        }
-                                        Text { width: 70; anchors.verticalCenter: parent.verticalCenter; color: Theme.sky; font.pixelSize: 8; text: modelData.precipitation > 0 ? brise.formatPrecip(modelData.precipitation) : brise.tr("trocken"); elide: Text.ElideRight }
-                                        Item { width: Math.max(0, parent.width - 307 - outlookCondition.width); height: 1 }
-                                        Text { width: 44; anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.low); color: Theme.text3; font.pixelSize: 10; horizontalAlignment: Text.AlignRight }
-                                        Text { width: 45; anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.high); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 13; horizontalAlignment: Text.AlignRight }
-                                    }
-                                }
+                    Item {
+                        x: 1
+                        y: 300
+                        width: parent.width - 2
+                        height: 57
+                        Row {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
+                            anchors.right: parent.right
+                            anchors.rightMargin: 18
+                            anchors.top: parent.top
+                            anchors.topMargin: 6
+                            Text { text: "Tageslicht"; color: Theme.text3; font.pixelSize: 9 }
+                            Item { width: 10 }
+                            Text { text: view.text(view.sun, "day_length", "–"); color: Theme.text; font.pixelSize: 9; font.weight: Font.DemiBold }
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
+                            anchors.right: parent.right
+                            anchors.rightMargin: 18
+                            anchors.top: parent.top
+                            anchors.topMargin: 25
+                            height: 4
+                            radius: 99
+                            color: Theme.day ? "#12114237" : "#0dffffff"
+                            Rectangle {
+                                width: parent.width * Math.max(0.02, Math.min(1, Number(view.value(view.sun, "progress", 0)) || 0))
+                                height: parent.height
+                                radius: 99
+                                color: Theme.accent
+                                opacity: 0.75
                             }
+                        }
+                        Row {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
+                            anchors.right: parent.right
+                            anchors.rightMargin: 18
+                            anchors.top: parent.top
+                            anchors.topMargin: 35
+                            Text { text: view.text(view.sun, "sunrise_text", "–"); color: Theme.text4; font.pixelSize: 8 }
+                            Item { Layout.fillWidth: true; width: 10 }
+                            Text { text: view.text(view.sun, "sunset_text", "–"); color: Theme.text4; font.pixelSize: 8 }
+                        }
+                    }
+
+                    Row {
+                        x: 21
+                        y: 357
+                        width: parent.width - 42
+                        height: 115
+                        spacing: 16
+                        Item {
+                            width: 84
+                            height: 84
+                            anchors.verticalCenter: parent.verticalCenter
+                            MoonPhase {
+                                anchors.centerIn: parent
+                                width: 76
+                                height: 76
+                                illumination: Number(view.value(view.moon, "illumination", 0.5)) || 0
+                                waxing: view.value(view.moon, "waxing", false) === true
+                            }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 3
+                            Text { text: "MONDPHASE"; color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1 }
+                            Text { text: view.text(view.moon, "name", "Neumond"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; font.weight: Font.Medium }
+                            Text { text: view.text(view.moon, "detail", "zunehmend") + " · " + Math.round(Number(view.value(view.moon, "age", 0)) || 0) + " Tage alt"; color: Theme.text3; font.pixelSize: 9 }
+                            Rectangle {
+                                width: 218
+                                height: 4
+                                radius: 99
+                                color: Theme.day ? "#12114237" : "#0dffffff"
+                                Rectangle { width: parent.width * ((Number(view.value(view.moon, "percent", 0)) || 0) / 100); height: parent.height; radius: 99; color: Theme.violet; opacity: 0.8 }
+                            }
+                            Text { text: Math.round(Number(view.value(view.moon, "percent", 0)) || 0) + " % beleuchtet"; color: Theme.text4; font.pixelSize: 8 }
+                        }
+                    }
+                }
+
+                // ---------- forecast ----------
+                WeatherCard {
+                    id: forecastCard
+                    visible: !view.loading
+                    x: 0
+                    y: view.row5Y
+                    width: view.stacked ? dashboard.width : view.span8
+                    height: view.row5Height
+
+                    Item {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 20
+                        anchors.right: parent.right
+                        anchors.rightMargin: 20
+                        anchors.top: parent.top
+                        anchors.topMargin: 1
+                        height: 59
+                        Column {
+                            spacing: 5
+                            Text { text: "AUSBLICK"; color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.26 }
+                            Text { text: "Die nächsten 7 Tage"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium; font.letterSpacing: -0.4 }
+                        }
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 22
+                            radius: 99
+                            color: Theme.panelSoft
+                            border.width: 1
+                            border.color: Theme.line
+                            Text { anchors.centerIn: parent; text: brise.currentCity.name; color: Theme.text3; font.pixelSize: 9 }
+                            width: childrenRect.width + 16
                         }
                     }
 
                     Column {
-                        Layout.columnSpan: 4
-                        Layout.fillWidth: true
-                        spacing: 16
-                        Rectangle {
-                            width: parent.width; height: 130
-                            radius: Theme.radiusXl
-                            color: Theme.day ? "#d9ffffff" : "#a6162936"
-                            border.width: 1; border.color: Theme.lineStrong
-                            Column {
-                                anchors.fill: parent; anchors.margins: 17; spacing: 8
-                                Row { spacing: 8; Rectangle { width: 27; height: 27; radius: 8; color: Theme.accentSoft; UiIcon { anchors.centerIn: parent; name: "sparkles"; iconSize: 14; variant: "accent" } } Text { anchors.verticalCenter: parent.verticalCenter; text: brise.tr("Brise-Tipp"); color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1 } }
-                                Text { width: parent.width; text: brise.tr("Ein guter Abend für einen langen Spaziergang."); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; wrapMode: Text.WordWrap }
-                                Text { text: brise.tr("Voraussichtlich trocken — ruhiges Wetter in Sicht."); color: Theme.text3; font.pixelSize: 10; wrapMode: Text.WordWrap; width: parent.width }
+                        x: 12
+                        y: 60
+                        width: parent.width - 24
+                        Repeater {
+                            model: (view.wx.daily || []).slice(0, 7)
+                            Rectangle {
+                                width: parent.width
+                                height: 46
+                                radius: 10
+                                color: modelData.is_today ? Theme.accentSoft : "transparent"
+                                Row {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 10
+                                    width: parent.width - 20
+                                    spacing: 8
+                                    Column {
+                                        width: 73
+                                        Text { text: modelData.day_label; color: Theme.text; font.pixelSize: 10; font.weight: Font.DemiBold }
+                                        Text { text: modelData.short_date; color: Theme.text4; font.pixelSize: 8 }
+                                    }
+                                    WxIcon { anchors.verticalCenter: parent.verticalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 30; width: 35; height: 30 }
+                                    Column {
+                                        width: 194
+                                        Text { text: modelData.label; color: Theme.text2; font.pixelSize: 10 }
+                                        Row {
+                                            spacing: 3
+                                            UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "droplet"; iconSize: 8; opacity: 0.7 }
+                                            Text {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: modelData.rain_text
+                                                color: view.value(modelData, "prob_max", null) !== null && view.value(modelData, "prob_max", 0) >= 20 ? Theme.sky : Theme.text4
+                                                font.pixelSize: 8
+                                            }
+                                        }
+                                    }
+                                    Rectangle {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: Math.max(80, parent.width - 355)
+                                        height: 4
+                                        radius: 99
+                                        color: Theme.day ? "#12114237" : "#0dffffff"
+                                        Rectangle {
+                                            x: parent.width * (Number(view.value(modelData, "bar_start", 0)) || 0) / 100
+                                            width: parent.width * (Number(view.value(modelData, "bar_width", 0)) || 0) / 100
+                                            height: parent.height
+                                            radius: 99
+                                            color: Theme.accent
+                                            opacity: 0.65
+                                        }
+                                    }
+                                    Item { width: 6 }
+                                    Text { width: 44; anchors.verticalCenter: parent.verticalCenter; text: modelData.low; color: Theme.text3; font.pixelSize: 10 }
+                                    Text { width: 45; anchors.verticalCenter: parent.verticalCenter; text: modelData.high; color: Theme.text; font.pixelSize: 13; font.weight: Font.Medium }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: dayOverlay.open(view.text(modelData, "key", "")) }
                             }
                         }
+                    }
+
+                    Row {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 20
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 13
+                        spacing: 6
+                        UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "info"; iconSize: 10 }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: "Wähle einen Tag für die Stundenübersicht und Details aus."; color: Theme.text4; font.pixelSize: 8 }
+                    }
+                }
+
+                // ---------- side stack ----------
+                Item {
+                    id: sideStack
+                    x: view.stacked ? 0 : view.span8 + view.gap
+                    y: view.row6Y
+                    width: view.stacked ? dashboard.width : view.span4
+                    height: view.row6Height
+
+                    WeatherCard {
+                        id: tipCard
+                        x: 0
+                        y: 0
+                        width: parent.width
+                        height: 125
                         Rectangle {
-                            width: parent.width; height: 140
+                            anchors.fill: parent
                             radius: Theme.radiusXl
-                            color: Theme.day ? "#d9ffffff" : "#a6162936"
-                            border.width: 1; border.color: Theme.lineStrong
-                            Column {
-                                anchors.fill: parent; anchors.margins: 17; spacing: 8
-                                Row { spacing: 8; UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "bell"; iconSize: 11; variant: "accent" } Text { anchors.verticalCenter: parent.verticalCenter; text: brise.tr("Warnlage"); color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.2 } }
-                                Text { text: brise.tr("Amtliche Warnungen"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16 }
-                                Text { width: parent.width; text: wxData && wxData.alerts && wxData.alerts.length ? wxData.alerts[0].event : brise.tr("Keine aktiven Warnungen"); color: Theme.text3; font.pixelSize: 10; elide: Text.ElideRight }
-                                Text { width: parent.width; text: brise.tr("Der DWD meldet für diese Region derzeit keine amtliche Wetterwarnung."); color: Theme.text4; font.pixelSize: 9; wrapMode: Text.WordWrap; elide: Text.ElideRight }
-                            }
+                            color: view.tip.tone === "warning" ? Theme.alertSoft : view.tip.tone === "warm" ? Theme.warmSoft : view.tip.tone === "rain" ? Theme.skySoft : Theme.accentSoft
+                            opacity: 0.12
                         }
-                        Rectangle {
-                            id: radarCard
-                            width: parent.width
-                            height: Math.max(108, 52 + radarCopy.height)
-                            radius: Theme.radiusLg
-                            color: Theme.day ? "#d1ffffff" : "#d0122934"
-                            border.width: 1; border.color: Theme.sky
+                        Column {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 17
+                            anchors.right: parent.right
+                            anchors.rightMargin: 17
+                            anchors.verticalCenter: parent.verticalCenter
                             Row {
-                                width: radarCard.width - 34
-                                anchors.left: parent.left; anchors.leftMargin: 17
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 10
-                                UiIcon { name: "radar"; iconSize: 20; variant: "accent" }
-                                Column {
-                                    id: radarCopy
-                                    width: radarCard.width - 64
-                                    height: childrenRect.height
-                                    Text { text: brise.tr("Regenradar"); color: Theme.sky; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1 }
-                                    Text { text: brise.tr("Regenradar"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16 }
-                                    Text {
-                                        width: parent.width
-                                        height: Math.max(14, implicitHeight)
-                                        text: brise.tr("Behalte Regen und Schnee über {city} im animierten 90-Minuten-Radar im Blick.").replace("{city}", brise.currentCity.name)
-                                        color: Theme.text3; font.pixelSize: 10; wrapMode: Text.WordWrap
+                                spacing: 8
+                                Rectangle {
+                                    width: 27
+                                    height: 27
+                                    radius: 8
+                                    color: view.tip.tone === "warning" ? Theme.alertSoft : view.tip.tone === "warm" ? Theme.warmSoft : view.tip.tone === "rain" ? Theme.skySoft : Theme.accentSoft
+                                    UiIcon {
+                                        anchors.centerIn: parent
+                                        name: view.text(view.tip, "icon", "sparkles")
+                                        iconSize: 14
+                                        variant: view.tip.tone === "warning" ? "alert" : "accent"
                                     }
                                 }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "BRISE-TIPP"
+                                    color: Theme.text3
+                                    font.pixelSize: 8
+                                    font.weight: Font.DemiBold
+                                    font.letterSpacing: 0.96
+                                }
                             }
-                            MouseArea { anchors.fill: parent; onClicked: brise.setView("radar") }
+                            Item { height: 8 }
+                            Text {
+                                text: view.text(view.tip, "title", "")
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 14
+                                font.weight: Font.Medium
+                                font.letterSpacing: -0.35
+                            }
+                            Item { height: 5 }
+                            Text {
+                                width: parent.width
+                                text: view.text(view.tip, "text", "")
+                                color: Theme.text3
+                                font.pixelSize: 10
+                                lineHeight: 1.55
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+
+                    WeatherCard {
+                        id: alertsCard
+                        x: 0
+                        y: 141
+                        width: parent.width
+                        height: 136
+                        Item {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 20
+                            anchors.right: parent.right
+                            anchors.rightMargin: 20
+                            anchors.top: parent.top
+                            anchors.topMargin: 1
+                            height: 65
+                            Column {
+                                spacing: 5
+                                Row {
+                                    spacing: 5
+                                    UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "bell"; iconSize: 11; variant: "accent" }
+                                    Text { anchors.verticalCenter: parent.verticalCenter; text: "WARNLAGE"; color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.26 }
+                                }
+                                Text { text: "Amtliche Warnungen"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium; font.letterSpacing: -0.4 }
+                            }
+                            Text {
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: view.alerts.length > 0
+                                text: "Alle " + view.alerts.length + "  ›"
+                                color: Theme.accent
+                                font.pixelSize: 9
+                                MouseArea { anchors.fill: parent; onClicked: alertsOverlay.open() }
+                            }
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            anchors.top: parent.top
+                            anchors.topMargin: 68
+                            height: 68
+                            radius: 8
+                            color: "transparent"
+                            Row {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 9
+                                Rectangle {
+                                    width: 28
+                                    height: 28
+                                    radius: 8
+                                    color: Theme.day ? "#1471686a" : "#148ce7b8"
+                                    UiIcon { anchors.centerIn: parent; name: "info"; iconSize: 14; variant: "accent" }
+                                }
+                                Text {
+                                    width: 240
+                                    text: "Keine aktiven Warnungen"
+                                    color: Theme.text2
+                                    font.pixelSize: 10
+                                    font.weight: Font.DemiBold
+                                }
+                            }
+                            Column {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 49
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: 9
+                                Text {
+                                    width: parent.width
+                                    text: view.value(wx, "alerts_available", true) ? "Der DWD meldet für diese Region derzeit keine amtliche Wetterwarnung." : "Die Warnlage konnte gerade nicht abgerufen werden."
+                                    color: Theme.text3
+                                    font.pixelSize: 9
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: alertsOverlay.open() }
+                        }
+                    }
+
+                    RadarTeaser {
+                        x: 0
+                        y: 293
+                        width: parent.width
+                        height: 125
+                        text: view.value(wx, "rain_start", false)
+                            ? ("Die nächsten Tropfen erreichen " + brise.currentCity.name + " gegen " + view.text(wx, "rain_start_time", "") + " Uhr.")
+                            : ("Behalte Regen und Schnee über " + brise.currentCity.name + " im animierten 90-Minuten-Radar im Blick.")
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: alertsOverlay
+        anchors.centerIn: parent
+        width: Math.min(620, view.width - 40)
+        height: Math.min(700, view.height - 60)
+        modal: true
+        dim: true
+        padding: 0
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        WeatherCard {
+            anchors.fill: parent
+            Column {
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 12
+                Row {
+                    width: parent.width
+                    Text { text: view.alerts.length ? (view.alerts.length + " amtliche Warnungen") : "Keine Warnungen"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 18; font.weight: Font.Medium }
+                    Item { Layout.fillWidth: true; width: 10 }
+                    Text { text: "✕"; color: Theme.text3; font.pixelSize: 14; MouseArea { anchors.fill: parent; onClicked: alertsOverlay.close() } }
+                }
+                Repeater {
+                    model: view.alerts
+                    Rectangle {
+                        width: parent.width
+                        height: 110
+                        radius: 12
+                        color: Theme.panelSoft
+                        border.width: 1
+                        border.color: Theme.line
+                        Column {
+                            anchors.margins: 12
+                            anchors.fill: parent
+                            spacing: 4
+                            Text { text: view.text(modelData, "event", "") + ": " + view.text(modelData, "headline", ""); color: Theme.text; font.pixelSize: 11; font.weight: Font.DemiBold }
+                            Text { text: view.text(modelData, "period_text", ""); color: Theme.text3; font.pixelSize: 9 }
+                            Text { width: parent.width; text: view.text(modelData, "description", ""); color: Theme.text2; font.pixelSize: 9; wrapMode: Text.WordWrap }
+                            Text { width: parent.width; text: view.text(modelData, "instruction", ""); color: Theme.text4; font.pixelSize: 8; wrapMode: Text.WordWrap }
+                        }
+                    }
+                }
+                Item { Layout.fillHeight: true; height: 10 }
+            }
+        }
+    }
+
+    Popup {
+        id: dayOverlay
+        property string dayKey: ""
+        anchors.centerIn: parent
+        width: Math.min(640, view.width - 40)
+        height: Math.min(720, view.height - 60)
+        modal: true
+        dim: true
+        padding: 0
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        function currentDay() {
+            const days = view.wx.daily || [];
+            for (let i = 0; i < days.length; i += 1)
+                if (days[i].key === dayOverlay.dayKey) return days[i];
+            return {};
+        }
+
+        WeatherCard {
+            anchors.fill: parent
+            Column {
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 10
+                Row {
+                    width: parent.width
+                    Text { text: dayOverlay.currentDay().day_label || "Tag"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 18; font.weight: Font.Medium }
+                    Item { Layout.fillWidth: true; width: 10 }
+                    Text { text: "✕"; color: Theme.text3; font.pixelSize: 14; MouseArea { anchors.fill: parent; onClicked: dayOverlay.close() } }
+                }
+                Row {
+                    width: parent.width
+                    spacing: 12
+                    Text { text: "Höchstwert " + dayOverlay.currentDay().high; color: Theme.text2; font.pixelSize: 10 }
+                    Text { text: "Tiefstwert " + dayOverlay.currentDay().low; color: Theme.text3; font.pixelSize: 10 }
+                    Text { text: "Niederschlag " + dayOverlay.currentDay().rain_text; color: Theme.text3; font.pixelSize: 10 }
+                }
+                Flickable {
+                    width: parent.width
+                    Layout.fillHeight: true
+                    height: Math.max(200, parent.height - 80)
+                    clip: true
+                    contentHeight: dayRepeater.count * 34
+                    Column {
+                        id: dayRepeater
+                        width: parent.width
+                        Repeater {
+                            model: dayOverlay.currentDay().hours || []
+                            Row {
+                                width: parent.width
+                                height: 34
+                                spacing: 10
+                                Text { width: 42; anchors.verticalCenter: parent.verticalCenter; text: view.text(modelData, "time", ""); color: Theme.text3; font.pixelSize: 9 }
+                                WxIcon { anchors.verticalCenter: parent.verticalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 22 }
+                                Text { width: 120; anchors.verticalCenter: parent.verticalCenter; text: view.text(modelData, "label", ""); color: Theme.text2; font.pixelSize: 9 }
+                                Text { width: 60; anchors.verticalCenter: parent.verticalCenter; text: view.text(modelData, "prob_text", "–"); color: Theme.text4; font.pixelSize: 9 }
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: view.text(modelData, "temp", "–"); color: Theme.text; font.pixelSize: 11; font.weight: Font.DemiBold }
+                            }
                         }
                     }
                 }
