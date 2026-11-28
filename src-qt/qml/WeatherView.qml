@@ -12,12 +12,12 @@ Item {
     property var alerts: wx.alerts || []
     property var tip: wx.tip || ({ title: "", text: "", icon: "sparkles", tone: "neutral" })
     property bool loading: !current || !current.temp
-    property string trendRange: "24h"
+    property string trendRange: "48h"
     property var chart: (wx.charts && wx.charts[trendRange]) || ({})
 
     property int gap: 16
-    property int contentWidth: Math.max(0, view.width - 64)
-    property int contentX: 26
+    property int contentWidth: Math.max(0, Math.min(1560, view.width - 52))
+    property int contentX: Math.round((view.width - Math.min(1560, view.width - 52)) / 2)
     property int columnWidth: Math.max(0, (contentWidth - 11 * gap) / 12)
     property int span8: Math.round(columnWidth * 8 + 7 * gap)
     property int span4: Math.max(0, contentWidth - span8 - gap)
@@ -26,7 +26,7 @@ Item {
     property real row1Y: bannerHeight ? bannerHeight + gap : 0
     property real row1Height: stacked ? 430 : 442
     property real row2Y: row1Y + row1Height + gap
-    property real row2Height: stacked ? 442 : 473
+    property real row2Height: stacked ? 442 : 475
     property real row3Y: row2Y + row2Height + gap
     property real row3Height: stacked ? 473 : 473
     property real row4Y: row3Y + row3Height + gap
@@ -296,13 +296,13 @@ Item {
 
                     Item {
                         anchors.left: parent.left
-                        anchors.leftMargin: view.stacked ? 18 : 24
+                        anchors.leftMargin: view.stacked ? 18 : 25
                         anchors.right: parent.right
                         anchors.rightMargin: view.stacked ? 18 : 24
                         anchors.top: parent.top
                         anchors.topMargin: view.stacked ? 18 : 23
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 19
+                        anchors.bottomMargin: 21
 
                         Row {
                             id: heroTop
@@ -311,6 +311,7 @@ Item {
                             spacing: 8
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
+                                width: 89
                                 height: 22
                                 radius: 99
                                 color: Theme.accentSoft
@@ -356,7 +357,7 @@ Item {
                                 width: childrenRect.width + 16
                                 MouseArea { anchors.fill: parent; onClicked: alertsOverlay.open() }
                             }
-                            Item { Layout.fillWidth: true; width: 10 }
+                            Item { width: Math.max(10, parent.width - 277) }
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 28
@@ -405,20 +406,32 @@ Item {
 
                         Row {
                             id: heroReading
-                            anchors.top: heroPlace.bottom
-                            anchors.topMargin: 26
+                            anchors.bottom: heroFooter.top
+                            anchors.bottomMargin: 17
+                            height: 109
                             spacing: view.stacked ? 12 : 19
-                            Text {
+                            Item {
+                                width: 91
+                                height: 83
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: view.text(view.current, "temp", "–")
-                                color: Theme.text
-                                font.family: Theme.fontDisplay
-                                font.pixelSize: Math.round(Math.min(view.stacked ? 88 : 104, Math.max(68, (view.width + 264) * (view.stacked ? 0.09 : 0.073))))
-                                font.weight: Font.Light
-                                font.letterSpacing: -7
+                                anchors.verticalCenterOffset: 13
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: 83
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: view.text(view.current, "temp", "–")
+                                    color: Theme.text
+                                    font.family: Theme.fontBody
+                                    font.pixelSize: Math.round(Math.min(view.stacked ? 88 : 104, Math.max(68, (view.width + 264) * (view.stacked ? 0.09 : 0.073))))
+                                    font.weight: Font.Light
+                                    font.letterSpacing: 1.7
+                                    lineHeight: 83.2
+                                    lineHeightMode: Text.FixedHeight
+                                }
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: 11
                                 spacing: 7
                                 Row {
                                     spacing: 7
@@ -463,8 +476,8 @@ Item {
 
                         Row {
                             id: heroFooter
-                            anchors.top: heroReading.bottom
-                            anchors.topMargin: 17
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 0
                             width: parent.width
                             height: 48
                             spacing: 16
@@ -511,9 +524,9 @@ Item {
                                     }
                                 }
                             }
+                            Rectangle { width: Math.max(10, parent.width - 481); height: 1; color: "transparent" }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                Layout.fillWidth: true
                                 spacing: 2
                                 Text {
                                     text: view.text(wx, "station_name", "Wetterstation")
@@ -547,10 +560,10 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 20
                         anchors.top: parent.top
-                        anchors.topMargin: 18
+                        anchors.topMargin: 19
                         height: 65
                         Column {
-                            spacing: 5
+                            spacing: 4
                             Text {
                                 text: "GERADE GEMESSEN"
                                 color: Theme.text3
@@ -569,13 +582,14 @@ Item {
                         }
                         Row {
                             anchors.right: parent.right
+                            anchors.rightMargin: 16
                             anchors.top: parent.top
-                            anchors.topMargin: 1
+                            anchors.topMargin: 0
                             spacing: 5
                             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 4; height: 4; radius: 2; color: Theme.accent }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: view.text(view.current, "observation_text", "") + " Uhr"
+                                text: view.text(view.current, "observation_text", "")
                                 color: Theme.text3
                                 font.pixelSize: 8
                             }
@@ -587,31 +601,35 @@ Item {
                         y: 66
                         width: parent.width - 42
                         height: 109
-                        spacing: 12
+                        spacing: 16
                         WindCompass { anchors.verticalCenter: parent.verticalCenter; degrees: Number(view.value(view.current, "wind_direction", 0)) || 0 }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: -4
                             spacing: 0
                             Row {
                                 spacing: 5
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    height: 27
+                                    lineHeight: 27
+                                    lineHeightMode: Text.FixedHeight
                                     text: view.text(view.current, "wind_num", "–")
                                     color: Theme.text
                                     font.family: Theme.fontDisplay
                                     font.pixelSize: 27
-                                    font.weight: Font.Medium
-                                    font.letterSpacing: -1
+                                    font.weight: Font.Normal
+                                    font.letterSpacing: 3.6
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    anchors.verticalCenterOffset: 4
+                                    anchors.verticalCenterOffset: 8
                                     text: view.text(view.current, "wind_unit", "km/h")
                                     color: Theme.text2
                                     font.pixelSize: 10
                                 }
                             }
-                            Item { height: 4 }
+                            Rectangle { width: parent.width; height: 4; color: "transparent" }
                             Row {
                                 spacing: 5
                                 UiIcon { anchors.verticalCenter: parent.verticalCenter; name: view.value(view.current, "wind_direction", null) !== null ? "navigation" : "compass"; iconSize: 11 }
@@ -622,7 +640,7 @@ Item {
                                     font.pixelSize: 10
                                 }
                             }
-                            Item { height: 5 }
+                            Rectangle { width: parent.width; height: 8; color: "transparent" }
                             Row {
                                 spacing: 10
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: "Böen " + view.text(view.current, "gust_text", "–"); color: Theme.text3; font.pixelSize: 9 }
@@ -700,7 +718,7 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 20
                         anchors.top: parent.top
-                        anchors.topMargin: 1
+                        anchors.topMargin: 19
                         height: 68
                         Column {
                             spacing: 5
@@ -709,6 +727,8 @@ Item {
                                 UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "calendar"; iconSize: 11; variant: "accent" }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    width: 145
+                                    height: 23
                                     text: "VORHERSAGE"
                                     color: Theme.text3
                                     font.pixelSize: 9
@@ -727,7 +747,8 @@ Item {
                         }
                         Rectangle {
                             anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.top: parent.top
+                            anchors.topMargin: 9
                             width: 162
                             height: 32
                             radius: 9
@@ -765,14 +786,14 @@ Item {
                         x: 1
                         y: 69
                         width: parent.width - 2
-                        height: 268
+                        height: 269
                         Item {
                             anchors.left: parent.left
                             anchors.leftMargin: 8
                             anchors.right: parent.right
                             anchors.rightMargin: 13
                             anchors.top: parent.top
-                            height: 243
+                            height: 245
                             clip: true
                             TrendChart {
                                 anchors.fill: parent
@@ -783,22 +804,30 @@ Item {
                         }
                         Row {
                             anchors.left: parent.left
-                            anchors.leftMargin: 14
+                            anchors.leftMargin: 28
+                            anchors.right: parent.right
+                            anchors.rightMargin: 33
                             anchors.top: parent.top
-                            anchors.topMargin: 247
+                            anchors.topMargin: 240
+                            height: 25
                             spacing: 15
                             Row {
+                                width: 67
                                 spacing: 5
                                 Rectangle { width: 12; height: 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.day ? "#0f9b83" : "#89f4d9" }
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: "Temperatur"; color: Theme.text3; font.pixelSize: 9 }
                             }
                             Row {
+                                width: 117
                                 spacing: 5
                                 Rectangle { width: 3; height: 9; anchors.verticalCenter: parent.verticalCenter; radius: 2; color: Theme.day ? "#378fd2" : "#65baff" }
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: "Regenwahrscheinlichkeit"; color: Theme.text3; font.pixelSize: 9 }
                             }
+                            Rectangle { width: 391; height: 1; color: "transparent" }
                             Text {
+                                width: 61
                                 anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignRight
                                 text: view.text(view.chart, "hint_text", "trocken")
                                 color: Theme.text4
                                 font.pixelSize: 9
@@ -808,7 +837,7 @@ Item {
 
                     Item {
                         x: 1
-                        y: 337
+                        y: 339
                         width: parent.width - 2
                         height: 135
                         Row {
@@ -856,7 +885,7 @@ Item {
                             Row {
                                 id: railRepeater
                                 anchors.left: parent.left
-                                anchors.leftMargin: 14
+                                anchors.leftMargin: 0
                                 spacing: 2
                                 Repeater {
                                     model: view.wx.hourly_rail || []
@@ -877,13 +906,15 @@ Item {
                                                 font.pixelSize: 8
                                                 font.weight: Font.DemiBold
                                             }
-                                            WxIcon { anchors.horizontalCenter: parent.horizontalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 27 }
+                                            WxIcon { anchors.horizontalCenter: parent.horizontalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 29 }
                                             Text {
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 text: view.text(modelData, "temp", "–")
                                                 color: Theme.text
-                                                font.pixelSize: 10
-                                                font.weight: Font.DemiBold
+                                                font.family: Theme.fontDisplay
+                                                font.pixelSize: 13
+                                                font.weight: Font.Medium
+                                                font.letterSpacing: -0.4
                                             }
                                             Row {
                                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -919,10 +950,10 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 20
                         anchors.top: parent.top
-                        anchors.topMargin: 1
+                        anchors.topMargin: 19
                         height: 53
                         Column {
-                            spacing: 5
+                            spacing: 4
                             Text { text: "TAGESLICHT"; color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.26 }
                             Text { text: "Sonne & Mond"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium; font.letterSpacing: -0.4 }
                         }
@@ -964,7 +995,7 @@ Item {
 
                     Row {
                         x: 20
-                        y: 203
+                        y: 205
                         width: parent.width - 40
                         height: 52
                         Repeater {
@@ -974,18 +1005,21 @@ Item {
                             ]
                             Row {
                                 width: parent.width / 2
-                                spacing: 9
+                                spacing: 6
+                                Rectangle { width: index === 1 ? 13 : 0; height: 1; color: "transparent" }
                                 Rectangle {
                                     width: 28
                                     height: 28
                                     radius: 8
-                                    color: Theme.warmSoft
+                                    color: index === 1 ? Theme.violetSoft : Theme.warmSoft
                                     UiIcon { anchors.centerIn: parent; name: modelData.icon; iconSize: 14; variant: "warm" }
                                 }
                                 Column {
-                                    spacing: 3
-                                    Text { text: modelData.label; color: Theme.text3; font.pixelSize: 7; font.weight: Font.DemiBold; font.letterSpacing: 0.8 }
-                                    Text { text: modelData.value; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; font.weight: Font.Medium }
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.verticalCenterOffset: 10
+                                    spacing: 2
+                                    Text { text: modelData.label; color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 0.8 }
+                                    Text { text: modelData.value; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15; font.weight: Font.Medium }
                                 }
                             }
                         }
@@ -996,25 +1030,25 @@ Item {
                         y: 300
                         width: parent.width - 2
                         height: 57
-                        Row {
+                        Item {
                             anchors.left: parent.left
-                            anchors.leftMargin: 18
+                            anchors.leftMargin: 20
                             anchors.right: parent.right
-                            anchors.rightMargin: 18
+                            anchors.rightMargin: 20
                             anchors.top: parent.top
-                            anchors.topMargin: 6
-                            Text { text: "Tageslicht"; color: Theme.text3; font.pixelSize: 9 }
-                            Item { width: 10 }
-                            Text { text: view.text(view.sun, "day_length", "–"); color: Theme.text; font.pixelSize: 9; font.weight: Font.DemiBold }
+                            anchors.topMargin: 12
+                            height: 12
+                            Text { anchors.left: parent.left; text: "Tageslicht"; color: Theme.text3; font.pixelSize: 9 }
+                            Text { anchors.right: parent.right; text: view.text(view.sun, "day_length", "–"); color: Theme.text; font.pixelSize: 9; font.weight: Font.DemiBold }
                         }
                         Rectangle {
                             anchors.left: parent.left
-                            anchors.leftMargin: 18
+                            anchors.leftMargin: 20
                             anchors.right: parent.right
-                            anchors.rightMargin: 18
+                            anchors.rightMargin: 20
                             anchors.top: parent.top
-                            anchors.topMargin: 25
-                            height: 4
+                            anchors.topMargin: 29
+                            height: 3
                             radius: 99
                             color: Theme.day ? "#12114237" : "#0dffffff"
                             Rectangle {
@@ -1025,16 +1059,16 @@ Item {
                                 opacity: 0.75
                             }
                         }
-                        Row {
+                        Item {
                             anchors.left: parent.left
-                            anchors.leftMargin: 18
+                            anchors.leftMargin: 20
                             anchors.right: parent.right
-                            anchors.rightMargin: 18
+                            anchors.rightMargin: 20
                             anchors.top: parent.top
-                            anchors.topMargin: 35
-                            Text { text: view.text(view.sun, "sunrise_text", "–"); color: Theme.text4; font.pixelSize: 8 }
-                            Item { Layout.fillWidth: true; width: 10 }
-                            Text { text: view.text(view.sun, "sunset_text", "–"); color: Theme.text4; font.pixelSize: 8 }
+                            anchors.topMargin: 37
+                            height: 12
+                            Text { anchors.left: parent.left; text: view.text(view.sun, "sunrise_text", "–"); color: Theme.text4; font.pixelSize: 9 }
+                            Text { anchors.right: parent.right; text: view.text(view.sun, "sunset_text", "–"); color: Theme.text4; font.pixelSize: 9 }
                         }
                     }
 
@@ -1058,6 +1092,7 @@ Item {
                         }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: -6
                             spacing: 3
                             Text { text: "MONDPHASE"; color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1 }
                             Text { text: view.text(view.moon, "name", "Neumond"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; font.weight: Font.Medium }
@@ -1089,7 +1124,7 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 20
                         anchors.top: parent.top
-                        anchors.topMargin: 1
+                        anchors.topMargin: 19
                         height: 59
                         Column {
                             spacing: 5
@@ -1128,12 +1163,15 @@ Item {
                                     spacing: 8
                                     Column {
                                         width: 73
-                                        Text { text: modelData.day_label; color: Theme.text; font.pixelSize: 10; font.weight: Font.DemiBold }
-                                        Text { text: modelData.short_date; color: Theme.text4; font.pixelSize: 8 }
+                                        spacing: 2
+                                        Text { text: modelData.day_label; color: Theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                        Text { text: modelData.short_date; color: Theme.text4; font.pixelSize: 9 }
                                     }
                                     WxIcon { anchors.verticalCenter: parent.verticalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 30; width: 35; height: 30 }
                                     Column {
-                                        width: 194
+                                        width: 197
+                                        anchors.verticalCenterOffset: 3
+                                        spacing: 2
                                         Text { text: modelData.label; color: Theme.text2; font.pixelSize: 10 }
                                         Row {
                                             spacing: 3
@@ -1148,7 +1186,7 @@ Item {
                                     }
                                     Rectangle {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        width: Math.max(80, parent.width - 355)
+                                        width: 266
                                         height: 4
                                         radius: 99
                                         color: Theme.day ? "#12114237" : "#0dffffff"
@@ -1161,8 +1199,7 @@ Item {
                                             opacity: 0.65
                                         }
                                     }
-                                    Item { width: 6 }
-                                    Text { width: 44; anchors.verticalCenter: parent.verticalCenter; text: modelData.low; color: Theme.text3; font.pixelSize: 10 }
+                                    Text { width: 44; anchors.verticalCenter: parent.verticalCenter; text: modelData.low; color: Theme.text3; font.pixelSize: 11 }
                                     Text { width: 45; anchors.verticalCenter: parent.verticalCenter; text: modelData.high; color: Theme.text; font.pixelSize: 13; font.weight: Font.Medium }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: dayOverlay.open(view.text(modelData, "key", "")) }
@@ -1173,8 +1210,7 @@ Item {
                     Row {
                         anchors.left: parent.left
                         anchors.leftMargin: 20
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 13
+                        y: 299
                         spacing: 6
                         UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "info"; iconSize: 10 }
                         Text { anchors.verticalCenter: parent.verticalCenter; text: "Wähle einen Tag für die Stundenübersicht und Details aus."; color: Theme.text4; font.pixelSize: 8 }
@@ -1203,10 +1239,11 @@ Item {
                         }
                         Column {
                             anchors.left: parent.left
-                            anchors.leftMargin: 17
+                            anchors.leftMargin: 18
                             anchors.right: parent.right
-                            anchors.rightMargin: 17
+                            anchors.rightMargin: 18
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 6
                             Row {
                                 spacing: 8
                                 Rectangle {
@@ -1230,7 +1267,7 @@ Item {
                                     font.letterSpacing: 0.96
                                 }
                             }
-                            Item { height: 8 }
+                            Rectangle { width: parent.width; height: 8; color: "transparent" }
                             Text {
                                 text: view.text(view.tip, "title", "")
                                 color: Theme.text
@@ -1239,7 +1276,7 @@ Item {
                                 font.weight: Font.Medium
                                 font.letterSpacing: -0.35
                             }
-                            Item { height: 5 }
+                            Rectangle { width: parent.width; height: 5; color: "transparent" }
                             Text {
                                 width: parent.width
                                 text: view.text(view.tip, "text", "")
@@ -1263,14 +1300,14 @@ Item {
                             anchors.right: parent.right
                             anchors.rightMargin: 20
                             anchors.top: parent.top
-                            anchors.topMargin: 1
+                            anchors.topMargin: 19
                             height: 65
                             Column {
                                 spacing: 5
                                 Row {
                                     spacing: 5
                                     UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "bell"; iconSize: 11; variant: "accent" }
-                                    Text { anchors.verticalCenter: parent.verticalCenter; text: "WARNLAGE"; color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.26 }
+                                    Text { anchors.verticalCenter: parent.verticalCenter; width: 146; height: 23; text: "WARNLAGE"; color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.26 }
                                 }
                                 Text { text: "Amtliche Warnungen"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium; font.letterSpacing: -0.4 }
                             }
@@ -1286,11 +1323,11 @@ Item {
                         }
                         Rectangle {
                             anchors.left: parent.left
-                            anchors.leftMargin: 12
+                            anchors.leftMargin: 1
                             anchors.right: parent.right
-                            anchors.rightMargin: 12
+                            anchors.rightMargin: 1
                             anchors.top: parent.top
-                            anchors.topMargin: 68
+                            anchors.topMargin: 65
                             height: 68
                             radius: 8
                             color: "transparent"
@@ -1298,6 +1335,7 @@ Item {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: -9
                                 spacing: 9
                                 Rectangle {
                                     width: 28
