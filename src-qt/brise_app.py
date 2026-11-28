@@ -354,7 +354,7 @@ class Controller(QObject):
     def providerName(self, provider: str) -> str:
         return self._tr("German Weather Service (DWD)") if provider == "dwd" else "Open-Meteo"
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def formatTemp(self, value: Any) -> str:
         if value is None:
             return "–"
@@ -366,7 +366,7 @@ class Controller(QObject):
         converted = number * 9.0 / 5.0 + 32.0 if fahrenheit else number
         return f"{round(converted)}°"
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def formatPrecip(self, value: Any) -> str:
         if value is None:
             return "–"
@@ -379,7 +379,7 @@ class Controller(QObject):
         decimals = 2 if inches else 0 if converted >= 10 else 1
         return f"{converted:.{decimals}f} {'in' if inches else 'mm'}"
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def formatWind(self, value: Any) -> str:
         if value is None:
             return "–"
@@ -392,7 +392,7 @@ class Controller(QObject):
         suffix = "m/s" if unit == "ms" else "mph" if unit == "mph" else "km/h"
         return f"{converted:.0f} {suffix}"
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def formatVisibility(self, value: Any) -> str:
         if value is None:
             return "–"
@@ -404,7 +404,7 @@ class Controller(QObject):
             return f"{number / 1000:.1f} km"
         return f"{round(number)} m"
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def formatDuration(self, value: Any) -> str:
         try:
             minutes = int(float(value or 0))
@@ -414,12 +414,12 @@ class Controller(QObject):
             return f"{minutes} Min."
         return f"{minutes // 60} Std. {minutes % 60} Min."
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def shortTime(self, value: Any) -> str:
         text = str(value or "")
         return text[11:16] if len(text) >= 16 and text[10] in "T " else ""
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def shortDate(self, value: Any) -> str:
         text = str(value or "")
         if len(text) < 10:
@@ -429,7 +429,7 @@ class Controller(QObject):
         except ValueError:
             return ""
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def longDate(self, value: Any) -> str:
         text = str(value or "")
         if len(text) < 10:
@@ -441,7 +441,7 @@ class Controller(QObject):
         language = self._language()
         return f"{WEEKDAYS[language][parsed.weekday()]}, {parsed.day}. {MONTHS[language][parsed.month - 1]} {parsed.year}"
 
-    @Slot(object, bool, result=str)
+    @Slot("QVariant", bool, result=str)
     def weekdayName(self, value: Any, short: bool) -> str:
         text = str(value or "")
         if len(text) < 10:
@@ -453,7 +453,7 @@ class Controller(QObject):
         name = WEEKDAYS[self._language()][parsed.weekday()]
         return name[:2] + "." if short else name
 
-    @Slot(object, result=float)
+    @Slot("QVariant", result=str)
     def cardinal(self, value: Any) -> str:
         try:
             degrees = float(value or 0)
@@ -462,7 +462,7 @@ class Controller(QObject):
         names = ["N", "NNO", "NO", "ONO", "O", "OSO", "SO", "SSO", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
         return names[int(((degrees % 360) + 11.25) // 22.5) % 16]
 
-    @Slot(object, result=int)
+    @Slot("QVariant", result=int)
     def beaufort(self, value: Any) -> int:
         try:
             kmh = float(value or 0)
@@ -471,7 +471,7 @@ class Controller(QObject):
         limits = [1, 5, 11, 19, 28, 38, 49, 61, 74, 88, 102, 117]
         return next((index for index, limit in enumerate(limits) if kmh < limit), 12)
 
-    @Slot(object, object, result=float)
+    @Slot("QVariant", object, result=float)
     def daylightProgress(self, sunrise: Any, sunset: Any) -> float:
         try:
             start = datetime.fromisoformat(str(sunrise)[:19])
@@ -504,7 +504,7 @@ class Controller(QObject):
         return {"extreme": self._tr("Extrem"), "severe": self._tr("Schwer"),
                 "moderate": self._tr("Mäßig"), "minor": self._tr("Leicht")}.get(severity.lower(), self._tr("Hinweis"))
 
-    @Slot(object, result=str)
+    @Slot("QVariant", result=str)
     def alertExpiry(self, value: Any) -> str:
         text = str(value or "")
         if len(text) < 16:
