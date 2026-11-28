@@ -297,7 +297,7 @@ Item {
                                                     anchors.centerIn: parent
                                                     text: modelData.label
                                                     color: modelData.key === view.metric ? Theme.text : Theme.text3
-                                                    font.pixelSize: 9.5
+                                                    font.pixelSize: 10
                                                     font.weight: Font.DemiBold
                                                 }
                                                 MouseArea {
@@ -327,7 +327,7 @@ Item {
                                             time: loadedCount ? new Date().toTimeString().slice(0, 5) : tr("lädt")
                                         })
                                         color: Theme.text3
-                                        font.pixelSize: 8.5
+                                        font.pixelSize: 8
                                     }
                                 }
 
@@ -473,7 +473,7 @@ Item {
                                             width: 29 * bubbleScale
                                             text: hasUnit ? bubbleUnit() : ""
                                             color: "#a6f8fffd"
-                                            font.pixelSize: 6.5 * bubbleScale
+                                            font.pixelSize: Math.round(6.5 * bubbleScale)
                                             font.weight: Font.Medium
                                             horizontalAlignment: Text.AlignHCenter
                                             style: Text.Outline
@@ -523,7 +523,7 @@ Item {
                                     Text {
                                         text: trf("Aktuelle Werte aus {count} Städten werden geladen …", { count: total })
                                         color: Theme.text3
-                                        font.pixelSize: 10.5
+                                        font.pixelSize: 10
                                     }
                                 }
                             }
@@ -622,7 +622,7 @@ Item {
                                     Text {
                                         text: legend[0] + " — " + legend[1]
                                         color: Theme.text3
-                                        font.pixelSize: 8.5
+                                        font.pixelSize: 8
                                         font.weight: Font.Medium
                                     }
                                 }
@@ -698,7 +698,7 @@ Item {
                                     Text {
                                         text: modelData.city.name || ""
                                         color: Theme.text2
-                                        font.pixelSize: 10.5
+                                        font.pixelSize: 10
                                         font.weight: Font.Medium
                                         elide: Text.ElideRight
                                         width: parent.width
@@ -733,7 +733,7 @@ Item {
                                             anchors.verticalCenter: rankValue.verticalCenter
                                             text: rankingDisplay(modelData.city).unit
                                             color: Theme.text3
-                                            font.pixelSize: 7.5
+                                            font.pixelSize: 8
                                         }
                                     }
                                     Row {
@@ -750,7 +750,7 @@ Item {
                                                 ? brise.formatTemp(rawValue(modelData.city, "temperature"))
                                                 : (modelData.city.condition ? brise.conditionText(modelData.city.condition, modelData.city.icon) : tr("Keine Daten"))
                                             color: Theme.text4
-                                            font.pixelSize: 7.5
+                                            font.pixelSize: 8
                                             elide: Text.ElideRight
                                             width: 32
                                             horizontalAlignment: Text.AlignRight
@@ -856,7 +856,7 @@ Item {
                                     width: parent.width - 30
                                     text: modelData.sub
                                     color: Theme.text3
-                                    font.pixelSize: 8.5
+                                    font.pixelSize: 8
                                     elide: Text.ElideRight
                                 }
                             }

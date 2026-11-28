@@ -368,7 +368,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: city.name || ""
                                         color: Theme.text
-                                        font.pixelSize: 8.5
+                                        font.pixelSize: 8
                                         font.weight: Font.DemiBold
                                     }
                                 }
@@ -405,7 +405,7 @@ Item {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: tr("DWD-Radarverbund · 5-Minuten-Komposite")
                                             color: Theme.text2
-                                            font.pixelSize: 8.5
+                                            font.pixelSize: 8
                                             font.weight: Font.Medium
                                         }
                                     }
@@ -434,7 +434,7 @@ Item {
                                             text: ready ? (isForecast(frameIndex) ? tr("Vorhersage") : tr("Messung")) + " · "
                                                 + (frameIndex + 1) + "/" + frameCount : tr("lädt")
                                             color: Theme.text2
-                                            font.pixelSize: 8.5
+                                            font.pixelSize: 8
                                             font.weight: Font.Medium
                                         }
                                     }
@@ -553,7 +553,7 @@ Item {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: view.noDwd ? tr("Radar nur für Deutschland") : tr("Radar ist gerade nicht erreichbar")
                                         color: Theme.text
-                                        font.pixelSize: 12.5
+                                        font.pixelSize: 12
                                         font.weight: Font.DemiBold
                                         horizontalAlignment: Text.AlignHCenter
                                     }
@@ -602,7 +602,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: frameTime(0)
                                 color: Theme.text3
-                                font.pixelSize: 8.5
+                                font.pixelSize: 8
                             }
                             Slider {
                                 id: timeline
@@ -650,7 +650,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: frameCount ? frameTime(frameCount - 1) : tr("+90 Min.")
                                 color: Theme.text3
-                                font.pixelSize: 8.5
+                                font.pixelSize: 8
                             }
                         }
 
@@ -660,9 +660,9 @@ Item {
                             y: scrubber.y + 26
                             width: parent.width - 40
                             height: 18
-                            Text { width: parent.width / 3; text: tr("Beobachtung"); color: Theme.text4; font.pixelSize: 7.5 }
-                            Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 7.5; horizontalAlignment: Text.AlignHCenter }
-                            Text { width: parent.width / 3; text: tr("Prognose"); color: Theme.text4; font.pixelSize: 7.5; horizontalAlignment: Text.AlignRight }
+                            Text { width: parent.width / 3; text: tr("Beobachtung"); color: Theme.text4; font.pixelSize: 8 }
+                            Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter }
+                            Text { width: parent.width / 3; text: tr("Prognose"); color: Theme.text4; font.pixelSize: 8; horizontalAlignment: Text.AlignRight }
                         }
                     }
 
@@ -721,7 +721,7 @@ Item {
                                     ? tr("Die Radardaten zeigen für die nächsten 90 Minuten keinen Regen über deinem Ort.")
                                     : tr("Die 5-Minuten-Komposite des DWD werden geladen.")
                                 color: Theme.text3
-                                font.pixelSize: 10.5
+                                font.pixelSize: 10
                                 lineHeight: 1.58
                                 wrapMode: Text.WordWrap
                             }
@@ -751,9 +751,9 @@ Item {
                                 x: 17
                                 y: 211
                                 width: parent.width - 34
-                                Text { width: parent.width / 3; text: frameTime(0); color: Theme.text4; font.pixelSize: 7.5 }
-                                Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 7.5; horizontalAlignment: Text.AlignHCenter }
-                                Text { width: parent.width / 3; text: frameCount ? frameTime(frameCount - 1) : tr("+90 Min."); color: Theme.text4; font.pixelSize: 7.5; horizontalAlignment: Text.AlignRight }
+                                Text { width: parent.width / 3; text: frameTime(0); color: Theme.text4; font.pixelSize: 8 }
+                                Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter }
+                                Text { width: parent.width / 3; text: frameCount ? frameTime(frameCount - 1) : tr("+90 Min."); color: Theme.text4; font.pixelSize: 8; horizontalAlignment: Text.AlignRight }
                             }
                         }
 
@@ -844,7 +844,7 @@ Item {
                                 width: parent.width - 32
                                 text: tr("Radarverbund des Deutschen Wetterdienstes, alle fünf Minuten neu. Vergangene Messungen und 90-Minuten-Prognose in einer Ansicht.")
                                 color: Theme.text3
-                                font.pixelSize: 9.5
+                                font.pixelSize: 10
                                 lineHeight: 1.55
                                 wrapMode: Text.WordWrap
                             }
@@ -855,15 +855,15 @@ Item {
                                 spacing: 12
                                 Column {
                                     Text { text: tr("Radius"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
-                                    Text { text: Math.round((radar.distance || 120000) / 1000) + " km"; color: Theme.text2; font.pixelSize: 9.5 }
+                                    Text { text: Math.round((radar.distance || 120000) / 1000) + " km"; color: Theme.text2; font.pixelSize: 10 }
                                 }
                                 Column {
                                     Text { text: tr("Radarbilder"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
-                                    Text { text: frameCount ? frameCount : "–"; color: Theme.text2; font.pixelSize: 9.5 }
+                                    Text { text: frameCount ? frameCount : "–"; color: Theme.text2; font.pixelSize: 10 }
                                 }
                                 Column {
                                     Text { text: ready ? tr("Max. Intensität") : tr("Aktualisierung"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
-                                    Text { text: ready ? intensityText(maxIntensityRaw) : tr("5 Min."); color: Theme.text2; font.pixelSize: 9.5 }
+                                    Text { text: ready ? intensityText(maxIntensityRaw) : tr("5 Min."); color: Theme.text2; font.pixelSize: 10 }
                                 }
                             }
                         }
