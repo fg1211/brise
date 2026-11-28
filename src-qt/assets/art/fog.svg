@@ -41,6 +41,16 @@
       <filter id="artFogBlur" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
       <filter id="artCloudBlur" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
     </defs>
+  <style>
+    .art-star { fill: #e4ecff; fill-opacity: .55; opacity: .6; }
+    .art-star.is-bright { fill: #ffeed6; fill-opacity: .9; opacity: .85; }
+    .art-aura { opacity: .9; }
+    .art-rain line { stroke: url(#artRainGrad); stroke-width: 2.1; stroke-linecap: round; opacity: .7; }
+    .art-snow circle { fill: #e7f4ff; fill-opacity: .7; opacity: .7; }
+    .art-fog rect { fill: #dcecee; fill-opacity: .16; filter: url(#artFogBlur); opacity: .72; }
+    .art-bolt { opacity: .86; }
+    .art-wind path { stroke: #c2ece9; stroke-opacity: .16; stroke-dasharray: 14 9; }
+  </style>
     
       <circle class="art-aura" cx="418" cy="150" r="195" fill="url(#artSunGlow)" opacity=".6"/>
       <circle cx="416" cy="150" r="60" fill="url(#artSunBody)" opacity=".3"/>

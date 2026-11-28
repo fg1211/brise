@@ -53,7 +53,13 @@ Item {
         if (["rain", "sleet", "snow", "hail", "thunderstorm", "fog", "wind"].indexOf(icon) !== -1) return icon;
         return "cloudy";
     }
-    function artSource(icon) {
+    function artSource(icon, night) {
+        if (night) {
+            if (icon.indexOf("clear") === 0) return Qt.resolvedUrl("../assets/art/clear-night.svg");
+            if (icon.indexOf("partly") === 0) return Qt.resolvedUrl("../assets/art/partly-cloudy-night.svg");
+            const knownNight = ["cloudy", "fog", "rain", "sleet", "snow", "thunderstorm", "wind"];
+            return Qt.resolvedUrl("../assets/art/" + (knownNight.indexOf(icon) !== -1 ? icon : "cloudy") + "-night.svg");
+        }
         const known = ["clear-day", "clear-night", "partly-cloudy-day", "partly-cloudy-night", "cloudy", "fog", "rain", "sleet", "snow", "thunderstorm", "wind"];
         return Qt.resolvedUrl("../assets/art/" + (known.indexOf(icon) !== -1 ? icon : "cloudy") + ".svg");
     }
@@ -67,6 +73,13 @@ Item {
         if (fam === "clear")
             return Theme.day ? ["#f0e7d4", "#edf1e7", "#ecf6f2"] : ["#14333c", "#102a34", "#0a1b26"];
         return Theme.day ? ["#edf1ea", "#edf3ee", "#ecf6f2"] : ["#132c39", "#0e2230", "#0a1925"];
+    }
+    function heroRadial(fam) {
+        if (fam === "clear") return Theme.day ? "rgba(255,203,128,0.45)" : "rgba(255,192,116,0.2)";
+        if (fam === "rain" || fam === "thunderstorm") return Theme.day ? "rgba(148,178,203,0.36)" : "rgba(88,134,176,0.25)";
+        if (fam === "snow" || fam === "sleet" || fam === "hail") return Theme.day ? "rgba(187,216,236,0.4)" : "rgba(159,200,229,0.2)";
+        if (fam === "fog") return Theme.day ? "rgba(196,207,210,0.36)" : "rgba(160,177,181,0.17)";
+        return Theme.day ? "rgba(156,214,201,0.32)" : "rgba(93,169,168,0.2)";
     }
 
     Flickable {
@@ -270,15 +283,26 @@ Item {
                     width: view.stacked ? dashboard.width : view.span8
                     height: view.row1Height
                     radius: Theme.radiusXl
+                    heroStyle: true
 
-                    Rectangle {
+                    Canvas {
                         anchors.fill: parent
-                        radius: Theme.radiusXl
-                        opacity: 0.96
-                        gradient: Gradient {
-                            GradientStop { position: 0; color: view.heroGradient(view.family())[0] }
-                            GradientStop { position: 0.42; color: view.heroGradient(view.family())[1] }
-                            GradientStop { position: 1; color: view.heroGradient(view.family())[2] }
+                        antialiasing: true
+                        onWidthChanged: requestPaint()
+                        onHeightChanged: requestPaint()
+
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            const fam = view.family();
+                            const colors = view.heroGradient(fam);
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.fillStyle = CssGradient.linearGradient(ctx, width, height, 140, [
+                                [0, colors[0]], [0.42, colors[1]], [1, colors[2]]
+                            ]);
+                            ctx.fillRect(0, 0, width, height);
+                            CssGradient.ellipse(ctx, width, height, 0.94, 0, 1.1, 1, [
+                                [0, view.heroRadial(fam)], [0.58, "rgba(0,0,0,0)"]
+                            ]);
                         }
                     }
 
@@ -288,10 +312,36 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width * (view.stacked ? 0.58 : 0.64)
                         height: parent.height * 1.12
-                        source: view.artSource(view.text(view.current, "icon", "cloudy"))
+                        source: view.artSource(view.text(view.current, "icon", "cloudy"), view.value(wx, "night_now", false) === true)
                         fillMode: Image.PreserveAspectFit
                         smooth: true
                         cache: true
+                    }
+
+                    Canvas {
+                        anchors.fill: parent
+                        antialiasing: true
+                        onWidthChanged: requestPaint()
+                        onHeightChanged: requestPaint()
+
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.fillStyle = CssGradient.linearGradient(ctx, width, height, 90, Theme.day ? [
+                                [0, "rgba(242,249,246,0.9)"], [0.38, "rgba(242,249,246,0.65)"],
+                                [0.72, "rgba(242,249,246,0.08)"], [1, "rgba(242,249,246,0)"]
+                            ] : [
+                                [0, "rgba(8,18,27,0.88)"], [0.35, "rgba(9,20,30,0.68)"],
+                                [0.68, "rgba(9,20,30,0.12)"], [1, "rgba(9,20,30,0)"]
+                            ]);
+                            ctx.fillRect(0, 0, width, height);
+                            ctx.fillStyle = CssGradient.linearGradient(ctx, width, height, 0, Theme.day ? [
+                                [0, "rgba(238,247,243,0.62)"], [0.4, "rgba(238,247,243,0)"]
+                            ] : [
+                                [0, "rgba(6,14,22,0.76)"], [0.42, "rgba(6,14,22,0)"]
+                            ]);
+                            ctx.fillRect(0, 0, width, height);
+                        }
                     }
 
                     Item {
@@ -422,7 +472,7 @@ Item {
                                     text: view.text(view.current, "temp", "–")
                                     color: Theme.text
                                     font.family: Theme.fontBody
-                                    font.pixelSize: Math.round(Math.min(view.stacked ? 88 : 104, Math.max(68, (view.width + 264) * (view.stacked ? 0.09 : 0.073))))
+                                    font.pixelSize: Math.round(Math.min(view.stacked ? 88 : 104, Math.max(68, (view.width + 264) * (view.stacked ? 0.09 : 0.073))) * 0.97)
                                     font.weight: Font.Light
                                     font.letterSpacing: 1.7
                                     lineHeight: 83.2
@@ -823,7 +873,7 @@ Item {
                                 Rectangle { width: 3; height: 9; anchors.verticalCenter: parent.verticalCenter; radius: 2; color: Theme.day ? "#378fd2" : "#65baff" }
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: "Regenwahrscheinlichkeit"; color: Theme.text3; font.pixelSize: 9 }
                             }
-                            Rectangle { width: 391; height: 1; color: "transparent" }
+                            Item { width: Math.max(0, parent.width - 290); height: 1 }
                             Text {
                                 width: 61
                                 anchors.verticalCenter: parent.verticalCenter
@@ -943,6 +993,25 @@ Item {
                     y: view.stacked ? view.row4Y : view.row2Y
                     width: view.stacked ? dashboard.width : view.span4
                     height: view.row2Height
+                    border.color: Theme.day ? "#386c7ab7" : "#29bedcff"
+
+                    Canvas {
+                        anchors.fill: parent
+                        antialiasing: true
+                        onWidthChanged: requestPaint()
+                        onHeightChanged: requestPaint()
+
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.fillStyle = CssGradient.linearGradient(ctx, width, height, 160, Theme.day ? [
+                                [0, "rgba(232,236,255,0.86)"], [1, "rgba(238,243,255,0.76)"]
+                            ] : [
+                                [0, "rgba(28,36,62,0.74)"], [1, "rgba(11,18,33,0.72)"]
+                            ]);
+                            ctx.fillRect(0, 0, width, height);
+                        }
+                    }
 
                     Item {
                         anchors.left: parent.left
@@ -1231,11 +1300,52 @@ Item {
                         y: 0
                         width: parent.width
                         height: 125
-                        Rectangle {
+                        Canvas {
                             anchors.fill: parent
-                            radius: Theme.radiusXl
-                            color: view.tip.tone === "warning" ? Theme.alertSoft : view.tip.tone === "warm" ? Theme.warmSoft : view.tip.tone === "rain" ? Theme.skySoft : Theme.accentSoft
-                            opacity: 0.12
+                            antialiasing: true
+                            onWidthChanged: requestPaint()
+                            onHeightChanged: requestPaint()
+
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                const w = width;
+                                const h = height;
+                                const tone = view.tip.tone;
+                                ctx.clearRect(0, 0, w, h);
+                                ctx.save();
+                                ctx.beginPath();
+                                ctx.moveTo(Theme.radiusXl, 0);
+                                ctx.arcTo(w, 0, w, h, Theme.radiusXl);
+                                ctx.arcTo(w, h, 0, h, Theme.radiusXl);
+                                ctx.arcTo(0, h, 0, 0, Theme.radiusXl);
+                                ctx.arcTo(0, 0, w, 0, Theme.radiusXl);
+                                ctx.closePath();
+                                ctx.clip();
+                                let radial = "rgba(125,238,211,0.08)";
+                                let first = "rgba(21,40,52,0.68)";
+                                let second = "rgba(11,24,34,0.66)";
+                                if (Theme.day) {
+                                    radial = "rgba(31,156,130,0.09)";
+                                    first = "rgba(255,255,255,0.82)";
+                                    second = "rgba(245,252,249,0.7)";
+                                } else if (tone === "warning") {
+                                    radial = "rgba(255,154,134,0.12)";
+                                    first = "rgba(30,36,44,0.7)";
+                                    second = "rgba(15,23,32,0.67)";
+                                } else if (tone === "warm") {
+                                    radial = "rgba(255,208,139,0.11)";
+                                    first = "rgba(29,38,48,0.68)";
+                                    second = "rgba(12,24,34,0.66)";
+                                }
+                                CssGradient.ellipse(ctx, w, h, 1, 0, 1.1, 1.3, [
+                                    [0, radial], [0.65, "rgba(0,0,0,0)"]
+                                ]);
+                                ctx.fillStyle = CssGradient.linearGradient(ctx, w, h, 155, [
+                                    [0, first], [1, second]
+                                ]);
+                                ctx.fillRect(0, 0, w, h);
+                                ctx.restore();
+                            }
                         }
                         Column {
                             anchors.left: parent.left

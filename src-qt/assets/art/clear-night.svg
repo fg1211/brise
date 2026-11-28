@@ -41,6 +41,16 @@
       <filter id="artFogBlur" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
       <filter id="artCloudBlur" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
     </defs>
+  <style>
+    .art-star { fill: #e4ecff; fill-opacity: .55; opacity: .6; }
+    .art-star.is-bright { fill: #ffeed6; fill-opacity: .9; opacity: .85; }
+    .art-aura { opacity: .9; }
+    .art-rain line { stroke: url(#artRainGrad); stroke-width: 2.1; stroke-linecap: round; opacity: .7; }
+    .art-snow circle { fill: #e7f4ff; fill-opacity: .7; opacity: .7; }
+    .art-fog rect { fill: #dcecee; fill-opacity: .16; filter: url(#artFogBlur); opacity: .72; }
+    .art-bolt { opacity: .86; }
+    .art-wind path { stroke: #c2ece9; stroke-opacity: .16; stroke-dasharray: 14 9; }
+  </style>
     <g class="art-stars"><circle class="art-star is-bright" cx="334" cy="67" r="1.5" style="animation-delay:0s"/><circle class="art-star" cx="398" cy="44" r="1" style="animation-delay:-1.2s"/><circle class="art-star" cx="456" cy="90" r="1.3" style="animation-delay:-2.1s"/><circle class="art-star is-bright" cx="514" cy="48" r="0.9" style="animation-delay:-0.4s"/><circle class="art-star" cx="284" cy="113" r="0.9" style="animation-delay:-3.2s"/><circle class="art-star" cx="542" cy="132" r="1.4" style="animation-delay:-1.7s"/><circle class="art-star is-bright" cx="368" cy="145" r="1" style="animation-delay:-4.1s"/><circle class="art-star" cx="489" cy="187" r="1.1" style="animation-delay:-2.8s"/><circle class="art-star" cx="313" cy="198" r="0.8" style="animation-delay:-0.9s"/><circle class="art-star is-bright" cx="433" cy="25" r="1.1" style="animation-delay:-3.7s"/><circle class="art-star" cx="560" cy="223" r="0.7" style="animation-delay:-2.3s"/><circle class="art-star" cx="249" cy="158" r="0.7" style="animation-delay:-1.5s"/></g>
     <circle class="art-aura" cx="412" cy="156" r="195" fill="url(#artMoonGlow)"/>
     <circle cx="412" cy="156" r="150" fill="none" stroke="rgba(255,255,255,.09)" stroke-dasharray="2 9"/>

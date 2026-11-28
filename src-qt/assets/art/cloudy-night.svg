@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="hero-scene-art art-cloudy is-night" viewBox="0 0 620 440" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="artSunGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(410 150) rotate(90) scale(218)">
+        <stop stop-color="#FFE8B5" stop-opacity=".52"/><stop offset=".45" stop-color="#FFBD80" stop-opacity=".16"/><stop offset="1" stop-color="#FFBD80" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="artMoonGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(412 156) rotate(90) scale(195)">
+        <stop stop-color="#CFE0FF" stop-opacity=".32"/><stop offset=".6" stop-color="#B4C4FF" stop-opacity=".08"/><stop offset="1" stop-color="#B4C4FF" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="artStormGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(420 145) rotate(90) scale(220)">
+        <stop stop-color="#9EDCFF" stop-opacity=".2"/><stop offset="1" stop-color="#83A7D6" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="artSnowGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(410 155) rotate(90) scale(220)">
+        <stop stop-color="#D7F5FF" stop-opacity=".24"/><stop offset="1" stop-color="#A9CBFF" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="artSunBody" x1="346" y1="97" x2="456" y2="206" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#FFF7DF"/><stop offset=".48" stop-color="#FFE0A4"/><stop offset="1" stop-color="#FFAD78"/>
+      </linearGradient>
+      <radialGradient id="artMoonBody" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(388 128) rotate(90) scale(120)">
+        <stop stop-color="#FBF7EC"/><stop offset=".75" stop-color="#D4DDF0"/><stop offset="1" stop-color="#B7C4DF"/>
+      </radialGradient>
+      <linearGradient id="artCloudLight" x1="140" y1="100" x2="370" y2="330" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#F6FBFF" stop-opacity=".8"/><stop offset=".52" stop-color="#D4E4EE" stop-opacity=".53"/><stop offset="1" stop-color="#8FAEBF" stop-opacity=".22"/>
+      </linearGradient>
+      <linearGradient id="artCloudSilver" x1="200" y1="120" x2="450" y2="330" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#E4EDF7" stop-opacity=".48"/><stop offset=".65" stop-color="#9AB1C6" stop-opacity=".24"/><stop offset="1" stop-color="#7C93A9" stop-opacity=".08"/>
+      </linearGradient>
+      <linearGradient id="artCloudDark" x1="190" y1="130" x2="440" y2="340" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#C5D5E8" stop-opacity=".5"/><stop offset=".55" stop-color="#7D96B3" stop-opacity=".44"/><stop offset="1" stop-color="#3D526C" stop-opacity=".28"/>
+      </linearGradient>
+      <linearGradient id="artCloudHighlight" x1="190" y1="100" x2="320" y2="230" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="artBolt" x1="350" y1="295" x2="392" y2="428" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#FFF7D2"/><stop offset=".55" stop-color="#FFD77D"/><stop offset="1" stop-color="#FFAE5A"/>
+      </linearGradient>
+      <linearGradient id="artRainGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="#BDEBFF" stop-opacity=".9"/><stop offset="1" stop-color="#7DCBF5" stop-opacity=".05"/>
+      </linearGradient>
+      <filter id="artBlurSmall" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="13"/></filter>
+      <filter id="artBoltGlow" x="-80%" y="-40%" width="260%" height="220%"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="artFogBlur" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="artCloudBlur" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+  <style>
+    .art-star { fill: #e4ecff; fill-opacity: .55; opacity: .6; }
+    .art-star.is-bright { fill: #ffeed6; fill-opacity: .9; opacity: .85; }
+    .art-aura { opacity: .9; }
+    .art-rain line { stroke: url(#artRainGrad); stroke-width: 2.1; stroke-linecap: round; opacity: .7; }
+    .art-snow circle { fill: #e7f4ff; fill-opacity: .7; opacity: .7; }
+    .art-fog rect { fill: #dcecee; fill-opacity: .16; filter: url(#artFogBlur); opacity: .72; }
+    .art-bolt { opacity: .86; }
+    .art-wind path { stroke: #c2ece9; stroke-opacity: .16; stroke-dasharray: 14 9; }
+  </style>
+    
+      <g class="art-stars"><circle class="art-star is-bright" cx="334" cy="67" r="1.5" style="animation-delay:0s"/><circle class="art-star" cx="398" cy="44" r="1" style="animation-delay:-1.2s"/><circle class="art-star" cx="456" cy="90" r="1.3" style="animation-delay:-2.1s"/><circle class="art-star is-bright" cx="514" cy="48" r="0.9" style="animation-delay:-0.4s"/><circle class="art-star" cx="284" cy="113" r="0.9" style="animation-delay:-3.2s"/><circle class="art-star" cx="542" cy="132" r="1.4" style="animation-delay:-1.7s"/><circle class="art-star is-bright" cx="368" cy="145" r="1" style="animation-delay:-4.1s"/><circle class="art-star" cx="489" cy="187" r="1.1" style="animation-delay:-2.8s"/><circle class="art-star" cx="313" cy="198" r="0.8" style="animation-delay:-0.9s"/><circle class="art-star is-bright" cx="433" cy="25" r="1.1" style="animation-delay:-3.7s"/><circle class="art-star" cx="560" cy="223" r="0.7" style="animation-delay:-2.3s"/><circle class="art-star" cx="249" cy="158" r="0.7" style="animation-delay:-1.5s"/></g>
+    <circle class="art-aura" cx="412" cy="156" r="195" fill="url(#artMoonGlow)"/>
+    <circle cx="412" cy="156" r="150" fill="none" stroke="rgba(255,255,255,.09)" stroke-dasharray="2 9"/>
+    <g class="art-moon">
+      <circle cx="412" cy="156" r="73" fill="url(#artMoonBody)"/>
+      <circle cx="386" cy="134" r="14" fill="#A8B8D1" opacity=".28"/>
+      <circle cx="434" cy="171" r="21" fill="#A8B8D1" opacity=".18"/>
+      <circle cx="419" cy="119" r="7" fill="#A8B8D1" opacity=".22"/>
+      <circle cx="451" cy="198" r="8" fill="#A8B8D1" opacity=".14"/>
+      <circle cx="412" cy="156" r="87" fill="none" stroke="rgba(220,232,255,.2)"/>
+    </g>
+      <g opacity=".62">
+        <g class="art-cloud drift-slow" transform="translate(388 145) scale(0.82)" opacity="0.5">
+    <ellipse cx="0" cy="42" rx="153" ry="61" fill="url(#artCloudSilver)"/>
+    <circle cx="-72" cy="19" r="55" fill="url(#artCloudSilver)"/>
+    <circle cx="5" cy="-13" r="78" fill="url(#artCloudSilver)"/>
+    <circle cx="83" cy="15" r="64" fill="url(#artCloudSilver)"/>
+    <circle cx="127" cy="43" r="38" fill="url(#artCloudSilver)"/>
+    <ellipse cx="-38" cy="-15" rx="106" ry="42" fill="url(#artCloudHighlight)" opacity=".55"/>
+  </g>
+      </g>
+      <g class="art-cloud drift-main" transform="translate(302 244) scale(1.02)" opacity="1">
+    <ellipse cx="0" cy="42" rx="153" ry="61" fill="url(#artCloudDark)"/>
+    <circle cx="-72" cy="19" r="55" fill="url(#artCloudDark)"/>
+    <circle cx="5" cy="-13" r="78" fill="url(#artCloudDark)"/>
+    <circle cx="83" cy="15" r="64" fill="url(#artCloudDark)"/>
+    <circle cx="127" cy="43" r="38" fill="url(#artCloudDark)"/>
+    <ellipse cx="-38" cy="-15" rx="106" ry="42" fill="url(#artCloudHighlight)" opacity=".55"/>
+  </g>
+      <g class="art-cloud drift-slow" transform="translate(513 314) scale(0.5)" opacity="0.34">
+    <ellipse cx="0" cy="42" rx="153" ry="61" fill="url(#artCloudSilver)"/>
+    <circle cx="-72" cy="19" r="55" fill="url(#artCloudSilver)"/>
+    <circle cx="5" cy="-13" r="78" fill="url(#artCloudSilver)"/>
+    <circle cx="83" cy="15" r="64" fill="url(#artCloudSilver)"/>
+    <circle cx="127" cy="43" r="38" fill="url(#artCloudSilver)"/>
+    <ellipse cx="-38" cy="-15" rx="106" ry="42" fill="url(#artCloudHighlight)" opacity=".55"/>
+  </g>
+  </svg>
