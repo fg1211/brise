@@ -1,0 +1,31 @@
+# Maintainer: Felix <brise@users.noreply.github.com>
+pkgname=brise-v2
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Native GTK4 weather app for places worldwide"
+arch=('x86_64')
+url="https://github.com/fg1211/brise"
+license=('MIT')
+depends=('gtk4' 'libadwaita' 'hicolor-icon-theme' 'desktop-file-utils')
+makedepends=('rust' 'cargo' 'pkgconf' 'gtk4' 'libadwaita')
+# LTO bricht die Assembly-Objekte der TLS-Bibliothek ring beim Linken.
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/fg1211/brise/archive/refs/tags/v2.0.0.tar.gz")
+sha256sums=('61302975559905da06428ac429368878a420ec48e52e461e39ae4418634c50f5')
+
+build() {
+  cd "$srcdir/brise-$pkgver/src-gtk"
+  cargo build --release --locked
+}
+
+package() {
+  cd "$srcdir/brise-$pkgver"
+  install -Dm755 src-gtk/target/release/brise "$pkgdir/usr/bin/brise-v2"
+  install -Dm644 dist/brise-v2.desktop "$pkgdir/usr/share/applications/brise-v2.desktop"
+  install -Dm644 dist/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/brise-v2.png"
+  install -Dm644 dist/icons/128x128@2x.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/brise-v2.png"
+  install -Dm644 dist/icons/512x512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/brise-v2.png"
+  install -Dm644 dist/icons/brise.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/brise-v2.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 THIRD_PARTY_NOTICES.md "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_NOTICES.md"
+}
