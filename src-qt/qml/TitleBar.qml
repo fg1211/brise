@@ -41,9 +41,21 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
-        drag.target: bar.windowRef
-        drag.threshold: 0
+        property real lastX: 0
+        property real lastY: 0
         z: -1
+        onPressed: {
+            lastX = mouseX
+            lastY = mouseY
+        }
+        onPositionChanged: {
+            if (!pressed || !bar.windowRef)
+                return
+            bar.windowRef.x += mouseX - lastX
+            bar.windowRef.y += mouseY - lastY
+            lastX = mouseX
+            lastY = mouseY
+        }
     }
 
     Row {
@@ -88,7 +100,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: brise.providerLabel
                         color: Theme.text3
-                        font.pixelSize: 8.5
+                        font.pixelSize: 8
                         font.weight: Font.Bold
                         font.letterSpacing: 1.36
                     }
@@ -139,9 +151,9 @@ Rectangle {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: bar.width > 940
                                     text: brise.tr(modelData.label)
-                                    color: activeNav ? (Theme.day ? "#ffffff" : "#04231e") : Theme.text3
+                                    color: navButton.activeNav ? (Theme.day ? "#ffffff" : "#04231e") : Theme.text3
                                     font.family: Theme.fontBody
-                                    font.pixelSize: 12.5
+                                    font.pixelSize: 12
                                     font.weight: Font.Medium
                                 }
                             }
@@ -186,7 +198,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: brise.providerLabel + " " + brise.tr("Daten aktuell")
                     color: Theme.text3
-                    font.pixelSize: 10.5
+                    font.pixelSize: 10
                     font.weight: Font.DemiBold
                 }
             }
@@ -213,7 +225,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: brise.clockDate
                     color: Theme.text3
-                    font.pixelSize: 10.5
+                    font.pixelSize: 10
                 }
             }
             Rectangle {
@@ -255,7 +267,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: brise.tr("Strg K")
                         color: Theme.text3
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                     }
                 }

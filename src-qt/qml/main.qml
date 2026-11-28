@@ -136,7 +136,7 @@ ApplicationWindow {
                 text: brise.statusText
                 color: Theme.text2
                 font.family: Theme.fontBody
-                font.pixelSize: 11.5
+                font.pixelSize: 12
                 elide: Text.ElideRight
                 width: Math.min(300, toast.width - 52)
             }

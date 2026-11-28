@@ -49,7 +49,6 @@ Rectangle {
             color: Theme.day ? "#05ffffff" : "#05ffffff"
             border.width: 1
             border.color: Theme.lineStrong
-            border.style: Qt.DashLine
             Row {
                 anchors.left: parent.left
                 anchors.leftMargin: 10
@@ -110,7 +109,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: brise.favoriteList.length
                     color: Theme.text3
-                    font.pixelSize: 9.5
+                    font.pixelSize: 10
                     font.weight: Font.DemiBold
                 }
             }
@@ -167,7 +166,7 @@ Rectangle {
                         Text {
                             text: modelData.name
                             color: Theme.text
-                            font.pixelSize: 12.5
+                            font.pixelSize: 12
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                             width: 128
@@ -217,7 +216,7 @@ Rectangle {
                 visible: brise.favoriteList.length === 0
                 text: brise.tr("No places yet — search worldwide and tap the star.")
                 color: Theme.text3
-                font.pixelSize: 11.5
+                font.pixelSize: 12
                 width: 210
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
@@ -260,13 +259,13 @@ Rectangle {
                             Text {
                                 text: brise.tr("Ganz Deutschland")
                                 color: Theme.text
-                                font.pixelSize: 11.5
+                                font.pixelSize: 12
                                 font.weight: Font.DemiBold
                             }
                             Text {
                                 text: brise.tr("21 Städte im Blick")
                                 color: Theme.text3
-                                font.pixelSize: 9.5
+                                font.pixelSize: 10
                             }
                         }
                     }
@@ -307,7 +306,7 @@ Rectangle {
                                 text: brise.providerLabel
                                 color: Theme.text2
                                 font.family: Theme.fontDisplay
-                                font.pixelSize: 10.5
+                                font.pixelSize: 10
                                 font.weight: Font.DemiBold
                             }
                             Rectangle {
@@ -321,7 +320,7 @@ Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: brise.tr("Daten aus offenen Wetterquellen").toUpperCase()
                                 color: Theme.text3
-                                font.pixelSize: 8.5
+                                font.pixelSize: 8
                                 font.letterSpacing: 0.4
                             }
                         }
@@ -332,9 +331,10 @@ Rectangle {
                             font.pixelSize: 10
                             wrapMode: Text.WordWrap
                         }
-                        Row {
+                        Item {
                             width: parent.width
-                            Text { text: brise.tr("Kostenlos, ohne Anmeldung"); color: Theme.text4; font.pixelSize: 9 }
+                            height: 14
+                            Text { anchors.left: parent.left; text: brise.tr("Kostenlos, ohne Anmeldung"); color: Theme.text4; font.pixelSize: 9 }
                             Text { anchors.right: parent.right; text: brise.tr("Info"); color: Theme.text2; font.pixelSize: 9 }
                         }
                     }
@@ -344,7 +344,7 @@ Rectangle {
                     visible: sidebar.height > 780
                     text: "Brise 1.1.0"
                     color: Theme.text4
-                    font.pixelSize: 8.5
+                    font.pixelSize: 8
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                 }
