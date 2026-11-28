@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Build a standalone native Brise executable from the Qt Quick sources.
+# Build the native Brise client as a PyInstaller directory bundle.
+# A directory bundle starts immediately; a onefile bundle would unpack 300 MB
+# into /tmp on every launch, which is what made opening the app feel slow.
 # No app window is opened during the build.
 set -euo pipefail
 
@@ -17,7 +19,7 @@ fi
 (
   cd "$root/src-qt"
   "$venv/bin/pyinstaller" \
-    --noconfirm --clean --onefile \
+    --noconfirm --clean --onedir \
     --distpath "$build/dist" \
     --workpath "$build/work" \
     --specpath "$build" \
@@ -27,5 +29,21 @@ fi
     brise_app.py
 )
 
-install -m 0755 "$build/dist/brise-native" "$dist/brise-native"
+rm -rf "$dist/brise-runtime"
+cp -R "$build/dist/brise-native" "$dist/brise-runtime"
+
+cat > "$dist/brise-native" <<'WRAPPER'
+#!/usr/bin/env bash
+# Launch the prebuilt directory bundle without unpacking it first.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -x "$here/brise-runtime/brise-native" ]; then
+  exec "$here/brise-runtime/brise-native" "$@"
+elif [ -x "$here/../lib/brise/brise-native" ]; then
+  exec "$here/../lib/brise/brise-native" "$@"
+fi
+echo "Brise runtime not found." >&2
+exit 1
+WRAPPER
+chmod 0755 "$dist/brise-native"
 echo "$dist/brise-native"
