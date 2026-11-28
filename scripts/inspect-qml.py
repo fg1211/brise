@@ -24,7 +24,16 @@ for font in sorted(font_dir.glob("*")):
 controller = Controller()
 engine = QQmlApplicationEngine()
 engine.addImageProvider("brise", RadarImageProvider(controller))
-engine.warnings.connect(lambda errors: [print("QML:", e.toString(), file=sys.stderr) for e in errors])
+finished = False
+
+
+def show_warnings(errors):
+    if not finished:
+        for error in errors:
+            print("QML:", error.toString(), file=sys.stderr)
+
+
+engine.warnings.connect(show_warnings)
 engine.rootContext().setContextProperty("brise", controller)
 engine.load((ROOT / "qml" / "main.qml").as_posix())
 if not engine.rootObjects():
@@ -126,6 +135,7 @@ def inspect() -> None:
     rows.sort(key=lambda r: r["overflow"], reverse=True)
     print(json.dumps(rows, ensure_ascii=False, indent=1))
     print("INSPECT DONE", file=sys.stderr)
+    globals()["finished"] = True
     app.quit()
 
 
