@@ -100,6 +100,19 @@ fn open_meteo_condition(code: i64, is_day: bool) -> (String, String) {
     (icon.into(), condition.into())
 }
 
+fn apparent_temperature(temperature: f64, wind: Option<f64>, humidity: Option<f64>) -> f64 {
+    let wind = wind.unwrap_or(0.0);
+    if temperature <= 10.0 && wind > 4.8 {
+        let v = wind.powf(0.16);
+        return 13.12 + 0.6215 * temperature - 11.37 * v + 0.3965 * temperature * v;
+    }
+    if temperature >= 27.0 {
+        let h = humidity.unwrap_or(50.0);
+        return temperature + 0.33 * h - 4.0;
+    }
+    temperature
+}
+
 fn parse_bright_sky(current: &Value, hourly: &Value, city: &City) -> WeatherData {
     let now = current.get("weather").cloned().unwrap_or(Value::Null);
     let records = hourly.get("weather").and_then(Value::as_array).cloned().unwrap_or_default();
@@ -138,7 +151,11 @@ fn parse_bright_sky(current: &Value, hourly: &Value, city: &City) -> WeatherData
             .and_then(Value::as_str).unwrap_or("DWD-Station").into(),
         observed_at: strval(now.get("timestamp")),
         temperature: num(now.get("temperature")).unwrap_or(0.0),
-        feels_like: None,
+        feels_like: Some(apparent_temperature(
+            num(now.get("temperature")).unwrap_or(0.0),
+            num(now.get("wind_speed_10")),
+            num(now.get("relative_humidity")),
+        )),
         humidity: num(now.get("relative_humidity")),
         wind_speed: num(now.get("wind_speed_10")),
         wind_gust: num(now.get("wind_gust_speed_10")),
@@ -146,6 +163,10 @@ fn parse_bright_sky(current: &Value, hourly: &Value, city: &City) -> WeatherData
         pressure: num(now.get("pressure_msl")),
         visibility: num(now.get("visibility")),
         precipitation: num(now.get("precipitation_60")),
+        dew_point: num(now.get("dew_point")),
+        cloud_cover: num(now.get("cloud_cover")),
+        sunshine_minutes: num(now.get("sunshine_60")),
+        night: strval(now.get("icon")).contains("night"),
         icon: strval(now.get("icon")),
         condition: strval(now.get("condition")),
         hours, days,
@@ -207,6 +228,10 @@ fn parse_open_meteo(response: &Value, city: &City) -> WeatherData {
         pressure: num(current.get("pressure_msl")),
         visibility: num(current.get("visibility")),
         precipitation: num(current.get("precipitation")),
+        dew_point: num(current.get("dew_point_2m")),
+        cloud_cover: num(current.get("cloud_cover")),
+        sunshine_minutes: num(current.get("sunshine_duration")).map(|v| v / 60.0),
+        night: !is_day,
         icon, condition,
         hours, days,
         alerts: Vec::new(),
@@ -243,9 +268,9 @@ pub fn fetch_weather(city: &City, settings: &Settings, force: bool) -> Result<We
             (Err(e), _) | (_, Err(e)) => Err(e),
         }
     } else {
-        let current_fields = "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day";
+        let current_fields = "temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,weather_code,cloud_cover,pressure_msl,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day";
         let hourly_fields = "temperature_2m,precipitation,precipitation_probability,weather_code,is_day";
-        let daily_fields = "temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,sunrise,sunset";
+        let daily_fields = "temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,sunrise,sunset,sunshine_duration";
         get_json(OPEN_METEO, &[
             ("latitude", city.lat.to_string()), ("longitude", city.lon.to_string()),
             ("current", current_fields.into()), ("hourly", hourly_fields.into()), ("daily", daily_fields.into()),
