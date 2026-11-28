@@ -265,7 +265,7 @@ class Controller(QObject):
     def clockDate(self) -> str:
         return self.clock_date
 
-    @Property(object, notify=cityChanged)
+    @Property(dict, notify=cityChanged)
     def currentCity(self) -> dict[str, Any]:
         return self._city_dict(self._city())
 
@@ -273,11 +273,11 @@ class Controller(QObject):
     def providerLabel(self) -> str:
         return "DWD" if self.settings.uses_dwd(self._city()) else "Open-Meteo"
 
-    @Property(object, notify=weatherChanged)
+    @Property(dict, notify=weatherChanged)
     def weatherData(self) -> dict[str, Any]:
         return self.weather.get(self.selected_id, {})
 
-    @Property(object, notify=favoritesChanged)
+    @Property(list, notify=favoritesChanged)
     def favoriteList(self) -> list[dict[str, Any]]:
         result = []
         for city_id in self.favorites:
@@ -291,19 +291,19 @@ class Controller(QObject):
             result.append(entry)
         return result
 
-    @Property(object, notify=favoritesChanged)
+    @Property(list, notify=favoritesChanged)
     def favoriteIds(self) -> list[str]:
         return list(self.favorites)
 
-    @Property(object, notify=allCitiesChanged)
+    @Property(list, notify=allCitiesChanged)
     def allCities(self) -> list[dict[str, Any]]:
         return [self._city_dict(city) for city in self.cities]
 
-    @Property(object, notify=searchChanged)
+    @Property(list, notify=searchChanged)
     def searchList(self) -> list[dict[str, Any]]:
         return self.search_results
 
-    @Property(object, notify=radarChanged)
+    @Property(dict, notify=radarChanged)
     def radarData(self) -> dict[str, Any]:
         return self.radar or {}
 
@@ -320,7 +320,7 @@ class Controller(QObject):
         stamp = (self.radar or {}).get("fetched_at", 0)
         return f"image://brise/radar/{stamp}/{self.radar_frame}"
 
-    @Property(object, notify=germanyChanged)
+    @Property(list, notify=germanyChanged)
     def germanyData(self) -> list[dict[str, Any]]:
         return self.germany
 
@@ -328,7 +328,7 @@ class Controller(QObject):
     def germanyMetric(self) -> str:
         return self.germany_metric
 
-    @Property(object, notify=settingsChanged)
+    @Property(dict, notify=settingsChanged)
     def settingsMap(self) -> dict[str, Any]:
         return dict(self.settings.values)
 
@@ -479,7 +479,7 @@ class Controller(QObject):
         except (ValueError, TypeError):
             return 0.0
 
-    @Slot(result=object)
+    @Slot(result=dict)
     def moonInfo(self) -> dict[str, Any]:
         now = datetime.now(timezone.utc)
         age_days = (now - datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc)).total_seconds() / 86400.0
@@ -750,7 +750,10 @@ def place_window(window: Any) -> None:
 
 
 def main() -> int:
-    if os.environ.get("XDG_SESSION_TYPE") == "wayland" or os.environ.get("WAYLAND_DISPLAY"):
+    smoke = "--smoke" in sys.argv
+    if smoke:
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    elif os.environ.get("XDG_SESSION_TYPE") == "wayland" or os.environ.get("WAYLAND_DISPLAY"):
         os.environ.setdefault("QT_QPA_PLATFORM", "wayland")
     app = QGuiApplication(sys.argv)
     app.setApplicationName("Brise")
@@ -766,10 +769,16 @@ def main() -> int:
     engine.addImageProvider("brise", RadarImageProvider(controller))
 
     def object_created(obj: QObject, _url: Any) -> None:
+        if smoke:
+            if hasattr(obj, "setWidth"):
+                obj.setWidth(1440)
+                obj.setHeight(900)
+            return
         if hasattr(obj, "setScreen") and hasattr(obj, "setWidth"):
             place_window(obj)
 
     engine.objectCreated.connect(object_created)
+    engine.warnings.connect(lambda errors: [print(f"QML: {error.toString()}", file=sys.stderr) for error in errors])
     engine.rootContext().setContextProperty("brise", controller)
     qml_path = ROOT / "qml" / "main.qml"
     engine.load(qml_path.as_posix())
@@ -777,6 +786,16 @@ def main() -> int:
         print(f"Could not load {qml_path}", file=sys.stderr)
         return 1
     controller.initialize()
+    if smoke:
+        def capture() -> None:
+            root = engine.rootObjects()[0]
+            target = os.environ.get("BRISE_SMOKE_IMAGE", "/tmp/opencode/brise-smoke.png")
+            image = root.grabWindow()
+            image.save(target)
+            print(f"Smoke image: {target} ({image.width()}x{image.height()})")
+            app.quit()
+
+        QTimer.singleShot(1500, capture)
     return app.exec()
 
 
