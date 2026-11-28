@@ -40,20 +40,9 @@ ApplicationWindow {
         }
     }
 
-    Image {
+    AmbientCanvas {
         id: ambient
         anchors.fill: parent
-        source: Theme.ambientSource
-        fillMode: Image.PreserveAspectCrop
-        smooth: true
-        cache: false
-        z: 0
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.day ? "#0a243a2e" : "#050b11"
-        opacity: 0.18
         z: 0
     }
 

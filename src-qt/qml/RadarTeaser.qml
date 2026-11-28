@@ -8,17 +8,43 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusLg
-        color: Theme.day ? "#d1ffffff" : "#db122934"
+        color: "transparent"
         border.width: 1
         border.color: Theme.day ? "#242179b8" : "#247cc8ff"
+    }
 
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radiusLg
-            gradient: Gradient {
-                GradientStop { position: 0; color: Theme.day ? "#33c1d0ce" : "#3316546c" }
-                GradientStop { position: 1; color: Theme.day ? "#c2eff8f6" : "#db09161f" }
-            }
+    Canvas {
+        anchors.fill: parent
+        antialiasing: true
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+
+        onPaint: {
+            const ctx = getContext("2d");
+            const w = width;
+            const h = height;
+            ctx.clearRect(0, 0, w, h);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(Theme.radiusLg, 0);
+            ctx.arcTo(w, 0, w, h, Theme.radiusLg);
+            ctx.arcTo(w, h, 0, h, Theme.radiusLg);
+            ctx.arcTo(0, h, 0, 0, Theme.radiusLg);
+            ctx.arcTo(0, 0, w, 0, Theme.radiusLg);
+            ctx.closePath();
+            ctx.clip();
+            CssGradient.ellipse(ctx, w, h, 1, 0, 0.9, 1.4, Theme.day ? [
+                [0, "rgba(113,193,206,0.25)"], [0.6, "rgba(113,193,206,0)"]
+            ] : [
+                [0, "rgba(84,166,183,0.2)"], [0.6, "rgba(84,166,183,0)"]
+            ]);
+            ctx.fillStyle = CssGradient.linearGradient(ctx, w, h, 140, Theme.day ? [
+                [0, "rgba(255,255,255,0.82)"], [1, "rgba(239,248,246,0.76)"]
+            ] : [
+                [0, "rgba(18,41,52,0.86)"], [1, "rgba(9,22,31,0.86)"]
+            ]);
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
         }
     }
 
