@@ -12,8 +12,8 @@ Item {
     readonly property int total: cities.length > 0 ? cities.length : 21
     readonly property string status: brise.statusText || ""
     readonly property bool hasError: cities.length === 0 && status !== ""
-        && status !== brise.providerName("dwd") && status !== "Open-Meteo"
-        && status !== brise.tr("Wetter lädt")
+        && status !== "DWD" && status !== "Open-Meteo"
+        && status !== tr("Wetter lädt")
     readonly property bool loading: cities.length === 0 && !hasError
 
     readonly property var metricButtons: [
@@ -82,7 +82,19 @@ Item {
 
     function windUnitLabel() {
         var unit = String((brise.settingsMap || {}).wind_unit || "kmh").toLowerCase();
-        return unit === "ms" ? "m/s" : unit === "mph" ? "mph" : "km/h";
+        return unit === "ms" ? tr("m/s") : unit === "mph" ? tr("mph") : tr("km/h");
+    }
+
+    function tempFactor() {
+        return String((brise.settingsMap || {}).temp_unit || "c").toLowerCase() === "f" ? 9 / 5 : 1;
+    }
+
+    function tempOffset() {
+        return String((brise.settingsMap || {}).temp_unit || "c").toLowerCase() === "f" ? 32 : 0;
+    }
+
+    function tempUnitLabel() {
+        return String((brise.settingsMap || {}).temp_unit || "c").toLowerCase() === "f" ? "°F" : "°C";
     }
 
     function metricShort() {
@@ -102,9 +114,13 @@ Item {
         return { value: String(Math.round(value)), unit: tr("Min.") };
     }
 
-    function bubbleValue(city) {
-        var shown = displayValue(city);
-        return shown.value + (metric === "temp" ? "" : "");
+    function rankingDisplay(city) {
+        var value = rawValue(city);
+        if (value === null) return { value: "–", unit: "" };
+        if (metric === "temp")
+            return { value: String(Math.round(value * tempFactor() + tempOffset())), unit: tempUnitLabel() };
+        if (metric === "wind") return { value: String(Math.round(value * windFactor())), unit: windUnitLabel() };
+        return { value: String(Math.round(value)), unit: tr("Min.") };
     }
 
     function bubbleUnit() {
@@ -189,7 +205,7 @@ Item {
         var sunniest = pick("sunshine", "max");
         if (hottest) cards.push({ label: tr("Wärmster Ort"), icon: "sun", value: brise.formatTemp(hottest.value), sub: subLabel(hottest.city) });
         if (coldest) cards.push({ label: tr("Kältester Ort"), icon: "thermometer", value: brise.formatTemp(coldest.value), sub: subLabel(coldest.city) });
-        if (windiest) cards.push({ label: tr("Stärkster Wind"), icon: "compass", value: brise.formatWind(windiest.value), sub: subLabel(windiest.city) });
+        if (windiest) cards.push({ label: tr("Stärkster Wind"), icon: "wind", value: brise.formatWind(windiest.value), sub: subLabel(windiest.city) });
         if (sunniest) cards.push({ label: tr("Meiste Sonne"), icon: "sun", value: String(Math.round(sunniest.value)) + " " + tr("Min."), sub: subLabel(sunniest.city) });
         return cards;
     }
@@ -374,34 +390,34 @@ Item {
                                     Item {
                                         property real px: projectX(modelData.lon) + (offsets[modelData.id] ? offsets[modelData.id][0] : 0)
                                         property real py: projectY(modelData.lat) + (offsets[modelData.id] ? offsets[modelData.id][1] : 0)
-                                        property real scale: mapScale
+                                        property real bubbleScale: mapScale
                                         property real dx: offsets[modelData.id] ? offsets[modelData.id][0] : 0
                                         property real dy: offsets[modelData.id] ? offsets[modelData.id][1] : 0
-                                        property real dotX: -dx * scale
-                                        property real dotY: -dy * scale
+                                        property real dotX: -dx * bubbleScale
+                                        property real dotY: -dy * bubbleScale
                                         property var shown: displayValue(modelData)
                                         property bool hasUnit: bubbleUnit() !== ""
-                                        x: px * scale - 19 * scale
-                                        y: py * scale - 19 * scale
-                                        width: 38 * scale
-                                        height: 38 * scale
+                                        x: px * bubbleScale - 19 * bubbleScale
+                                        y: py * bubbleScale - 19 * bubbleScale
+                                        width: 38 * bubbleScale
+                                        height: 38 * bubbleScale
 
                                         Rectangle {
-                                            x: 19 * scale - 19 * scale
-                                            y: 19 * scale - 19 * scale
-                                            width: 38 * scale
-                                            height: 38 * scale
-                                            radius: 19 * scale
+                                            x: 19 * bubbleScale - 19 * bubbleScale
+                                            y: 19 * bubbleScale - 19 * bubbleScale
+                                            width: 38 * bubbleScale
+                                            height: 38 * bubbleScale
+                                            radius: 19 * bubbleScale
                                             color: Theme.day ? "#08ffffff" : "#08ffffff"
                                             border.width: 1
                                             border.color: bubbleMouse.containsMouse ? Theme.accent : "#1affffff"
                                         }
 
                                         Rectangle {
-                                            x: dotX + 19 * scale
-                                            y: dotY + 19 * scale
-                                            width: Math.sqrt(dx * dx + dy * dy) * scale
-                                            height: Math.max(0.8, 0.8 * scale)
+                                            x: dotX + 19 * bubbleScale
+                                            y: dotY + 19 * bubbleScale
+                                            width: Math.sqrt(dx * dx + dy * dy) * bubbleScale
+                                            height: Math.max(0.8, 0.8 * bubbleScale)
                                             color: Theme.day ? "#59184e44" : "#47cbf0e9"
                                             transform: Rotation {
                                                 origin.x: 0
@@ -411,53 +427,53 @@ Item {
                                         }
 
                                         Rectangle {
-                                            x: dotX + 19 * scale - 2.1 * scale
-                                            y: dotY + 19 * scale - 2.1 * scale
-                                            width: 4.2 * scale
-                                            height: 4.2 * scale
-                                            radius: 2.1 * scale
+                                            x: dotX + 19 * bubbleScale - 2.1 * bubbleScale
+                                            y: dotY + 19 * bubbleScale - 2.1 * bubbleScale
+                                            width: 4.2 * bubbleScale
+                                            height: 4.2 * bubbleScale
+                                            radius: 2.1 * bubbleScale
                                             color: Theme.day ? "#b3123e36" : "#d1f4fff9"
-                                            border.width: 0.8 * scale
+                                            border.width: 0.8 * bubbleScale
                                             border.color: Theme.day ? "#b3ffffff" : "#8c071118"
                                         }
 
                                         Rectangle {
                                             id: bubble
-                                            x: 19 * scale - 14.5 * scale
-                                            y: 19 * scale - 14.5 * scale
-                                            width: 29 * scale
-                                            height: 29 * scale
-                                            radius: 14.5 * scale
+                                            x: 19 * bubbleScale - 14.5 * bubbleScale
+                                            y: 19 * bubbleScale - 14.5 * bubbleScale
+                                            width: 29 * bubbleScale
+                                            height: 29 * bubbleScale
+                                            radius: 14.5 * bubbleScale
                                             color: metricColor(rawValue(modelData))
                                             scale: bubbleMouse.containsMouse ? 1.13 : 1
                                             transformOrigin: Item.Center
                                         }
 
                                         Text {
-                                            x: 19 * scale - 14.5 * scale
-                                            y: 19 * scale - 14.5 * scale
-                                            width: 29 * scale
-                                            height: 29 * scale
+                                            x: 19 * bubbleScale - 14.5 * bubbleScale
+                                            y: 19 * bubbleScale - 14.5 * bubbleScale
+                                            width: 29 * bubbleScale
+                                            height: 29 * bubbleScale
                                             text: shown.value
                                             color: "#f7fffd"
                                             font.family: Theme.fontDisplay
-                                            font.pixelSize: 13 * scale
+                                            font.pixelSize: 13 * bubbleScale
                                             font.weight: Font.DemiBold
-                                            font.letterSpacing: -0.5 * scale
+                                            font.letterSpacing: -0.5 * bubbleScale
                                             horizontalAlignment: Text.AlignHCenter
                                             verticalAlignment: Text.AlignVCenter
-                                            anchors.verticalCenterOffset: hasUnit ? -2 * scale : 0
+                                            anchors.verticalCenterOffset: hasUnit ? -2 * bubbleScale : 0
                                             style: Text.Outline
                                             styleColor: Theme.day ? "#d1ffffff" : "#d1071118"
                                         }
 
                                         Text {
-                                            x: 19 * scale - 14.5 * scale
-                                            y: 19 * scale + 7.5 * scale
-                                            width: 29 * scale
+                                            x: 19 * bubbleScale - 14.5 * bubbleScale
+                                            y: 19 * bubbleScale + 7.5 * bubbleScale
+                                            width: 29 * bubbleScale
                                             text: hasUnit ? bubbleUnit() : ""
                                             color: "#a6f8fffd"
-                                            font.pixelSize: 6.5 * scale
+                                            font.pixelSize: 6.5 * bubbleScale
                                             font.weight: Font.Medium
                                             horizontalAlignment: Text.AlignHCenter
                                             style: Text.Outline
@@ -465,12 +481,12 @@ Item {
                                         }
 
                                         Text {
-                                            x: 19 * scale - 38 * scale
-                                            y: 19 * scale + 25 * scale
-                                            width: 76 * scale
+                                            x: 19 * bubbleScale - 38 * bubbleScale
+                                            y: 19 * bubbleScale + 25 * bubbleScale
+                                            width: 76 * bubbleScale
                                             text: modelData.name || ""
                                             color: Theme.day ? "#cc163e38" : "#b2def2ee"
-                                            font.pixelSize: 8 * scale
+                                            font.pixelSize: 8 * bubbleScale
                                             font.weight: Font.Medium
                                             horizontalAlignment: Text.AlignHCenter
                                             style: Text.Outline
@@ -481,6 +497,10 @@ Item {
                                             id: bubbleMouse
                                             anchors.fill: parent
                                             hoverEnabled: true
+                                            onClicked: {
+                                                brise.selectCity(modelData.id);
+                                                brise.setView("weather");
+                                            }
                                         }
                                     }
                                 }
@@ -625,7 +645,7 @@ Item {
                         x: narrow ? 0 : layout.width - 342
                         y: narrow ? mapCard.height + 16 : 0
                         width: narrow ? layout.width : 342
-                        height: mapCard.height
+                        height: narrow ? 440 : mapCard.height
 
                         CardHead {
                             x: 20
@@ -702,7 +722,7 @@ Item {
                                         spacing: 2
                                         Text {
                                             id: rankValue
-                                            text: displayValue(modelData.city).value
+                                            text: rankingDisplay(modelData.city).value
                                             color: Theme.text
                                             font.family: Theme.fontDisplay
                                             font.pixelSize: 14
@@ -711,7 +731,7 @@ Item {
                                         }
                                         Text {
                                             anchors.verticalCenter: rankValue.verticalCenter
-                                            text: displayValue(modelData.city).unit
+                                            text: rankingDisplay(modelData.city).unit
                                             color: Theme.text3
                                             font.pixelSize: 7.5
                                         }
@@ -742,6 +762,10 @@ Item {
                                     id: rankingMouse
                                     anchors.fill: parent
                                     hoverEnabled: true
+                                    onClicked: {
+                                        brise.selectCity(modelData.city.id);
+                                        brise.setView("weather");
+                                    }
                                 }
                             }
                         }
