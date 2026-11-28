@@ -1,5 +1,6 @@
 # Build-Artefakte
 src-tauri/target/
+src-gtk/target/
 src-tauri/gen/schemas/
 *.tmp
 
