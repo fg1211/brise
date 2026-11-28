@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wx-icon wx-sleet " viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false"><style>
+.wx-sun-core{fill:#ffd98e}
+.wx-sun-ray{stroke:#ffcf82;stroke-width:2.2;stroke-linecap:round}
+.wx-cloud circle,.wx-cloud rect{fill:currentColor}
+.wx-cloud-front{color:#dcebf0}
+.wx-cloud-back{color:#adc5cf}
+.wx-moon circle:first-child{fill:#d8e4f7}
+.wx-moon .wx-crater{fill:#b2c2db;opacity:.55}
+.wx-star{fill:#dfeaff;opacity:.65}
+.wx-rain line{stroke:#8ccdfa;stroke-width:2.1;stroke-linecap:round}
+.wx-snow circle,.wx-hail circle{fill:#dbeeff}
+.wx-bolt{fill:#ffd17a}
+.wx-fog line{stroke:#c3d4da;stroke-width:2;stroke-linecap:round;opacity:.7}
+.wx-wind path{stroke:#d2e2e6;stroke-width:2.1;stroke-linecap:round}
+</style><g class="wx-cloud wx-cloud-front" transform="translate(23 24) scale(1.04)" opacity="1">
+    <circle cx="-9" cy="2" r="8"/>
+    <circle cx="3" cy="-5" r="10.5"/>
+    <circle cx="16" cy="1" r="8"/>
+    <rect x="-9" y="1" width="26" height="9" rx="4.5"/>
+  </g>
+      <g class="wx-rain"><line x1="16" y1="35" x2="14" y2="41"/><line x1="32" y1="35" x2="30" y2="41"/></g>
+      <g class="wx-snow"><circle cx="24" cy="39" r="1.2"/><circle cx="38" cy="40" r="1.5"/><circle cx="10" cy="40" r="1.2"/></g></svg>
