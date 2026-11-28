@@ -7,18 +7,18 @@ Item {
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
 
-    property var data: brise.weatherData
+    property var wxData: brise.weatherData
     property var moon: brise.moonInfo()
-    property bool loading: !data || !data.icon
+    property bool loading: !wxData || !wxData.icon
     property string family: {
-        const icon = data && data.icon ? data.icon : "cloudy";
+        const icon = wxData && wxData.icon ? wxData.icon : "cloudy";
         if (icon.indexOf("clear") === 0) return "clear";
         if (icon.indexOf("partly") === 0) return "partly";
         if (["rain", "thunderstorm", "sleet", "snow", "hail", "fog", "wind"].indexOf(icon) !== -1) return icon;
         return "cloudy";
     }
     property string artSource: {
-        const icon = data && data.icon ? data.icon : "cloudy";
+        const icon = wxData && wxData.icon ? wxData.icon : "cloudy";
         const known = ["clear-day", "clear-night", "partly-cloudy-day", "partly-cloudy-night", "cloudy", "fog", "rain", "sleet", "snow", "thunderstorm", "wind"];
         return Qt.resolvedUrl("../assets/art/" + (known.indexOf(icon) !== -1 ? icon : "cloudy") + ".svg");
     }
@@ -70,10 +70,10 @@ Item {
                     Text {
                         id: topStatus
                         anchors.verticalCenter: parent.verticalCenter
-                        text: data && data.stale ? brise.tr("Offline-Daten")
-                            : data && data.observed_at ? brise.tr("Aktualisiert {value}").replace("{value}", view.time(data.observed_at))
+                        text: wxData && wxData.stale ? brise.tr("Offline-Daten")
+                            : wxData && wxData.observed_at ? brise.tr("Aktualisiert {value}").replace("{value}", view.time(wxData.observed_at))
                             : brise.tr("Daten aktuell")
-                        color: data && data.stale ? Theme.warm : Theme.text3
+                        color: wxData && wxData.stale ? Theme.warm : Theme.text3
                         font.pixelSize: 10
                     }
                     Item { width: 1; height: 1 }
@@ -95,7 +95,7 @@ Item {
                     Rectangle {
                         Layout.columnSpan: 12
                         Layout.fillWidth: true
-                        visible: !!(data && Array.isArray(data.alerts) && data.alerts.length > 0)
+                        visible: !!(wxData && Array.isArray(wxData.alerts) && wxData.alerts.length > 0)
                         height: 50
                         radius: 14
                         color: Theme.alertSoft
@@ -113,13 +113,13 @@ Item {
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
                                 Text {
-                                    text: data && data.alerts && data.alerts.length === 1
+                                    text: wxData && wxData.alerts && wxData.alerts.length === 1
                                         ? brise.tr("Amtliche Wetterwarnung")
-                                        : brise.tr("{count} amtliche Wetterwarnungen").replace("{count}", data && data.alerts ? data.alerts.length : 0)
+                                        : brise.tr("{count} amtliche Wetterwarnungen").replace("{count}", wxData && wxData.alerts ? wxData.alerts.length : 0)
                                     color: Theme.alert; font.pixelSize: 11; font.weight: Font.DemiBold
                                 }
                                 Text {
-                                    text: data && data.alerts && data.alerts[0] ? data.alerts[0].event + ": " + data.alerts[0].headline : ""
+                                    text: wxData && wxData.alerts && wxData.alerts[0] ? wxData.alerts[0].event + ": " + wxData.alerts[0].headline : ""
                                     color: Theme.text2; font.pixelSize: 10
                                     elide: Text.ElideRight; width: 520
                                 }
@@ -200,7 +200,7 @@ Item {
                                         Text {
                                             id: providerPillText
                                             anchors.verticalCenter: parent.verticalCenter
-                                            text: data && data.stale ? brise.tr("Offline-Daten")
+                                            text: wxData && wxData.stale ? brise.tr("Offline-Daten")
                                                 : (brise.providerLabel === "DWD" ? brise.tr("DWD aktuell") : brise.tr("Open-Meteo aktuell"))
                                             color: Theme.accent; font.pixelSize: 9; font.weight: Font.DemiBold
                                         }
@@ -208,7 +208,7 @@ Item {
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: data && data.observed_at ? brise.longDate(data.observed_at) : ""
+                                    text: wxData && wxData.observed_at ? brise.longDate(wxData.observed_at) : ""
                                     color: Theme.day ? "#234d49" : "#cde4e4"
                                     opacity: 0.62
                                     font.pixelSize: 10
@@ -255,7 +255,7 @@ Item {
                                 spacing: 19
                                 Text {
                                     anchors.bottom: parent.bottom
-                                    text: data ? view.temp(data.temperature) : "–"
+                                    text: wxData ? view.temp(wxData.temperature) : "–"
                                     color: Theme.text
                                     font.family: Theme.fontDisplay
                                     font.pixelSize: 92
@@ -269,10 +269,10 @@ Item {
                                     spacing: 7
                                     Row {
                                         spacing: 7
-                                        WxIcon { anchors.verticalCenter: parent.verticalCenter; name: data && data.icon ? data.icon : "cloudy"; iconSize: 30 }
+                                        WxIcon { anchors.verticalCenter: parent.verticalCenter; name: wxData && wxData.icon ? wxData.icon : "cloudy"; iconSize: 30 }
                                         Text {
                                             anchors.verticalCenter: parent.verticalCenter
-                                            text: data ? brise.conditionText(data.condition || "", data.icon || "") : ""
+                                            text: wxData ? brise.conditionText(wxData.condition || "", wxData.icon || "") : ""
                                             color: Theme.text
                                             font.family: Theme.fontDisplay
                                             font.pixelSize: 17
@@ -280,18 +280,18 @@ Item {
                                         }
                                     }
                                     Text {
-                                        text: data && data.feels_like !== null && data.feels_like !== undefined
-                                            ? brise.tr("Gefühlt") + " " + view.temp(data.feels_like) + "  ·  " + brise.tr("Luftfeuchte") + " " + Math.round(data.humidity || 0) + " %" : ""
+                                        text: wxData && wxData.feels_like !== null && wxData.feels_like !== undefined
+                                            ? brise.tr("Gefühlt") + " " + view.temp(wxData.feels_like) + "  ·  " + brise.tr("Luftfeuchte") + " " + Math.round(wxData.humidity || 0) + " %" : ""
                                         color: Theme.day ? "#2c5752" : "#d0e7e5"
                                         opacity: 0.65
                                         font.pixelSize: 10
                                     }
                                     Row {
                                         spacing: 10
-                                        Text { text: data && data.days && data.days.length ? "↑ " + view.temp(data.days[0].high) : ""; color: Theme.warm; font.pixelSize: 11 }
-                                        Text { text: data && data.days && data.days.length ? "↓ " + view.temp(data.days[0].low) : ""; color: Theme.sky; font.pixelSize: 11 }
+                                        Text { text: wxData && wxData.days && wxData.days.length ? "↑ " + view.temp(wxData.days[0].high) : ""; color: Theme.warm; font.pixelSize: 11 }
+                                        Text { text: wxData && wxData.days && wxData.days.length ? "↓ " + view.temp(wxData.days[0].low) : ""; color: Theme.sky; font.pixelSize: 11 }
                                         Text {
-                                            text: data && data.wind_speed !== null && data.wind_speed !== undefined ? brise.formatWind(data.wind_speed) : ""
+                                            text: wxData && wxData.wind_speed !== null && wxData.wind_speed !== undefined ? brise.formatWind(wxData.wind_speed) : ""
                                             color: Theme.day ? "#2c5752" : "#d0e7e5"
                                             opacity: 0.65; font.pixelSize: 11
                                         }
@@ -337,11 +337,11 @@ Item {
                                 Column {
                                     anchors.verticalCenter: parent.verticalCenter
                                     Text {
-                                        text: data && data.station ? data.station : brise.tr("Wetterstation")
+                                        text: wxData && wxData.station ? wxData.station : brise.tr("Wetterstation")
                                         color: Theme.text3; font.pixelSize: 8; font.weight: Font.Medium
                                     }
                                     Text {
-                                        text: data && data.observed_at ? view.stamp(data.observed_at) : ""
+                                        text: wxData && wxData.observed_at ? view.stamp(wxData.observed_at) : ""
                                         color: Theme.text4; font.pixelSize: 8
                                     }
                                 }
@@ -371,13 +371,13 @@ Item {
                                     width: 84; height: 84; radius: 42
                                     color: Theme.accentSoft
                                     border.width: 1; border.color: Theme.lineStrong
-                                    Text { anchors.centerIn: parent; text: data && data.wind_dir !== null && data.wind_dir !== undefined ? brise.cardinal(data.wind_dir) : brise.tr("N"); color: Theme.accent; font.pixelSize: 20; font.family: Theme.fontDisplay }
+                                    Text { anchors.centerIn: parent; text: wxData && wxData.wind_dir !== null && wxData.wind_dir !== undefined ? brise.cardinal(wxData.wind_dir) : brise.tr("N"); color: Theme.accent; font.pixelSize: 20; font.family: Theme.fontDisplay }
                                     Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 26; text: brise.tr("Wind"); color: Theme.text3; font.pixelSize: 7; font.letterSpacing: 1.2 }
                                 }
                                 Column {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    Text { text: data && view.hasValue(data.wind_speed) ? brise.formatWind(data.wind_speed) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 27; font.weight: Font.Light }
-                                    Text { text: data && view.hasValue(data.wind_gust) ? brise.tr("Böen") + " " + brise.formatWind(data.wind_gust) : ""; color: Theme.text3; font.pixelSize: 10 }
+                                    Text { text: wxData && view.hasValue(wxData.wind_speed) ? brise.formatWind(wxData.wind_speed) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 27; font.weight: Font.Light }
+                                    Text { text: wxData && view.hasValue(wxData.wind_gust) ? brise.tr("Böen") + " " + brise.formatWind(wxData.wind_gust) : ""; color: Theme.text3; font.pixelSize: 10 }
                                 }
                             }
                             Rectangle { width: parent.width; height: 1; color: Theme.line }
@@ -386,13 +386,13 @@ Item {
                                 columns: 2
                                 columnSpacing: 1; rowSpacing: 1
                                 Repeater {
-                                    model: data ? [
-                                        { icon: "droplets", label: brise.tr("Luftfeuchtigkeit"), value: Math.round(data.humidity || 0) + " %", sub: brise.tr("Wie feucht die Luft ist") },
-                                        { icon: "gauge", label: brise.tr("Luftdruck"), value: data.pressure ? Math.round(data.pressure) : "–", sub: "hPa" },
-                                        { icon: "eye", label: brise.tr("Sichtweite"), value: data.visibility ? brise.formatVisibility(data.visibility) : "–", sub: brise.tr("Von der Messstation") },
-                                        { icon: "thermometer", label: brise.tr("Taupunkt"), value: data.dew_point !== null && data.dew_point !== undefined ? view.temp(data.dew_point) : "–", sub: brise.tr("Wann der Tau kommt") },
-                                        { icon: "cloud", label: brise.tr("Wolken"), value: data.cloud_cover !== null && data.cloud_cover !== undefined ? Math.round(data.cloud_cover) + " %" : "–", sub: brise.tr("Wie viel vom Himmel bedeckt ist") },
-                                        { icon: "sun", label: brise.tr("Sonnenschein"), value: data.sunshine_minutes ? brise.formatDuration(data.sunshine_minutes) : "–", sub: brise.tr("Tageslicht") },
+                                    model: wxData ? [
+                                        { icon: "droplets", label: brise.tr("Luftfeuchtigkeit"), value: Math.round(wxData.humidity || 0) + " %", sub: brise.tr("Wie feucht die Luft ist") },
+                                        { icon: "gauge", label: brise.tr("Luftdruck"), value: wxData.pressure ? Math.round(wxData.pressure) : "–", sub: "hPa" },
+                                        { icon: "eye", label: brise.tr("Sichtweite"), value: wxData.visibility ? brise.formatVisibility(wxData.visibility) : "–", sub: brise.tr("Von der Messstation") },
+                                        { icon: "thermometer", label: brise.tr("Taupunkt"), value: wxData.dew_point !== null && wxData.dew_point !== undefined ? view.temp(wxData.dew_point) : "–", sub: brise.tr("Wann der Tau kommt") },
+                                        { icon: "cloud", label: brise.tr("Wolken"), value: wxData.cloud_cover !== null && wxData.cloud_cover !== undefined ? Math.round(wxData.cloud_cover) + " %" : "–", sub: brise.tr("Wie viel vom Himmel bedeckt ist") },
+                                        { icon: "sun", label: brise.tr("Sonnenschein"), value: wxData.sunshine_minutes ? brise.formatDuration(wxData.sunshine_minutes) : "–", sub: brise.tr("Tageslicht") },
                                     ] : []
                                     delegate: Rectangle {
                                         width: (parent.width - 1) / 2
@@ -451,7 +451,7 @@ Item {
                                     if (!ctx)
                                         return
                                     ctx.clearRect(0, 0, width, height);
-                                    const hours = data && data.hours ? data.hours.slice(0, 24) : [];
+                                    const hours = wxData && wxData.hours ? wxData.hours.slice(0, 24) : [];
                                     if (!hours.length) return;
                                     const left = 34, right = 12, top = 14, bottom = 28;
                                     const pw = width - left - right, ph = height - top - bottom;
@@ -518,7 +518,7 @@ Item {
                                 clip: true
                                 spacing: 2
                                 Repeater {
-                                    model: data && data.hours ? data.hours.slice(0, 12) : []
+                                    model: wxData && wxData.hours ? wxData.hours.slice(0, 12) : []
                                     delegate: Column {
                                         width: 57; height: 82
                                         spacing: 4
@@ -587,7 +587,7 @@ Item {
                                         UiIcon { name: "sun"; iconSize: 22; variant: "accent" }
                                         Column {
                                             Text { text: brise.tr("Sonnenaufgang"); color: Theme.text3; font.pixelSize: 8; font.letterSpacing: 0.7 }
-                                            Text { text: data && data.days && data.days[0] ? view.time(data.days[0].sunrise) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15 }
+                                            Text { text: wxData && wxData.days && wxData.days[0] ? view.time(wxData.days[0].sunrise) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15 }
                                         }
                                     }
                                 }
@@ -598,7 +598,7 @@ Item {
                                         UiIcon { name: "sun"; iconSize: 22 }
                                         Column {
                                             Text { text: brise.tr("Sonnenuntergang"); color: Theme.text3; font.pixelSize: 8; font.letterSpacing: 0.7 }
-                                            Text { text: data && data.days && data.days[0] ? view.time(data.days[0].sunset) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15 }
+                                            Text { text: wxData && wxData.days && wxData.days[0] ? view.time(wxData.days[0].sunset) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15 }
                                         }
                                     }
                                 }
@@ -637,7 +637,7 @@ Item {
                             Text { text: brise.tr("Ausblick"); color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.4 }
                             Text { text: brise.tr("Die nächsten 7 Tage"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16; font.weight: Font.Medium }
                             Repeater {
-                                model: data && data.days ? data.days.slice(0, 7) : []
+                                model: wxData && wxData.days ? wxData.days.slice(0, 7) : []
                                 delegate: Column {
                                     width: parent.width
                                     height: 44
@@ -690,7 +690,7 @@ Item {
                                 anchors.fill: parent; anchors.margins: 17; spacing: 8
                                 Row { spacing: 8; UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "bell"; iconSize: 11; variant: "accent" } Text { anchors.verticalCenter: parent.verticalCenter; text: brise.tr("Warnlage"); color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.2 } }
                                 Text { text: brise.tr("Amtliche Warnungen"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16 }
-                                Text { width: parent.width; text: data && data.alerts && data.alerts.length ? data.alerts[0].event : brise.tr("Keine aktiven Warnungen"); color: Theme.text3; font.pixelSize: 10; elide: Text.ElideRight }
+                                Text { width: parent.width; text: wxData && wxData.alerts && wxData.alerts.length ? wxData.alerts[0].event : brise.tr("Keine aktiven Warnungen"); color: Theme.text3; font.pixelSize: 10; elide: Text.ElideRight }
                                 Text { width: parent.width; text: brise.tr("Der DWD meldet für diese Region derzeit keine amtliche Wetterwarnung."); color: Theme.text4; font.pixelSize: 9; wrapMode: Text.WordWrap; elide: Text.ElideRight }
                             }
                         }
