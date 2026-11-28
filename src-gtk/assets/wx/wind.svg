@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wx-icon wx-wind " viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false"><style>
+.wx-sun-core{fill:#ffd98e}
+.wx-sun-ray{stroke:#ffcf82;stroke-width:2.2;stroke-linecap:round}
+.wx-cloud circle,.wx-cloud rect{fill:currentColor}
+.wx-cloud-front{color:#dcebf0}
+.wx-cloud-back{color:#adc5cf}
+.wx-moon circle:first-child{fill:#d8e4f7}
+.wx-moon .wx-crater{fill:#b2c2db;opacity:.55}
+.wx-star{fill:#dfeaff;opacity:.65}
+.wx-rain line{stroke:#8ccdfa;stroke-width:2.1;stroke-linecap:round}
+.wx-snow circle,.wx-hail circle{fill:#dbeeff}
+.wx-bolt{fill:#ffd17a}
+.wx-fog line{stroke:#c3d4da;stroke-width:2;stroke-linecap:round;opacity:.7}
+.wx-wind path{stroke:#d2e2e6;stroke-width:2.1;stroke-linecap:round}
+</style><g class="wx-wind">
+      <path d="M8 17h18.5a4 4 0 1 0-4-4"/>
+      <path d="M8 24h25a4 4 0 1 1-4 4"/>
+      <path d="M8 31h13"/>
+    </g></svg>

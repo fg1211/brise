@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wx-icon wx-clear-day " viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false"><style>
+.wx-sun-core{fill:#ffd98e}
+.wx-sun-ray{stroke:#ffcf82;stroke-width:2.2;stroke-linecap:round}
+.wx-cloud circle,.wx-cloud rect{fill:currentColor}
+.wx-cloud-front{color:#dcebf0}
+.wx-cloud-back{color:#adc5cf}
+.wx-moon circle:first-child{fill:#d8e4f7}
+.wx-moon .wx-crater{fill:#b2c2db;opacity:.55}
+.wx-star{fill:#dfeaff;opacity:.65}
+.wx-rain line{stroke:#8ccdfa;stroke-width:2.1;stroke-linecap:round}
+.wx-snow circle,.wx-hail circle{fill:#dbeeff}
+.wx-bolt{fill:#ffd17a}
+.wx-fog line{stroke:#c3d4da;stroke-width:2;stroke-linecap:round;opacity:.7}
+.wx-wind path{stroke:#d2e2e6;stroke-width:2.1;stroke-linecap:round}
+</style><circle class="wx-sun-core" cx="24" cy="24" r="8"/><g class="wx-rays"><line class="wx-sun-ray" x1="36.50" y1="24.00" x2="41.00" y2="24.00"/><line class="wx-sun-ray" x1="32.84" y1="32.84" x2="36.02" y2="36.02"/><line class="wx-sun-ray" x1="24.00" y1="36.50" x2="24.00" y2="41.00"/><line class="wx-sun-ray" x1="15.16" y1="32.84" x2="11.98" y2="36.02"/><line class="wx-sun-ray" x1="11.50" y1="24.00" x2="7.00" y2="24.00"/><line class="wx-sun-ray" x1="15.16" y1="15.16" x2="11.98" y2="11.98"/><line class="wx-sun-ray" x1="24.00" y1="11.50" x2="24.00" y2="7.00"/><line class="wx-sun-ray" x1="32.84" y1="15.16" x2="36.02" y2="11.98"/></g></svg>
