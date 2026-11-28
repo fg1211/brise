@@ -29,7 +29,7 @@ find "$appdata" -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null |
 install -m 0755 "$here/brise" "$bin/brise"
 install -m 0755 "$here/brise-launch" "$bin/brise-launch"
 install -m 0644 "$here/brise.desktop" "$apps/brise.desktop"
-rm -f "$apps/brise-v2.desktop"
+rm -f "$apps/brise-v2.desktop" "$bin/libbrise-vblank.so"
 
 install -m 0644 "$here/icons/128x128.png" "$icons/128x128/apps/brise.png" 2>/dev/null || true
 install -m 0644 "$here/icons/128x128@2x.png" "$icons/256x256/apps/brise.png" 2>/dev/null || true
