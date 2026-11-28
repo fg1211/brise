@@ -48,13 +48,18 @@ MOON_NAMES = {
 }
 
 
-def _run_async(work: Callable[[], Any], done: Callable[[Any], None]) -> None:
+def _run_async(
+    work: Callable[[], Any], done: Callable[[Any], None], receiver: QObject
+) -> None:
+    """Run work off the GUI thread and deliver the result on the GUI event loop."""
     def runner() -> None:
         try:
             result = work()
         except Exception as error:  # surfaced in the UI as a status message
             result = error
-        QTimer.singleShot(0, lambda: done(result))
+        # A zero-timer without a context object would never fire in this worker
+        # thread (it has no event loop), leaving the UI loading forever.
+        QTimer.singleShot(0, receiver, lambda: done(result))
 
     threading.Thread(target=runner, daemon=True).start()
 
@@ -577,7 +582,7 @@ class Controller(QObject):
             self.search_results = [self._city_dict(city) for city in result]
             self.searchChanged.emit()
 
-        _run_async(lambda: weather.search_places(query, self._language()), done)
+        _run_async(lambda: weather.search_places(query, self._language()), done, self)
 
     @Slot(bool)
     def loadWeather(self, force: bool) -> None:
@@ -593,7 +598,7 @@ class Controller(QObject):
             self.weatherChanged.emit()
             self.favoritesChanged.emit()
 
-        _run_async(lambda: weather.fetch_weather(city, self.settings, force), done)
+        _run_async(lambda: weather.fetch_weather(city, self.settings, force), done, self)
 
     @Slot()
     def loadRadar(self) -> None:
@@ -621,7 +626,7 @@ class Controller(QObject):
             if not self._radar_timer.isActive():
                 self._radar_timer.start()
             return
-        _run_async(lambda: weather.fetch_radar(city, False), done)
+        _run_async(lambda: weather.fetch_radar(city, False), done, self)
 
     @Slot()
     def toggleRadarPlayback(self) -> None:
@@ -669,7 +674,7 @@ class Controller(QObject):
             self.germany_fetched_at = time.time()
             self.germanyChanged.emit()
 
-        _run_async(lambda: weather.fetch_germany(model.germany_cities()), done)
+        _run_async(lambda: weather.fetch_germany(model.germany_cities()), done, self)
 
     @Slot(str)
     def setGermanyMetric(self, metric: str) -> None:
