@@ -19,8 +19,8 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.topMargin: 24
-        anchors.bottomMargin: 24
+        anchors.topMargin: parent.height * 0.06
+        anchors.bottomMargin: parent.height * 0.06
         width: 2
         color: Theme.accent
         opacity: 0.35
@@ -36,7 +36,7 @@ Rectangle {
     Item {
         id: inner
         anchors.fill: parent
-        anchors.topMargin: sidebar.height > 780 ? 20 : 12
+        anchors.topMargin: Theme.compactHeight ? 12 : 20
         anchors.leftMargin: 15
         anchors.rightMargin: 15
 
@@ -283,7 +283,7 @@ Rectangle {
                     id: sourceCard
                     width: parent.width
                     height: sourceColumn.implicitHeight + 22
-                    visible: sidebar.height > 780
+                    visible: !Theme.compactHeight
                     radius: 13
                     color: Theme.day ? "#05ffffff" : "#05ffffff"
                     border.width: 1
@@ -318,7 +318,7 @@ Rectangle {
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: brise.tr("Daten aus offenen Wetterquellen").toUpperCase()
+                                text: brise.tr("Offene Daten").toUpperCase()
                                 color: Theme.text3
                                 font.pixelSize: 8
                                 font.letterSpacing: 0.4
@@ -341,7 +341,7 @@ Rectangle {
                 }
 
                 Text {
-                    visible: sidebar.height > 780
+                    visible: !Theme.compactHeight
                     text: "Brise 1.1.0"
                     color: Theme.text4
                     font.pixelSize: 8

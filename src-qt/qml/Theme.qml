@@ -88,5 +88,7 @@ QtObject {
     readonly property int radiusSm: 11
     property int titlebarHeight: 54
     property int sidebarWidth: 264
+    property bool compactHeight: false
+    property bool veryCompactHeight: false
     readonly property string ambientSource: Qt.resolvedUrl(palette.ambient)
 }

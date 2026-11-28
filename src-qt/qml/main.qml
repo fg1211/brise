@@ -20,6 +20,8 @@ ApplicationWindow {
     function syncResponsive() {
         Theme.titlebarHeight = win.height <= 780 ? 46 : 54
         Theme.sidebarWidth = win.width <= 940 ? 216 : win.width <= 1280 ? 242 : 264
+        Theme.compactHeight = win.height <= 780
+        Theme.veryCompactHeight = win.height <= 640
     }
 
     Component.onCompleted: {
