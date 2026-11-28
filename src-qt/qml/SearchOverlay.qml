@@ -465,7 +465,7 @@ Item {
                         spacing: 8
                         Text {
                             visible: modelData.temperature !== undefined && modelData.temperature !== null
-                            text: brise.formatTemp(modelData.temperature)
+                            text: modelData.temperature !== undefined && modelData.temperature !== null ? brise.formatTemp(modelData.temperature) : ""
                             color: Theme.text
                             font.family: Theme.fontDisplay
                             font.pixelSize: 17

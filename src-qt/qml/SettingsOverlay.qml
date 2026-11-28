@@ -63,6 +63,8 @@ Item {
     }
 
     function labelFor(options, value) {
+        if (!options)
+            return String(value === undefined || value === null ? "" : value)
         for (var i = 0; i < options.length; i++) {
             if (String(options[i].value) === String(value))
                 return options[i].label
@@ -258,7 +260,7 @@ Item {
         id: selectRowComponent
         Item {
             id: row
-            property var rowModel: ({})
+            property var rowModel: ({ label: "", hint: "", options: [], value: "" })
             implicitHeight: Math.max(54, copyColumn.implicitHeight + 18)
 
             Column {
@@ -337,7 +339,7 @@ Item {
         id: toggleRowComponent
         Item {
             id: row
-            property var rowModel: ({})
+            property var rowModel: ({ label: "", hint: "", options: [], value: "" })
             implicitHeight: Math.max(50, copyColumn.implicitHeight + 18)
 
             Column {
