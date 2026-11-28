@@ -14,7 +14,7 @@ Image {
     source: {
         if (!name)
             return "";
-        const suffix = variant === "accent" || variant === "alert" ? "-" + variant : "";
+        const suffix = variant === "accent" || variant === "alert" || variant === "warm" ? "-" + variant : "";
         return Qt.resolvedUrl("../assets/ui/" + name + suffix + ".svg");
     }
 }
