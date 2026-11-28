@@ -19,6 +19,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 11
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 1
         spacing: 0
 
         Row {
@@ -40,7 +41,7 @@ Rectangle {
             }
         }
 
-        Item { height: 4 }
+        Rectangle { width: parent.width; height: 4; color: "transparent" }
 
         Row {
             spacing: 3
@@ -64,7 +65,7 @@ Rectangle {
             }
         }
 
-        Item { height: 3 }
+        Rectangle { width: parent.width; height: 5; color: "transparent" }
 
         Rectangle {
             visible: tile.barValue >= 0
@@ -81,7 +82,7 @@ Rectangle {
             }
         }
 
-        Item { height: 3 }
+        Rectangle { width: parent.width; height: 3; color: "transparent" }
 
         Text {
             width: parent.width

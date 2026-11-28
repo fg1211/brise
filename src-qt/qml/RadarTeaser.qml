@@ -67,10 +67,11 @@ Item {
 
     Column {
         anchors.left: parent.left
-        anchors.leftMargin: 17
+        anchors.leftMargin: 18
         anchors.right: parent.right
         anchors.rightMargin: 17
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: -2
         spacing: 0
 
         Row {
@@ -87,7 +88,7 @@ Item {
             }
         }
 
-        Item { height: 7 }
+        Rectangle { width: parent.width; height: 7; color: "transparent" }
 
         Text {
             text: "Regenradar"
@@ -98,7 +99,7 @@ Item {
             font.letterSpacing: -0.5
         }
 
-        Item { height: 3 }
+        Rectangle { width: parent.width; height: 3; color: "transparent" }
 
         Text {
             width: Math.min(240, parent.width)
@@ -110,7 +111,7 @@ Item {
             wrapMode: Text.WordWrap
         }
 
-        Item { height: 9 }
+        Rectangle { width: parent.width; height: 6; color: "transparent" }
 
         Row {
             spacing: 4
