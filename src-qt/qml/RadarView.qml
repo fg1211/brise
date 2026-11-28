@@ -23,11 +23,11 @@ Item {
         : Math.max(420, Math.min(555, view.height * 0.52))
 
     readonly property var legendRows: [
-        { label: brise.tr("leicht"), range: "< 2 mm/h", color: "#bf5fc1ff" },
-        { label: brise.tr("mäßig"), range: "2–6 mm/h", color: "#cc46dcce" },
-        { label: brise.tr("kräftig"), range: "6–10 mm/h", color: "#e6f9e264" },
-        { label: brise.tr("stark"), range: "10–25 mm/h", color: "#f2ffa84c" },
-        { label: brise.tr("extrem"), range: "> 25 mm/h", color: "#ffe854c9" }
+        { label: brise.tr("leicht"), range: brise.tr("< 2 mm/h"), color: "#bf5fc1ff" },
+        { label: brise.tr("mäßig"), range: brise.tr("2–6 mm/h"), color: "#cc46dcce" },
+        { label: brise.tr("kräftig"), range: brise.tr("6–10 mm/h"), color: "#e6f9e264" },
+        { label: brise.tr("stark"), range: brise.tr("10–25 mm/h"), color: "#f2ffa84c" },
+        { label: brise.tr("extrem"), range: brise.tr("> 25 mm/h"), color: "#ffe854c9" }
     ]
 
     function tr(key) { return brise.tr(key); }
@@ -40,7 +40,8 @@ Item {
     }
 
     function frameTime(index) {
-        return index >= 0 && index < frameCount ? brise.shortTime(frames[index].timestamp) : "–:–";
+        var value = index >= 0 && index < frameCount ? brise.shortTime(frames[index].timestamp) : "";
+        return value || "–:–";
     }
 
     function isForecast(index) {
@@ -48,6 +49,64 @@ Item {
         var stamp = Date.parse(frames[index].timestamp || "");
         return isFinite(stamp) && stamp > Date.now() + 60000;
     }
+
+    function base64Bytes(encoded) {
+        var alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        var bytes = [];
+        var buffer = 0;
+        var bits = 0;
+        for (var i = 0; i < encoded.length; i += 1) {
+            var value = alphabet.indexOf(encoded.charAt(i));
+            if (value < 0) continue;
+            buffer = ((buffer << 6) | value) & 0xffffff;
+            bits += 6;
+            if (bits >= 8) {
+                bits -= 8;
+                bytes.push((buffer >> bits) & 255);
+            }
+        }
+        return bytes;
+    }
+
+    function centerValue(index) {
+        var frame = frames[index];
+        if (!frame) return 0;
+        var width = Number(frame.width) || 0;
+        var height = Number(frame.height) || 0;
+        if (width <= 0 || height <= 0) return 0;
+        var bytes = base64Bytes(String(frame.data || ""));
+        var cx = Math.floor(width / 2);
+        var cy = Math.floor(height / 2);
+        var value = 0;
+        for (var y = Math.max(0, cy - 1); y <= Math.min(height - 1, cy + 1); y += 1) {
+            for (var x = Math.max(0, cx - 1); x <= Math.min(width - 1, cx + 1); x += 1)
+                value = Math.max(value, bytes[y * width + x] || 0);
+        }
+        return value;
+    }
+
+    function computeMaxIntensity() {
+        var value = 0;
+        for (var i = 0; i < frameCount; i += 1)
+            value = Math.max(value, centerValue(i));
+        return value;
+    }
+
+    function intensityText(raw) {
+        var mmh = raw * 0.12;
+        if (mmh <= 0.15) return tr("trocken");
+        if (mmh < 1.2) return tr("Nieselregen");
+        if (mmh < 4) return tr("leichter Regen");
+        if (mmh < 10) return tr("mäßiger Regen");
+        if (mmh < 25) return tr("starker Regen");
+        return tr("sehr starker Regen");
+    }
+
+    function barHeight(index) {
+        return Math.max(2, Math.round((centerValue(index) / (maxIntensityRaw || 1)) * 100));
+    }
+
+    readonly property real maxIntensityRaw: computeMaxIntensity()
 
     // Approximate the DWD canvas projection (radar.js) so the city marker sits
     // over the same place as the rendered frame.
@@ -187,14 +246,15 @@ Item {
                                 }
 
                                 Rectangle {
+                                    width: frameLabel.implicitWidth + 20
                                     height: 34
                                     radius: 9
                                     color: Theme.day ? "#0affffff" : "#060fffff"
                                     border.width: 1
                                     border.color: Theme.line
                                     Row {
+                                        id: frameLabel
                                         anchors.centerIn: parent
-                                        anchors.verticalCenter: parent.verticalCenter
                                         spacing: 7
                                         Text {
                                             text: trf("{time} Uhr", { time: frameTime(frameIndex) })
@@ -308,6 +368,7 @@ Item {
                                 spacing: 10
 
                                 Rectangle {
+                                    width: liveChipLabel.implicitWidth + 26
                                     height: 22
                                     radius: 7
                                     color: Theme.day ? "#d2ffffff" : "#8c071118"
@@ -324,6 +385,7 @@ Item {
                                             color: isForecast(frameIndex) ? Theme.sky : Theme.success
                                         }
                                         Text {
+                                            id: liveChipLabel
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: tr("DWD-Radarverbund · 5-Minuten-Komposite")
                                             color: Theme.text2
@@ -334,6 +396,7 @@ Item {
                                 }
 
                                 Rectangle {
+                                    width: frameChipLabel.implicitWidth + 26
                                     height: 22
                                     radius: 7
                                     color: Theme.day ? "#d2ffffff" : "#8c071118"
@@ -350,6 +413,7 @@ Item {
                                             color: isForecast(frameIndex) ? Theme.sky : Theme.success
                                         }
                                         Text {
+                                            id: frameChipLabel
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: ready ? (isForecast(frameIndex) ? tr("Vorhersage") : tr("Messung")) + " · "
                                                 + (frameIndex + 1) + "/" + frameCount : tr("lädt")
@@ -389,7 +453,7 @@ Item {
                                         Item { width: 12; height: 1 }
                                         Text {
                                             anchors.right: parent.right
-                                            text: "mm/h"
+                                            text: tr("mm/h")
                                             color: Theme.text2
                                             font.pixelSize: 9
                                             font.letterSpacing: 0.6
@@ -657,10 +721,12 @@ Item {
                                         model: frameCount
                                         Rectangle {
                                             width: (parent.width - (frameCount - 1) * 3) / Math.max(1, frameCount)
-                                            height: 2
+                                            height: Math.max(2, (barHeight(index) / 100) * 52)
                                             anchors.bottom: parent.bottom
                                             radius: 1
-                                            color: index === frameIndex ? Theme.accent : (index > frameIndex ? Theme.sky : Theme.accentSoft)
+                                            color: centerValue(index) >= 6
+                                                ? (index > frameIndex ? Theme.accent : Theme.sky)
+                                                : (index === frameIndex ? Theme.accent : (index > frameIndex ? Theme.sky : Theme.accentSoft))
                                         }
                                     }
                                 }
@@ -741,7 +807,7 @@ Item {
                                     Text {
                                         id: sourceMark
                                         anchors.centerIn: parent
-                                        text: "DWD"
+                                        text: tr("DWD")
                                         color: Theme.accent
                                         font.family: Theme.fontDisplay
                                         font.pixelSize: 9
@@ -773,15 +839,15 @@ Item {
                                 spacing: 12
                                 Column {
                                     Text { text: tr("Radius"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
-                                    Text { text: Math.round((radar.distance || 120000) / 1000) + " km"; color: Theme.text2; font.pixelSize: 9.5 }
+                                    Text { text: Math.round((radar.distance || 120000) / 1000) + " " + tr("km"); color: Theme.text2; font.pixelSize: 9.5 }
                                 }
                                 Column {
                                     Text { text: tr("Radarbilder"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
                                     Text { text: frameCount ? frameCount : "–"; color: Theme.text2; font.pixelSize: 9.5 }
                                 }
                                 Column {
-                                    Text { text: tr("Aktualisierung"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
-                                    Text { text: tr("5 Min."); color: Theme.text2; font.pixelSize: 9.5 }
+                                    Text { text: ready ? tr("Max. Intensität") : tr("Aktualisierung"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
+                                    Text { text: ready ? intensityText(maxIntensityRaw) : tr("5 Min."); color: Theme.text2; font.pixelSize: 9.5 }
                                 }
                             }
                         }
