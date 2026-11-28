@@ -37,6 +37,8 @@ Place search is **worldwide** via the free Open-Meteo geocoding API — no API k
 
 This installs a single launcher entry named **Brise**: `brise`, `brise-launch`, `brise.desktop`, icons and the Qt Quick application data. Start it with `brise-launch`.
 
+If `brise-native` is present in this directory, the installer uses that standalone executable instead of the Python entry script. Build it from the repository with `scripts/build-native.sh`.
+
 ## Usage
 
 | Key | Action |

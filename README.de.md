@@ -83,6 +83,8 @@ Voraussetzungen: Linux x86_64, Python 3 und PySide6 mit Qt Quick.
 python3 src-qt/brise_app.py
 ```
 
+Wer eine einzelne ausführbare Datei ohne Python-Startskript möchte, baut sie mit `scripts/build-native.sh`. Das Ergebnis liegt als `dist/brise-native` bereit; `dist/install.sh` installiert diese Binary automatisch, wenn sie vorhanden ist.
+
 Für eine geteilte Arbeitsfläche auf dem Monitor unter dem Mauszeiger stattdessen `dist/brise-launch` verwenden.
 
 ## Bedienung
