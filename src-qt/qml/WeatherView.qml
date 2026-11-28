@@ -26,7 +26,7 @@ Item {
     property real row1Y: bannerHeight ? bannerHeight + gap : 0
     property real row1Height: stacked ? 430 : 442
     property real row2Y: row1Y + row1Height + gap
-    property real row2Height: stacked ? 320 : 442
+    property real row2Height: stacked ? 442 : 473
     property real row3Y: row2Y + row2Height + gap
     property real row3Height: stacked ? 473 : 473
     property real row4Y: row3Y + row3Height + gap
@@ -35,7 +35,7 @@ Item {
     property real row5Height: 418
     property real row6Y: row5Y + row5Height + gap
     property real row6Height: 418
-    property real dashboardHeight: stacked ? row6Y + row6Height : row3Y + row3Height
+    property real dashboardHeight: stacked ? row6Y + row6Height : row3Y + 418
 
     function value(object, key, fallback) {
         if (!object || object[key] === undefined || object[key] === null)
@@ -537,9 +537,9 @@ Item {
                     id: nowCard
                     visible: !view.loading
                     x: view.stacked ? 0 : view.span8 + view.gap
-                    y: view.row1Y
+                    y: view.stacked ? view.row2Y : view.row1Y
                     width: view.stacked ? dashboard.width : view.span4
-                    height: view.row1Height
+                    height: view.stacked ? view.row2Height : view.row1Height
 
                     Item {
                         anchors.left: parent.left
@@ -690,9 +690,9 @@ Item {
                     id: trendCard
                     visible: !view.loading
                     x: 0
-                    y: view.row2Y
+                    y: view.stacked ? view.row3Y : view.row2Y
                     width: view.stacked ? dashboard.width : view.span8
-                    height: view.row3Height
+                    height: view.row2Height
 
                     Item {
                         anchors.left: parent.left
@@ -909,9 +909,9 @@ Item {
                     id: sunCard
                     visible: !view.loading
                     x: view.stacked ? 0 : view.span8 + view.gap
-                    y: view.row3Y
+                    y: view.stacked ? view.row4Y : view.row2Y
                     width: view.stacked ? dashboard.width : view.span4
-                    height: view.row4Height
+                    height: view.row2Height
 
                     Item {
                         anchors.left: parent.left
@@ -1079,9 +1079,9 @@ Item {
                     id: forecastCard
                     visible: !view.loading
                     x: 0
-                    y: view.row5Y
+                    y: view.stacked ? view.row5Y : view.row3Y
                     width: view.stacked ? dashboard.width : view.span8
-                    height: view.row5Height
+                    height: 418
 
                     Item {
                         anchors.left: parent.left
@@ -1185,9 +1185,9 @@ Item {
                 Item {
                     id: sideStack
                     x: view.stacked ? 0 : view.span8 + view.gap
-                    y: view.row6Y
+                    y: view.stacked ? view.row6Y : view.row3Y
                     width: view.stacked ? dashboard.width : view.span4
-                    height: view.row6Height
+                    height: 418
 
                     WeatherCard {
                         id: tipCard
