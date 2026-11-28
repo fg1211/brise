@@ -176,6 +176,7 @@ Item {
                         }
 
                         Column {
+                            id: heroContent
                             anchors.fill: parent
                             anchors.margins: 0
                             anchors.topMargin: 22
@@ -216,17 +217,20 @@ Item {
                             }
 
                             Row {
+                                width: parent.width
                                 anchors.topMargin: 18
                                 spacing: 9
                                 UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "pin"; iconSize: 15; variant: "accent" }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    width: Math.max(80, heroContent.width - 203)
                                     text: brise.currentCity.name
                                     color: Theme.text
                                     font.family: Theme.fontDisplay
                                     font.pixelSize: 29
                                     font.weight: Font.Medium
                                     font.letterSpacing: -1.3
+                                    elide: Text.ElideRight
                                 }
                                 Rectangle {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -241,7 +245,7 @@ Item {
                                     opacity: 0.55
                                     font.pixelSize: 10
                                     elide: Text.ElideRight
-                                    width: 160
+                                    width: Math.min(160, Math.max(40, heroContent.width - 123))
                                 }
                             }
 
@@ -318,10 +322,11 @@ Item {
                                             UiIcon { anchors.centerIn: parent; name: "umbrella"; iconSize: 14; variant: "accent" }
                                         }
                                         Column {
+                                            width: outlookCard.width - 46
                                             anchors.verticalCenter: parent.verticalCenter
                                             Text { text: brise.tr("Nächste Stunden"); color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 0.8 }
                                             Text {
-                                                width: outlookCard.width - 46
+                                                width: parent.width
                                                 text: brise.tr("Voraussichtlich trocken — ruhiges Wetter in Sicht.")
                                                 color: Theme.text2; font.pixelSize: 10
                                                 elide: Text.ElideRight
@@ -390,20 +395,22 @@ Item {
                                         { icon: "sun", label: brise.tr("Sonnenschein"), value: data.sunshine_minutes ? brise.formatDuration(data.sunshine_minutes) : "–", sub: brise.tr("Tageslicht") },
                                     ] : []
                                     delegate: Rectangle {
-                                        width: (view.width * 0.32 - 40) / 2
+                                        width: (parent.width - 1) / 2
                                         height: 62
                                         color: Theme.day ? "#70ffffff" : "#8d09141d"
                                         Column {
+                                            width: parent.width - 11
                                             anchors.left: parent.left; anchors.leftMargin: 11
                                             anchors.verticalCenter: parent.verticalCenter
                                             spacing: 3
                                             Row {
+                                                width: parent.width
                                                 spacing: 5
                                                 UiIcon { name: modelData.icon; iconSize: 11 }
-                                                Text { text: modelData.label; color: Theme.text3; font.pixelSize: 8 }
+                                                Text { width: parent.width - 16; text: modelData.label; color: Theme.text3; font.pixelSize: 8; elide: Text.ElideRight }
                                             }
-                                            Text { text: modelData.value; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15; font.weight: Font.Medium }
-                                            Text { text: modelData.sub; color: Theme.text4; font.pixelSize: 8 }
+                                            Text { width: parent.width; text: modelData.value; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15; font.weight: Font.Medium; elide: Text.ElideRight }
+                                            Text { width: parent.width; text: modelData.sub; color: Theme.text4; font.pixelSize: 8; elide: Text.ElideRight }
                                         }
                                     }
                                 }
@@ -634,18 +641,24 @@ Item {
                                 delegate: Column {
                                     width: parent.width
                                     height: 44
-                                    Rectangle { width: parent.width; height: 1; color: Theme.line }
+                                    Rectangle { width: parent.width; height: 1; color: Theme.line; visible: index > 0 }
                                     Row {
                                         width: parent.width
                                         height: 43
                                         spacing: 8
-                                        Text { width: 70; anchors.verticalCenter: parent.verticalCenter; text: index === 0 ? brise.tr("Heute") : view.date(modelData.date); color: Theme.text; font.pixelSize: 12 }
+                                        Text { width: 70; anchors.verticalCenter: parent.verticalCenter; text: index === 0 ? brise.tr("Heute") : view.date(modelData.date); color: Theme.text; font.pixelSize: 11; elide: Text.ElideRight }
                                         WxIcon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; iconSize: 30 }
-                                        Text { anchors.verticalCenter: parent.verticalCenter; width: 130; text: brise.conditionText(modelData.condition || "", modelData.icon || ""); color: Theme.text2; font.pixelSize: 10 }
-                                        Text { anchors.verticalCenter: parent.verticalCenter; color: Theme.sky; font.pixelSize: 8; text: modelData.precipitation > 0 ? brise.formatPrecip(modelData.precipitation) : brise.tr("trocken") }
-                                        Item { width: Math.max(1, parent.width - 398); height: 1 }
-                                        Text { anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.low); color: Theme.text3; font.pixelSize: 10 }
-                                        Text { anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.high); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 13 }
+                                        Text {
+                                            id: outlookCondition
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: Math.max(40, Math.min(130, parent.width - 307))
+                                            text: brise.conditionText(modelData.condition || "", modelData.icon || "")
+                                            color: Theme.text2; font.pixelSize: 10; elide: Text.ElideRight
+                                        }
+                                        Text { width: 70; anchors.verticalCenter: parent.verticalCenter; color: Theme.sky; font.pixelSize: 8; text: modelData.precipitation > 0 ? brise.formatPrecip(modelData.precipitation) : brise.tr("trocken"); elide: Text.ElideRight }
+                                        Item { width: Math.max(0, parent.width - 307 - outlookCondition.width); height: 1 }
+                                        Text { width: 44; anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.low); color: Theme.text3; font.pixelSize: 10; horizontalAlignment: Text.AlignRight }
+                                        Text { width: 45; anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.high); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 13; horizontalAlignment: Text.AlignRight }
                                     }
                                 }
                             }
@@ -664,7 +677,7 @@ Item {
                             Column {
                                 anchors.fill: parent; anchors.margins: 17; spacing: 8
                                 Row { spacing: 8; Rectangle { width: 27; height: 27; radius: 8; color: Theme.accentSoft; UiIcon { anchors.centerIn: parent; name: "sparkles"; iconSize: 14; variant: "accent" } } Text { anchors.verticalCenter: parent.verticalCenter; text: brise.tr("Brise-Tipp"); color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1 } }
-                                Text { text: brise.tr("Ein guter Abend für einen langen Spaziergang."); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14 }
+                                Text { width: parent.width; text: brise.tr("Ein guter Abend für einen langen Spaziergang."); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; wrapMode: Text.WordWrap }
                                 Text { text: brise.tr("Voraussichtlich trocken — ruhiges Wetter in Sicht."); color: Theme.text3; font.pixelSize: 10; wrapMode: Text.WordWrap; width: parent.width }
                             }
                         }
@@ -677,26 +690,32 @@ Item {
                                 anchors.fill: parent; anchors.margins: 17; spacing: 8
                                 Row { spacing: 8; UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "bell"; iconSize: 11; variant: "accent" } Text { anchors.verticalCenter: parent.verticalCenter; text: brise.tr("Warnlage"); color: Theme.text3; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.2 } }
                                 Text { text: brise.tr("Amtliche Warnungen"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16 }
-                                Text { text: data && data.alerts && data.alerts.length ? data.alerts[0].event : brise.tr("Keine aktiven Warnungen"); color: Theme.text3; font.pixelSize: 10 }
-                                Text { text: brise.tr("Der DWD meldet für diese Region derzeit keine amtliche Wetterwarnung."); color: Theme.text4; font.pixelSize: 9; wrapMode: Text.WordWrap; width: parent.width }
+                                Text { width: parent.width; text: data && data.alerts && data.alerts.length ? data.alerts[0].event : brise.tr("Keine aktiven Warnungen"); color: Theme.text3; font.pixelSize: 10; elide: Text.ElideRight }
+                                Text { width: parent.width; text: brise.tr("Der DWD meldet für diese Region derzeit keine amtliche Wetterwarnung."); color: Theme.text4; font.pixelSize: 9; wrapMode: Text.WordWrap; elide: Text.ElideRight }
                             }
                         }
                         Rectangle {
                             id: radarCard
-                            width: parent.width; height: 108
+                            width: parent.width
+                            height: Math.max(108, 52 + radarCopy.height)
                             radius: Theme.radiusLg
                             color: Theme.day ? "#d1ffffff" : "#d0122934"
                             border.width: 1; border.color: Theme.sky
                             Row {
+                                width: radarCard.width - 34
                                 anchors.left: parent.left; anchors.leftMargin: 17
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 10
                                 UiIcon { name: "radar"; iconSize: 20; variant: "accent" }
                                 Column {
+                                    id: radarCopy
+                                    width: radarCard.width - 64
+                                    height: childrenRect.height
                                     Text { text: brise.tr("Regenradar"); color: Theme.sky; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1 }
                                     Text { text: brise.tr("Regenradar"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 16 }
                                     Text {
-                                        width: radarCard.width - 60
+                                        width: parent.width
+                                        height: Math.max(14, implicitHeight)
                                         text: brise.tr("Behalte Regen und Schnee über {city} im animierten 90-Minuten-Radar im Blick.").replace("{city}", brise.currentCity.name)
                                         color: Theme.text3; font.pixelSize: 10; wrapMode: Text.WordWrap
                                     }
