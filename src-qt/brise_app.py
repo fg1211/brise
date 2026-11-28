@@ -29,6 +29,7 @@ from PySide6.QtQuick import QQuickImageProvider
 import brise_i18n as i18n
 import brise_model as model
 import brise_weather as weather
+import brise_weather_model as weather_model
 
 ROOT = Path(__file__).resolve().parent
 MONTHS = {
@@ -584,6 +585,24 @@ class Controller(QObject):
 
         _run_async(lambda: weather.search_places(query, self._language()), done, self)
 
+    def _apply_weather_result(self, result: Any, city: model.City) -> None:
+        """Convert a fetched bundle into the exact old v1 view model."""
+        bundle = weather.as_v1_bundle(result if isinstance(result, dict) else {}, city)
+        built = weather_model.build_model(
+            bundle,
+            self._city_dict(city),
+            dict(self.settings.values),
+            self._language(),
+        )
+        current = built.get("current") or {}
+        built["city_id"] = bundle.get("city_id") or city.id
+        built["temperature"] = current.get("temp_c")
+        built["icon"] = current.get("icon") or "cloudy"
+        self.weather[city.id] = built
+        self._set_status(self.providerLabel)
+        self.weatherChanged.emit()
+        self.favoritesChanged.emit()
+
     @Slot(bool)
     def loadWeather(self, force: bool) -> None:
         city = self._city()
@@ -593,10 +612,7 @@ class Controller(QObject):
             if isinstance(result, Exception):
                 self._set_status(f"{self._tr('Wetter nicht erreichbar')}: {result}")
                 return
-            self.weather[result["city_id"]] = result
-            self._set_status(self.providerLabel)
-            self.weatherChanged.emit()
-            self.favoritesChanged.emit()
+            self._apply_weather_result(result, city)
 
         _run_async(lambda: weather.fetch_weather(city, self.settings, force), done, self)
 
@@ -727,6 +743,15 @@ class Controller(QObject):
     # ------------------------------------------------------------- initialization
     def initialize(self) -> None:
         self._set_status(self.providerLabel)
+        if os.environ.get("BRISE_SMOKE_V1"):
+            city = self._city()
+            cached = Path.home() / ".cache" / "de.brise.wetter" / "weather" / f"{city.id}.json"
+            try:
+                bundle = json.loads(cached.read_text(encoding="utf-8"))
+                self._apply_weather_result(bundle, city)
+                return
+            except (OSError, ValueError) as error:
+                self._set_status(f"{self._tr('Wetter nicht erreichbar')}: {error}")
         self.loadWeather(False)
 
 
@@ -800,7 +825,7 @@ def main() -> int:
             print(f"Smoke image: {target} ({image.width()}x{image.height()})")
             app.quit()
 
-        QTimer.singleShot(2500, capture)
+        QTimer.singleShot(int(os.environ.get("BRISE_SMOKE_MS", "2500")), capture)
     return app.exec()
 
 
