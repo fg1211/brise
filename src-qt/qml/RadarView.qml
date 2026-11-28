@@ -451,15 +451,19 @@ Item {
                                     Row {
                                         width: 132
                                         Text {
+                                            id: precipLabel
                                             text: tr("Niederschlag")
                                             color: Theme.text2
                                             font.pixelSize: 9
                                             font.letterSpacing: 0.6
                                             font.capitalization: Font.AllUppercase
                                         }
-                                        Item { width: 12; height: 1 }
+                                        Item {
+                                            width: Math.max(0, 132 - precipLabel.implicitWidth - precipUnit.implicitWidth)
+                                            height: 1
+                                        }
                                         Text {
-                                            anchors.right: parent.right
+                                            id: precipUnit
                                             text: tr("mm/h")
                                             color: Theme.text2
                                             font.pixelSize: 9
@@ -482,13 +486,25 @@ Item {
                                     }
                                     Row {
                                         width: 132
-                                        Text { text: tr("leicht"); color: Theme.text3; font.pixelSize: 9 }
-                                        Item { width: 12; height: 1 }
-                                        Text { text: tr("mäßig"); color: Theme.text3; font.pixelSize: 9 }
-                                        Item { width: 12; height: 1 }
-                                        Text { text: tr("stark"); color: Theme.text3; font.pixelSize: 9 }
-                                        Item { width: 12; height: 1 }
-                                        Text { anchors.right: parent.right; text: tr("extrem"); color: Theme.text3; font.pixelSize: 9 }
+                                        Text { id: scaleLight; text: tr("leicht"); color: Theme.text3; font.pixelSize: 9 }
+                                        Item {
+                                            width: Math.max(0, (132 - scaleLight.implicitWidth - scaleMedium.implicitWidth
+                                                - scaleStrong.implicitWidth - scaleExtreme.implicitWidth) / 3)
+                                            height: 1
+                                        }
+                                        Text { id: scaleMedium; text: tr("mäßig"); color: Theme.text3; font.pixelSize: 9 }
+                                        Item {
+                                            width: Math.max(0, (132 - scaleLight.implicitWidth - scaleMedium.implicitWidth
+                                                - scaleStrong.implicitWidth - scaleExtreme.implicitWidth) / 3)
+                                            height: 1
+                                        }
+                                        Text { id: scaleStrong; text: tr("stark"); color: Theme.text3; font.pixelSize: 9 }
+                                        Item {
+                                            width: Math.max(0, (132 - scaleLight.implicitWidth - scaleMedium.implicitWidth
+                                                - scaleStrong.implicitWidth - scaleExtreme.implicitWidth) / 3)
+                                            height: 1
+                                        }
+                                        Text { id: scaleExtreme; text: tr("extrem"); color: Theme.text3; font.pixelSize: 9 }
                                     }
                                 }
                             }
@@ -780,14 +796,20 @@ Item {
                                             color: modelData.color
                                         }
                                         Text {
+                                            id: legendLabel
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: modelData.label
                                             color: Theme.text3
                                             font.pixelSize: 9
                                         }
+                                        Item {
+                                            width: Math.max(0, parent.width - 14 - 18
+                                                - legendLabel.implicitWidth - legendRange.implicitWidth)
+                                            height: 1
+                                        }
                                         Text {
+                                            id: legendRange
                                             anchors.verticalCenter: parent.verticalCenter
-                                            anchors.right: parent.right
                                             text: modelData.range
                                             color: Theme.text4
                                             font.pixelSize: 8
