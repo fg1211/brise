@@ -65,7 +65,9 @@ Rectangle {
         spacing: 18
 
         Item {
-            width: 126
+            id: brandBox
+            width: Math.max(126, 24 + 9 + brandName.implicitWidth + brandDegree.implicitWidth
+                            + (brandTag.visible ? 9 + brandTag.width : 0))
             height: 30
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -78,25 +80,43 @@ Rectangle {
                     sourceSize.width: 24
                     sourceSize.height: 24
                 }
-                Text {
+                Row {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "brise°"
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: 20
-                    font.letterSpacing: -0.8
-                    font.weight: Font.Medium
+                    spacing: 0
+                    Text {
+                        id: brandName
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "brise"
+                        color: Theme.text
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: 20
+                        font.letterSpacing: -0.8
+                        font.weight: Font.Medium
+                    }
+                    Text {
+                        id: brandDegree
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 1
+                        text: "°"
+                        color: Theme.accent
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: 20
+                        font.letterSpacing: -0.8
+                        font.weight: Font.Medium
+                    }
                 }
                 Rectangle {
+                    id: brandTag
                     anchors.verticalCenter: parent.verticalCenter
                     visible: bar.width > 1120
-                    width: 34
+                    width: brandTagText.implicitWidth + 12
                     height: 17
                     radius: 5
                     border.width: 1
                     border.color: Theme.lineStrong
                     color: "transparent"
                     Text {
+                        id: brandTagText
                         anchors.centerIn: parent
                         text: brise.providerLabel
                         color: Theme.text3
@@ -238,7 +258,8 @@ Rectangle {
         }
 
         Rectangle {
-            width: 132
+            id: commandTrigger
+            width: searchLabel.visible ? 132 : 74
             height: 32
             radius: 9
             color: Theme.day ? "#07ffffff" : "#07ffffff"
@@ -251,23 +272,25 @@ Rectangle {
                 spacing: 8
                 UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "search"; iconSize: 14 }
                 Text {
+                    id: searchLabel
                     visible: bar.width > 1120
                     text: brise.tr("Suche")
                     color: Theme.text3
                     font.pixelSize: 12
                 }
                 Rectangle {
-                    width: 24
+                    width: Math.max(18, shortcutText.implicitWidth + 10)
                     height: 18
                     radius: 5
                     color: Theme.day ? "#0d0f3230" : "#0bffffff"
                     border.width: 1
                     border.color: Theme.day ? "#0d0f3230" : "#0fffffff"
                     Text {
+                        id: shortcutText
                         anchors.centerIn: parent
                         text: brise.tr("Strg K")
                         color: Theme.text3
-                        font.pixelSize: 10
+                        font.pixelSize: 9
                         font.weight: Font.DemiBold
                     }
                 }
@@ -300,7 +323,7 @@ Rectangle {
                 model: ["minimize", "maximize", "close"]
                 delegate: Item {
                     width: bar.width > 940 ? 44 : 38
-                    height: 54
+                    height: bar.height
                     Rectangle {
                         anchors.fill: parent
                         color: index === 2
