@@ -23,9 +23,10 @@ Item {
         return Qt.resolvedUrl("../assets/art/" + (known.indexOf(icon) !== -1 ? icon : "cloudy") + ".svg");
     }
 
-    function temp(value) { return brise.formatTemp(value); }
-    function time(value) { return brise.shortTime(value); }
-    function date(value) { return brise.shortDate(value); }
+    function hasValue(value) { return value !== undefined && value !== null && value !== ""; }
+    function temp(value) { return hasValue(value) ? brise.formatTemp(value) : "–"; }
+    function time(value) { return hasValue(value) ? brise.shortTime(value) : ""; }
+    function date(value) { return hasValue(value) ? brise.shortDate(value) : ""; }
     function stamp(value) { return brise.tr("{time} Uhr").replace("{time}", view.time(value)); }
 
     ScrollView {
@@ -59,7 +60,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: brise.currentCity.state + " · " + brise.currentCity.name
                         color: Theme.text3
-                        font.pixelSize: 10.5
+                        font.pixelSize: 10
                     }
                     Item {
                         width: Math.max(1, parent.width - topCity.implicitWidth - 4 - topStatus.implicitWidth - 30 - 13 - parent.spacing * 7)
@@ -73,7 +74,7 @@ Item {
                             : data && data.observed_at ? brise.tr("Aktualisiert {value}").replace("{value}", view.time(data.observed_at))
                             : brise.tr("Daten aktuell")
                         color: data && data.stale ? Theme.warm : Theme.text3
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                     }
                     Item { width: 1; height: 1 }
                     Rectangle {
@@ -94,7 +95,7 @@ Item {
                     Rectangle {
                         Layout.columnSpan: 12
                         Layout.fillWidth: true
-                        visible: data && data.alerts && data.alerts.length > 0
+                        visible: !!(data && Array.isArray(data.alerts) && data.alerts.length > 0)
                         height: 50
                         radius: 14
                         color: Theme.alertSoft
@@ -119,7 +120,7 @@ Item {
                                 }
                                 Text {
                                     text: data && data.alerts && data.alerts[0] ? data.alerts[0].event + ": " + data.alerts[0].headline : ""
-                                    color: Theme.text2; font.pixelSize: 10.5
+                                    color: Theme.text2; font.pixelSize: 10
                                     elide: Text.ElideRight; width: 520
                                 }
                             }
@@ -209,7 +210,7 @@ Item {
                                     text: data && data.observed_at ? brise.longDate(data.observed_at) : ""
                                     color: Theme.day ? "#234d49" : "#cde4e4"
                                     opacity: 0.62
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                 }
                                 Item { width: 1; height: 1 }
                             }
@@ -279,7 +280,7 @@ Item {
                                             ? brise.tr("Gefühlt") + " " + view.temp(data.feels_like) + "  ·  " + brise.tr("Luftfeuchte") + " " + Math.round(data.humidity || 0) + " %" : ""
                                         color: Theme.day ? "#2c5752" : "#d0e7e5"
                                         opacity: 0.65
-                                        font.pixelSize: 10.5
+                                        font.pixelSize: 10
                                     }
                                     Row {
                                         spacing: 10
@@ -322,7 +323,7 @@ Item {
                                             Text {
                                                 width: outlookCard.width - 46
                                                 text: brise.tr("Voraussichtlich trocken — ruhiges Wetter in Sicht.")
-                                                color: Theme.text2; font.pixelSize: 10.5
+                                                color: Theme.text2; font.pixelSize: 10
                                                 elide: Text.ElideRight
                                             }
                                         }
@@ -332,11 +333,11 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     Text {
                                         text: data && data.station ? data.station : brise.tr("Wetterstation")
-                                        color: Theme.text3; font.pixelSize: 8.5; font.weight: Font.Medium
+                                        color: Theme.text3; font.pixelSize: 8; font.weight: Font.Medium
                                     }
                                     Text {
                                         text: data && data.observed_at ? view.stamp(data.observed_at) : ""
-                                        color: Theme.text4; font.pixelSize: 8.5
+                                        color: Theme.text4; font.pixelSize: 8
                                     }
                                 }
                             }
@@ -370,8 +371,8 @@ Item {
                                 }
                                 Column {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    Text { text: data && data.wind_speed !== null ? brise.formatWind(data.wind_speed) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 27; font.weight: Font.Light }
-                                    Text { text: data && data.wind_gust !== null ? brise.tr("Böen") + " " + brise.formatWind(data.wind_gust) : ""; color: Theme.text3; font.pixelSize: 10 }
+                                    Text { text: data && view.hasValue(data.wind_speed) ? brise.formatWind(data.wind_speed) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 27; font.weight: Font.Light }
+                                    Text { text: data && view.hasValue(data.wind_gust) ? brise.tr("Böen") + " " + brise.formatWind(data.wind_gust) : ""; color: Theme.text3; font.pixelSize: 10 }
                                 }
                             }
                             Rectangle { width: parent.width; height: 1; color: Theme.line }
@@ -399,7 +400,7 @@ Item {
                                             Row {
                                                 spacing: 5
                                                 UiIcon { name: modelData.icon; iconSize: 11 }
-                                                Text { text: modelData.label; color: Theme.text3; font.pixelSize: 8.5 }
+                                                Text { text: modelData.label; color: Theme.text3; font.pixelSize: 8 }
                                             }
                                             Text { text: modelData.value; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15; font.weight: Font.Medium }
                                             Text { text: modelData.sub; color: Theme.text4; font.pixelSize: 8 }
@@ -432,8 +433,16 @@ Item {
                                 id: chart
                                 width: parent.width
                                 height: 190
+                                onAvailableChanged: {
+                                    if (available)
+                                        chart.requestPaint()
+                                }
                                 onPaint: {
+                                    if (!available)
+                                        return
                                     const ctx = getContext("2d");
+                                    if (!ctx)
+                                        return
                                     ctx.clearRect(0, 0, width, height);
                                     const hours = data && data.hours ? data.hours.slice(0, 24) : [];
                                     if (!hours.length) return;
@@ -482,8 +491,11 @@ Item {
                                     }
                                 }
                                 Component.onCompleted: {
-                                    const c = getContext("2d");
-                                    c.setLineDash([]);
+                                    if (available) {
+                                        const c = getContext("2d");
+                                        if (c)
+                                            c.setLineDash([]);
+                                    }
                                 }
                                 Connections { target: brise; function onWeatherChanged() { chart.requestPaint() } }
                             }
@@ -493,7 +505,7 @@ Item {
                                 Text { text: brise.tr("Regenwahrscheinlichkeit in %"); color: Theme.text3; font.pixelSize: 9 }
                             }
                             Rectangle { width: parent.width; height: 1; color: Theme.line }
-                            Text { text: brise.tr("Stündlich"); color: Theme.text3; font.pixelSize: 8.5; font.weight: Font.DemiBold; font.letterSpacing: 1.1 }
+                            Text { text: brise.tr("Stündlich"); color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1.1 }
                             Row {
                                 width: parent.width
                                 clip: true
@@ -503,10 +515,10 @@ Item {
                                     delegate: Column {
                                         width: 57; height: 82
                                         spacing: 4
-                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: view.time(modelData.timestamp); color: index === 0 ? Theme.accent : Theme.text3; font.pixelSize: 8.5 }
+                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: view.time(modelData.timestamp); color: index === 0 ? Theme.accent : Theme.text3; font.pixelSize: 8 }
                                         WxIcon { anchors.horizontalCenter: parent.horizontalCenter; name: modelData.icon; iconSize: 28 }
                                         Text { anchors.horizontalCenter: parent.horizontalCenter; text: view.temp(modelData.temperature); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 13 }
-                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.probability ? Math.round(modelData.probability) + " %" : ""; color: Theme.sky; font.pixelSize: 7.5 }
+                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.probability ? Math.round(modelData.probability) + " %" : ""; color: Theme.sky; font.pixelSize: 8 }
                                     }
                                 }
                             }
@@ -529,8 +541,16 @@ Item {
                             Canvas {
                                 id: sunArc
                                 width: parent.width; height: 140
+                                onAvailableChanged: {
+                                    if (available)
+                                        sunArc.requestPaint()
+                                }
                                 onPaint: {
+                                    if (!available)
+                                        return
                                     const ctx = getContext("2d");
+                                    if (!ctx)
+                                        return
                                     ctx.clearRect(0, 0, width, height);
                                     const cx = width / 2, cy = 124, r = Math.min(116, width * 0.3625);
                                     ctx.strokeStyle = Theme.line;
@@ -546,7 +566,10 @@ Item {
                                     ctx.fillStyle = Theme.violet;
                                     ctx.beginPath(); ctx.arc(cx + r, cy, 5, 0, Math.PI * 2); ctx.fill();
                                 }
-                                Component.onCompleted: requestPaint()
+                                Component.onCompleted: {
+                                    if (available)
+                                        requestPaint()
+                                }
                             }
                             Row {
                                 width: parent.width
@@ -556,7 +579,7 @@ Item {
                                         anchors.centerIn: parent; spacing: 8
                                         UiIcon { name: "sun"; iconSize: 22; variant: "accent" }
                                         Column {
-                                            Text { text: brise.tr("Sonnenaufgang"); color: Theme.text3; font.pixelSize: 7.5; font.letterSpacing: 0.7 }
+                                            Text { text: brise.tr("Sonnenaufgang"); color: Theme.text3; font.pixelSize: 8; font.letterSpacing: 0.7 }
                                             Text { text: data && data.days && data.days[0] ? view.time(data.days[0].sunrise) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15 }
                                         }
                                     }
@@ -567,7 +590,7 @@ Item {
                                         anchors.centerIn: parent; spacing: 8
                                         UiIcon { name: "sun"; iconSize: 22 }
                                         Column {
-                                            Text { text: brise.tr("Sonnenuntergang"); color: Theme.text3; font.pixelSize: 7.5; font.letterSpacing: 0.7 }
+                                            Text { text: brise.tr("Sonnenuntergang"); color: Theme.text3; font.pixelSize: 8; font.letterSpacing: 0.7 }
                                             Text { text: data && data.days && data.days[0] ? view.time(data.days[0].sunset) : "–"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 15 }
                                         }
                                     }
@@ -616,12 +639,12 @@ Item {
                                         width: parent.width
                                         height: 43
                                         spacing: 8
-                                        Text { width: 70; anchors.verticalCenter: parent.verticalCenter; text: index === 0 ? brise.tr("Heute") : view.date(modelData.date); color: Theme.text; font.pixelSize: 11.5 }
+                                        Text { width: 70; anchors.verticalCenter: parent.verticalCenter; text: index === 0 ? brise.tr("Heute") : view.date(modelData.date); color: Theme.text; font.pixelSize: 12 }
                                         WxIcon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; iconSize: 30 }
                                         Text { anchors.verticalCenter: parent.verticalCenter; width: 130; text: brise.conditionText(modelData.condition || "", modelData.icon || ""); color: Theme.text2; font.pixelSize: 10 }
                                         Text { anchors.verticalCenter: parent.verticalCenter; color: Theme.sky; font.pixelSize: 8; text: modelData.precipitation > 0 ? brise.formatPrecip(modelData.precipitation) : brise.tr("trocken") }
                                         Item { width: Math.max(1, parent.width - 398); height: 1 }
-                                        Text { anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.low); color: Theme.text3; font.pixelSize: 10.5 }
+                                        Text { anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.low); color: Theme.text3; font.pixelSize: 10 }
                                         Text { anchors.verticalCenter: parent.verticalCenter; text: view.temp(modelData.high); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 13 }
                                     }
                                 }
@@ -642,7 +665,7 @@ Item {
                                 anchors.fill: parent; anchors.margins: 17; spacing: 8
                                 Row { spacing: 8; Rectangle { width: 27; height: 27; radius: 8; color: Theme.accentSoft; UiIcon { anchors.centerIn: parent; name: "sparkles"; iconSize: 14; variant: "accent" } } Text { anchors.verticalCenter: parent.verticalCenter; text: brise.tr("Brise-Tipp"); color: Theme.text3; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 1 } }
                                 Text { text: brise.tr("Ein guter Abend für einen langen Spaziergang."); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14 }
-                                Text { text: brise.tr("Voraussichtlich trocken — ruhiges Wetter in Sicht."); color: Theme.text3; font.pixelSize: 10.5; wrapMode: Text.WordWrap; width: parent.width }
+                                Text { text: brise.tr("Voraussichtlich trocken — ruhiges Wetter in Sicht."); color: Theme.text3; font.pixelSize: 10; wrapMode: Text.WordWrap; width: parent.width }
                             }
                         }
                         Rectangle {
@@ -675,7 +698,7 @@ Item {
                                     Text {
                                         width: radarCard.width - 60
                                         text: brise.tr("Behalte Regen und Schnee über {city} im animierten 90-Minuten-Radar im Blick.").replace("{city}", brise.currentCity.name)
-                                        color: Theme.text3; font.pixelSize: 9.5; wrapMode: Text.WordWrap
+                                        color: Theme.text3; font.pixelSize: 10; wrapMode: Text.WordWrap
                                     }
                                 }
                             }
