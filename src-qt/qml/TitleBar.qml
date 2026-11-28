@@ -199,6 +199,7 @@ Rectangle {
             visible: bar.width > 1280
             width: liveText.implicitWidth + 30
             height: 24
+            anchors.verticalCenter: parent.verticalCenter
             radius: 99
             color: Theme.day ? "#05ffffff" : "#05ffffff"
             border.width: 1
@@ -228,6 +229,7 @@ Rectangle {
             visible: bar.width > 1120
             width: clockText.implicitWidth + dateText.implicitWidth + 19
             height: 30
+            anchors.verticalCenter: parent.verticalCenter
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 7
@@ -261,6 +263,7 @@ Rectangle {
             id: commandTrigger
             width: searchLabel.visible ? 132 : 74
             height: 32
+            anchors.verticalCenter: parent.verticalCenter
             radius: 9
             color: Theme.day ? "#07ffffff" : "#07ffffff"
             border.width: 1
@@ -301,6 +304,7 @@ Rectangle {
         Item {
             width: 32
             height: 32
+            anchors.verticalCenter: parent.verticalCenter
             Rectangle {
                 anchors.fill: parent
                 radius: 9
@@ -319,6 +323,7 @@ Rectangle {
 
         Row {
             spacing: 0
+            anchors.verticalCenter: parent.verticalCenter
             Repeater {
                 model: ["minimize", "maximize", "close"]
                 delegate: Item {
