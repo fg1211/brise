@@ -672,11 +672,15 @@ Item {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    anchors.topMargin: index === 0 ? 0 : 1
                                     radius: 8
                                     color: rankingMouse.containsMouse ? Theme.panelSoft : "transparent"
-                                    border.width: index === 0 ? 0 : 1
-                                    border.color: Theme.line
+                                    Rectangle {
+                                        anchors.top: parent.top
+                                        width: parent.width
+                                        height: 1
+                                        color: Theme.line
+                                        visible: index > 0
+                                    }
                                 }
 
                                 Text {

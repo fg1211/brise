@@ -11,8 +11,6 @@ Rectangle {
 
     radius: 0
     color: Theme.day ? "#70ffffff" : "#8d09131c"
-    Rectangle { anchors.fill: parent; color: Theme.line; opacity: 0.35 }
-
     Column {
         anchors.left: parent.left
         anchors.leftMargin: 11

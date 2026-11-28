@@ -10,7 +10,9 @@ Item {
 
     Rectangle {
         anchors.left: parent.left
+        anchors.leftMargin: 9
         anchors.right: parent.right
+        anchors.rightMargin: 9
         anchors.top: parent.top
         height: 1
         color: Theme.line

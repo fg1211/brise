@@ -321,15 +321,6 @@ Item {
                                 asynchronous: true
                             }
 
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: parent.radius
-                                color: "transparent"
-                                border.width: 8
-                                border.color: Theme.day ? "#0d466e6e" : "#34000000"
-                                opacity: 0.55
-                            }
-
                             Item {
                                 id: marker
                                 x: markerX(city.lon)
