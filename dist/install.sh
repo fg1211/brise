@@ -26,7 +26,12 @@ mkdir -p "$bin" "$apps" "$appdata" \
 cp -R "$source_dir/." "$appdata/"
 find "$appdata" -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
 
-if [ -x "$here/brise-native" ]; then
+if [ -d "$here/brise-runtime" ]; then
+  rm -rf "$prefix/lib/brise"
+  mkdir -p "$prefix/lib"
+  cp -R "$here/brise-runtime" "$prefix/lib/brise"
+  install -m 0755 "$here/brise-native" "$bin/brise"
+elif [ -x "$here/brise-native" ]; then
   install -m 0755 "$here/brise-native" "$bin/brise"
 else
   install -m 0755 "$here/brise" "$bin/brise"
