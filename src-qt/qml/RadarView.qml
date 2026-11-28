@@ -1,0 +1,793 @@
+import QtQuick
+import QtQuick.Controls
+
+Item {
+    id: view
+    width: parent ? parent.width : 0
+    height: parent ? parent.height : 0
+
+    readonly property var city: brise.currentCity || ({})
+    readonly property var radar: brise.radarData || ({})
+    readonly property var frames: radar.frames || []
+    readonly property int frameCount: frames.length
+    readonly property int frameIndex: Math.max(0, Math.min(brise.radarFrame, Math.max(0, frameCount - 1)))
+    readonly property bool narrow: view.width < 1160
+    readonly property bool noDwd: city.country && city.country !== "DE"
+    readonly property string status: brise.statusText || ""
+    readonly property bool ready: frameCount > 0
+    readonly property bool hasError: !ready && !noDwd && status !== ""
+        && status !== brise.providerName("dwd") && status !== "Open-Meteo"
+    readonly property bool loading: !ready && !noDwd && !hasError
+    readonly property real stageHeight: narrow
+        ? Math.max(380, Math.min(510, view.height * 0.48))
+        : Math.max(420, Math.min(555, view.height * 0.52))
+
+    readonly property var legendRows: [
+        { label: brise.tr("leicht"), range: "< 2 mm/h", color: "#bf5fc1ff" },
+        { label: brise.tr("mäßig"), range: "2–6 mm/h", color: "#cc46dcce" },
+        { label: brise.tr("kräftig"), range: "6–10 mm/h", color: "#e6f9e264" },
+        { label: brise.tr("stark"), range: "10–25 mm/h", color: "#f2ffa84c" },
+        { label: brise.tr("extrem"), range: "> 25 mm/h", color: "#ffe854c9" }
+    ]
+
+    function tr(key) { return brise.tr(key); }
+
+    function trf(key, values) {
+        var text = brise.tr(key);
+        for (var name in values)
+            text = text.split("{" + name + "}").join(values[name]);
+        return text;
+    }
+
+    function frameTime(index) {
+        return index >= 0 && index < frameCount ? brise.shortTime(frames[index].timestamp) : "–:–";
+    }
+
+    function isForecast(index) {
+        if (index < 0 || index >= frameCount) return false;
+        var stamp = Date.parse(frames[index].timestamp || "");
+        return isFinite(stamp) && stamp > Date.now() + 60000;
+    }
+
+    // Approximate the DWD canvas projection (radar.js) so the city marker sits
+    // over the same place as the rendered frame.
+    readonly property real radarMinLon: 5.5
+    readonly property real radarMinLat: 47.1
+    readonly property real radarMaxLon: 15.4
+    readonly property real radarMaxLat: 55.2
+    readonly property real radarCosLat: Math.cos(((radarMinLat + radarMaxLat) / 2) * Math.PI / 180)
+    readonly property real radarLonSpan: (radarMaxLon - radarMinLon) * radarCosLat
+    readonly property real radarLatSpan: radarMaxLat - radarMinLat
+    readonly property real radarScale: Math.min(
+        (stageRect.width - Math.max(22, Math.min(44, stageRect.width * 0.045)) * 2) / radarLonSpan,
+        (stageRect.height - Math.max(22, Math.min(44, stageRect.width * 0.045)) * 2) / radarLatSpan)
+    readonly property real radarOriginX: (stageRect.width - radarLonSpan * radarScale) / 2
+    readonly property real radarOriginY: (stageRect.height - radarLatSpan * radarScale) / 2
+
+    function markerX(lon) {
+        return radarOriginX + ((lon || 0) - radarMinLon) * radarCosLat * radarScale;
+    }
+
+    function markerY(lat) {
+        return radarOriginY + (radarMaxLat - (lat || 0)) * radarScale;
+    }
+
+    ScrollView {
+        anchors.fill: parent
+        clip: true
+        contentWidth: width
+        contentHeight: content.implicitHeight
+
+        Item {
+            id: content
+            width: view.width
+            implicitHeight: inner.implicitHeight + 44
+
+            Column {
+                id: inner
+                anchors.top: parent.top
+                anchors.topMargin: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 26
+                anchors.right: parent.right
+                anchors.rightMargin: 26
+                spacing: 16
+
+                Item {
+                    id: layout
+                    width: parent.width
+                    height: narrow
+                        ? mainCard.height + 16 + sideColumn.height
+                        : Math.max(mainCard.height, sideColumn.height)
+
+                    GlassCard {
+                        id: mainCard
+                        x: 0
+                        y: 0
+                        width: narrow ? layout.width : layout.width - 338
+                        height: marksRow.y + marksRow.height + 12
+
+                        Item {
+                            id: header
+                            x: 20
+                            y: 16
+                            width: parent.width - 40
+                            height: 54
+
+                            CardHead {
+                                id: head
+                                anchors.left: parent.left
+                                anchors.top: parent.top
+                                width: Math.max(150, header.width - toolbar.width - 14)
+                                kickerText: tr("Niederschlag") + " · " + (city.name || "")
+                                titleText: tr("Regenradar")
+                            }
+
+                            Row {
+                                id: toolbar
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                spacing: 9
+
+                                Rectangle {
+                                    width: 34
+                                    height: 34
+                                    radius: 10
+                                    color: playMouse.containsMouse ? Theme.accentStrong : Theme.accent
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: brise.radarPlaying ? "❚❚" : "▶"
+                                        color: Theme.day ? "#ffffff" : "#06211c"
+                                        font.pixelSize: 13
+                                    }
+                                    ToolTip.text: brise.radarPlaying ? tr("Radar pausieren") : tr("Radar abspielen")
+                                    ToolTip.visible: playMouse.containsMouse
+                                    ToolTip.delay: 500
+                                    MouseArea {
+                                        id: playMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onClicked: brise.toggleRadarPlayback()
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: nowLabel.implicitWidth + 28
+                                    height: 34
+                                    radius: 9
+                                    color: nowMouse.containsMouse ? Theme.panelSoft : "transparent"
+                                    border.width: 1
+                                    border.color: nowMouse.containsMouse ? Theme.lineStrong : Theme.line
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 5
+                                        UiIcon {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            name: "navigation"
+                                            iconSize: 12
+                                        }
+                                        Text {
+                                            id: nowLabel
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: tr("Jetzt")
+                                            color: Theme.text2
+                                            font.pixelSize: 10
+                                            font.weight: Font.Medium
+                                        }
+                                    }
+                                    MouseArea {
+                                        id: nowMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onClicked: {
+                                            brise.stopRadarPlayback();
+                                            brise.setRadarFrame(Math.max(0, frameCount - 1));
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    height: 34
+                                    radius: 9
+                                    color: Theme.day ? "#0affffff" : "#060fffff"
+                                    border.width: 1
+                                    border.color: Theme.line
+                                    Row {
+                                        anchors.centerIn: parent
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 7
+                                        Text {
+                                            text: trf("{time} Uhr", { time: frameTime(frameIndex) })
+                                            color: Theme.text
+                                            font.family: Theme.fontDisplay
+                                            font.pixelSize: 12
+                                            font.weight: Font.Medium
+                                            font.letterSpacing: -0.4
+                                        }
+                                        Rectangle {
+                                            radius: 4
+                                            color: isForecast(frameIndex) ? Theme.skySoft : Theme.accentSoft
+                                            width: badgeLabel.implicitWidth + 10
+                                            height: 16
+                                            Text {
+                                                id: badgeLabel
+                                                anchors.centerIn: parent
+                                                text: ready ? (isForecast(frameIndex) ? tr("Prognose") : tr("Live")) : tr("Aktuell")
+                                                color: isForecast(frameIndex) ? Theme.sky : Theme.accent
+                                                font.pixelSize: 8
+                                                font.weight: Font.DemiBold
+                                                font.letterSpacing: 0.5
+                                                font.capitalization: Font.AllUppercase
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            id: stageRect
+                            x: 14
+                            y: 82
+                            width: parent.width - 28
+                            height: stageHeight
+                            radius: 17
+                            clip: true
+                            border.width: 1
+                            border.color: Theme.line
+                            color: Theme.day ? "#dfecec" : "#08151d"
+
+                            Image {
+                                anchors.fill: parent
+                                source: brise.radarImageSource
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                asynchronous: true
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: parent.radius
+                                color: "transparent"
+                                border.width: 8
+                                border.color: Theme.day ? "#0d466e6e" : "#34000000"
+                                opacity: 0.55
+                            }
+
+                            Item {
+                                id: marker
+                                x: markerX(city.lon)
+                                y: markerY(city.lat)
+                                width: 0
+                                height: 0
+                                visible: ready && x >= 0 && x <= stageRect.width && y >= 0 && y <= stageRect.height
+                                Rectangle {
+                                    x: -6.5
+                                    y: -6.5
+                                    width: 13
+                                    height: 13
+                                    radius: 6.5
+                                    color: Theme.accentSoft
+                                    border.width: 1
+                                    border.color: Theme.accent
+                                    Rectangle {
+                                        anchors.centerIn: parent
+                                        width: 4
+                                        height: 4
+                                        radius: 2
+                                        color: Theme.accentStrong
+                                    }
+                                }
+                                Rectangle {
+                                    x: 12
+                                    y: -8
+                                    width: markerLabel.implicitWidth + 12
+                                    height: 17
+                                    radius: 5
+                                    color: Theme.day ? "#d9ffffff" : "#d6071118"
+                                    border.width: 1
+                                    border.color: Theme.accentSoft
+                                    Text {
+                                        id: markerLabel
+                                        anchors.centerIn: parent
+                                        text: city.name || ""
+                                        color: Theme.text
+                                        font.pixelSize: 8.5
+                                        font.weight: Font.DemiBold
+                                    }
+                                }
+                            }
+
+                            Row {
+                                anchors.top: parent.top
+                                anchors.topMargin: 12
+                                anchors.left: parent.left
+                                anchors.leftMargin: 13
+                                anchors.right: parent.right
+                                anchors.rightMargin: 13
+                                spacing: 10
+
+                                Rectangle {
+                                    height: 22
+                                    radius: 7
+                                    color: Theme.day ? "#d2ffffff" : "#8c071118"
+                                    border.width: 1
+                                    border.color: Theme.day ? Theme.lineStrong : "#1fb5e0db"
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 6
+                                        Rectangle {
+                                            width: 4
+                                            height: 4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            radius: 2
+                                            color: isForecast(frameIndex) ? Theme.sky : Theme.success
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: tr("DWD-Radarverbund · 5-Minuten-Komposite")
+                                            color: Theme.text2
+                                            font.pixelSize: 8.5
+                                            font.weight: Font.Medium
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    height: 22
+                                    radius: 7
+                                    color: Theme.day ? "#d2ffffff" : "#8c071118"
+                                    border.width: 1
+                                    border.color: Theme.day ? Theme.lineStrong : "#1fb5e0db"
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 6
+                                        Rectangle {
+                                            width: 4
+                                            height: 4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            radius: 2
+                                            color: isForecast(frameIndex) ? Theme.sky : Theme.success
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: ready ? (isForecast(frameIndex) ? tr("Vorhersage") : tr("Messung")) + " · "
+                                                + (frameIndex + 1) + "/" + frameCount : tr("lädt")
+                                            color: Theme.text2
+                                            font.pixelSize: 8.5
+                                            font.weight: Font.Medium
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 13
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 12
+                                width: inLegend.implicitWidth + 20
+                                height: 58
+                                radius: 9
+                                color: Theme.day ? "#d2ffffff" : "#a8071118"
+                                border.width: 1
+                                border.color: Theme.day ? Theme.lineStrong : "#1fb5e0db"
+
+                                Column {
+                                    id: inLegend
+                                    anchors.centerIn: parent
+                                    spacing: 4
+                                    Row {
+                                        width: 132
+                                        Text {
+                                            text: tr("Niederschlag")
+                                            color: Theme.text2
+                                            font.pixelSize: 9
+                                            font.letterSpacing: 0.6
+                                            font.capitalization: Font.AllUppercase
+                                        }
+                                        Item { width: 12; height: 1 }
+                                        Text {
+                                            anchors.right: parent.right
+                                            text: "mm/h"
+                                            color: Theme.text2
+                                            font.pixelSize: 9
+                                            font.letterSpacing: 0.6
+                                        }
+                                    }
+                                    Rectangle {
+                                        width: 132
+                                        height: 5
+                                        radius: 2.5
+                                        gradient: Gradient {
+                                            GradientStop { position: 0; color: "#5fc1ff" }
+                                            GradientStop { position: 0.28; color: "#46d8c8" }
+                                            GradientStop { position: 0.48; color: "#8fe98d" }
+                                            GradientStop { position: 0.64; color: "#ffe566" }
+                                            GradientStop { position: 0.78; color: "#ffab4f" }
+                                            GradientStop { position: 0.9; color: "#ff5b58" }
+                                            GradientStop { position: 1; color: "#d964e1" }
+                                        }
+                                    }
+                                    Row {
+                                        width: 132
+                                        Text { text: tr("leicht"); color: Theme.text3; font.pixelSize: 9 }
+                                        Item { width: 12; height: 1 }
+                                        Text { text: tr("mäßig"); color: Theme.text3; font.pixelSize: 9 }
+                                        Item { width: 12; height: 1 }
+                                        Text { text: tr("stark"); color: Theme.text3; font.pixelSize: 9 }
+                                        Item { width: 12; height: 1 }
+                                        Text { anchors.right: parent.right; text: tr("extrem"); color: Theme.text3; font.pixelSize: 9 }
+                                    }
+                                }
+                            }
+
+                            Text {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 14
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 13
+                                text: tr("DWD Radarverbund · via Bright Sky")
+                                color: Theme.day ? "#b4183e3a" : "#664d6b68"
+                                font.pixelSize: 9
+                                font.letterSpacing: 0.2
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                visible: view.loading
+                                color: Theme.day ? "#85081218" : "#8507121a"
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 11
+                                    BusyIndicator {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 22
+                                        height: 22
+                                        running: true
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: tr("Radarkomposite werden geladen …")
+                                        color: Theme.day ? Theme.text2 : "#bfdeefef"
+                                        font.pixelSize: 11
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.fill: parent
+                                visible: view.noDwd || view.hasError
+                                color: Theme.day ? "#c2e9f0ef" : "#c207121a"
+                                Column {
+                                    anchors.centerIn: parent
+                                    width: Math.min(360, parent.width - 60)
+                                    spacing: 9
+                                    UiIcon {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        name: "warning"
+                                        iconSize: 24
+                                        variant: "alert"
+                                    }
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: view.noDwd ? tr("Radar nur für Deutschland") : tr("Radar ist gerade nicht erreichbar")
+                                        color: Theme.text
+                                        font.pixelSize: 12.5
+                                        font.weight: Font.DemiBold
+                                        horizontalAlignment: Text.AlignHCenter
+                                    }
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        width: parent.width
+                                        text: view.noDwd ? tr("Der Regenradar kommt vom DWD und ist nur für Orte in Deutschland verfügbar.") : status
+                                        color: Theme.text3
+                                        font.pixelSize: 10
+                                        wrapMode: Text.WordWrap
+                                        horizontalAlignment: Text.AlignHCenter
+                                    }
+                                    Rectangle {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        width: retryLabel.implicitWidth + 26
+                                        height: 30
+                                        radius: 8
+                                        color: Theme.accentSoft
+                                        border.width: 1
+                                        border.color: Theme.lineStrong
+                                        Text {
+                                            id: retryLabel
+                                            anchors.centerIn: parent
+                                            text: tr("Noch mal probieren")
+                                            color: Theme.accent
+                                            font.pixelSize: 10
+                                            font.weight: Font.Medium
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            onClicked: brise.loadRadar()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Item {
+                            id: scrubber
+                            x: 20
+                            y: stageRect.y + stageRect.height + 6
+                            width: parent.width - 40
+                            height: 20
+                            Text {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: frameTime(0)
+                                color: Theme.text3
+                                font.pixelSize: 8.5
+                            }
+                            Slider {
+                                id: timeline
+                                anchors.left: parent.left
+                                anchors.leftMargin: 51
+                                anchors.right: parent.right
+                                anchors.rightMargin: 51
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: 20
+                                from: 0
+                                to: Math.max(0, frameCount - 1)
+                                stepSize: 1
+                                value: frameIndex
+                                enabled: frameCount > 1
+                                onMoved: brise.setRadarFrame(Math.round(timeline.value))
+                                background: Item {
+                                    Rectangle {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width
+                                        height: 4
+                                        radius: 2
+                                        color: Theme.day ? "#33176058" : "#3317e6b4"
+                                    }
+                                    Rectangle {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width * (frameCount > 1 ? timeline.value / (frameCount - 1) : 1)
+                                        height: 4
+                                        radius: 2
+                                        color: Theme.accent
+                                    }
+                                }
+                                handle: Rectangle {
+                                    x: timeline.leftPadding + timeline.visualPosition * (timeline.availableWidth - width)
+                                    y: (timeline.height - height) / 2
+                                    width: 13
+                                    height: 13
+                                    radius: 6.5
+                                    color: Theme.accentStrong
+                                    border.width: 2
+                                    border.color: Theme.day ? "#f8fcfb" : "#0a1822"
+                                }
+                            }
+                            Text {
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: frameCount ? frameTime(frameCount - 1) : tr("+90 Min.")
+                                color: Theme.text3
+                                font.pixelSize: 8.5
+                            }
+                        }
+
+                        Row {
+                            id: marksRow
+                            x: 20
+                            y: scrubber.y + 26
+                            width: parent.width - 40
+                            height: 18
+                            Text { width: parent.width / 3; text: tr("Beobachtung"); color: Theme.text4; font.pixelSize: 7.5 }
+                            Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 7.5; horizontalAlignment: Text.AlignHCenter }
+                            Text { width: parent.width / 3; text: tr("Prognose"); color: Theme.text4; font.pixelSize: 7.5; horizontalAlignment: Text.AlignRight }
+                        }
+                    }
+
+                    Column {
+                        id: sideColumn
+                        x: narrow ? 0 : layout.width - 322
+                        y: narrow ? mainCard.height + 16 : 0
+                        width: narrow ? layout.width : 322
+                        spacing: 16
+
+                        GlassCard {
+                            width: parent.width
+                            height: 224
+                            cardRadius: Theme.radiusLg
+
+                            Rectangle {
+                                x: 17
+                                y: 17
+                                width: 37
+                                height: 37
+                                radius: 11
+                                color: Theme.skySoft
+                                UiIcon {
+                                    anchors.centerIn: parent
+                                    name: ready ? "umbrella" : "radar"
+                                    iconSize: 18
+                                    variant: "accent"
+                                }
+                            }
+                            Text {
+                                x: 17
+                                y: 64
+                                text: trf("Über {city}", { city: city.name || "" })
+                                color: Theme.text3
+                                font.pixelSize: 8
+                                font.weight: Font.DemiBold
+                                font.letterSpacing: 1
+                                font.capitalization: Font.AllUppercase
+                            }
+                            Text {
+                                x: 17
+                                y: 78
+                                width: parent.width - 34
+                                text: ready ? tr("Trocken in Sicht") : tr("Radar wird ausgewertet …")
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 17
+                                font.weight: Font.Medium
+                                font.letterSpacing: -0.5
+                            }
+                            Text {
+                                x: 17
+                                y: 103
+                                width: parent.width - 34
+                                text: ready
+                                    ? tr("Die Radardaten zeigen für die nächsten 90 Minuten keinen Regen über deinem Ort.")
+                                    : tr("Die 5-Minuten-Komposite des DWD werden geladen.")
+                                color: Theme.text3
+                                font.pixelSize: 10.5
+                                lineHeight: 1.58
+                                wrapMode: Text.WordWrap
+                            }
+                            Item {
+                                x: 17
+                                y: 157
+                                width: parent.width - 34
+                                height: 52
+                                Row {
+                                    anchors.fill: parent
+                                    spacing: 3
+                                    Repeater {
+                                        model: frameCount
+                                        Rectangle {
+                                            width: (parent.width - (frameCount - 1) * 3) / Math.max(1, frameCount)
+                                            height: 2
+                                            anchors.bottom: parent.bottom
+                                            radius: 1
+                                            color: index === frameIndex ? Theme.accent : (index > frameIndex ? Theme.sky : Theme.accentSoft)
+                                        }
+                                    }
+                                }
+                            }
+                            Row {
+                                x: 17
+                                y: 211
+                                width: parent.width - 34
+                                Text { width: parent.width / 3; text: frameTime(0); color: Theme.text4; font.pixelSize: 7.5 }
+                                Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 7.5; horizontalAlignment: Text.AlignHCenter }
+                                Text { width: parent.width / 3; text: frameCount ? frameTime(frameCount - 1) : tr("+90 Min."); color: Theme.text4; font.pixelSize: 7.5; horizontalAlignment: Text.AlignRight }
+                            }
+                        }
+
+                        GlassCard {
+                            width: parent.width
+                            height: 138
+                            cardRadius: Theme.radiusLg
+                            Text {
+                                x: 17
+                                y: 15
+                                text: tr("Was die Farben bedeuten")
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 13
+                                font.weight: Font.Medium
+                                font.letterSpacing: -0.3
+                            }
+                            Column {
+                                x: 17
+                                y: 41
+                                spacing: 1
+                                Repeater {
+                                    model: legendRows
+                                    Row {
+                                        width: sideColumn.width - 34
+                                        height: 17
+                                        spacing: 7
+                                        Rectangle {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 18
+                                            height: 5
+                                            radius: 2.5
+                                            color: modelData.color
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: modelData.label
+                                            color: Theme.text3
+                                            font.pixelSize: 9
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            anchors.right: parent.right
+                                            text: modelData.range
+                                            color: Theme.text4
+                                            font.pixelSize: 8
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        GlassCard {
+                            width: parent.width
+                            height: 158
+                            cardRadius: Theme.radiusLg
+                            Row {
+                                x: 16
+                                y: 14
+                                spacing: 8
+                                Rectangle {
+                                    width: sourceMark.implicitWidth + 10
+                                    height: 18
+                                    radius: 4
+                                    border.width: 1
+                                    border.color: Theme.lineStrong
+                                    Text {
+                                        id: sourceMark
+                                        anchors.centerIn: parent
+                                        text: "DWD"
+                                        color: Theme.accent
+                                        font.family: Theme.fontDisplay
+                                        font.pixelSize: 9
+                                        font.weight: Font.DemiBold
+                                        font.letterSpacing: 1
+                                    }
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: tr("Amtliches Radar")
+                                    color: Theme.text3
+                                    font.pixelSize: 9
+                                }
+                            }
+                            Text {
+                                x: 16
+                                y: 39
+                                width: parent.width - 32
+                                text: tr("Radarverbund des Deutschen Wetterdienstes, alle fünf Minuten neu. Vergangene Messungen und 90-Minuten-Prognose in einer Ansicht.")
+                                color: Theme.text3
+                                font.pixelSize: 9.5
+                                lineHeight: 1.55
+                                wrapMode: Text.WordWrap
+                            }
+                            Row {
+                                x: 16
+                                y: 105
+                                width: parent.width - 32
+                                spacing: 12
+                                Column {
+                                    Text { text: tr("Radius"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
+                                    Text { text: Math.round((radar.distance || 120000) / 1000) + " km"; color: Theme.text2; font.pixelSize: 9.5 }
+                                }
+                                Column {
+                                    Text { text: tr("Radarbilder"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
+                                    Text { text: frameCount ? frameCount : "–"; color: Theme.text2; font.pixelSize: 9.5 }
+                                }
+                                Column {
+                                    Text { text: tr("Aktualisierung"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
+                                    Text { text: tr("5 Min."); color: Theme.text2; font.pixelSize: 9.5 }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
