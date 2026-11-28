@@ -16,18 +16,18 @@ Item {
     readonly property string status: brise.statusText || ""
     readonly property bool ready: frameCount > 0
     readonly property bool hasError: !ready && !noDwd && status !== ""
-        && status !== brise.providerName("dwd") && status !== "Open-Meteo"
+        && status !== "DWD" && status !== "Open-Meteo"
     readonly property bool loading: !ready && !noDwd && !hasError
     readonly property real stageHeight: narrow
         ? Math.max(380, Math.min(510, view.height * 0.48))
         : Math.max(420, Math.min(555, view.height * 0.52))
 
     readonly property var legendRows: [
-        { label: brise.tr("leicht"), range: brise.tr("< 2 mm/h"), color: "#bf5fc1ff" },
-        { label: brise.tr("mäßig"), range: brise.tr("2–6 mm/h"), color: "#cc46dcce" },
-        { label: brise.tr("kräftig"), range: brise.tr("6–10 mm/h"), color: "#e6f9e264" },
-        { label: brise.tr("stark"), range: brise.tr("10–25 mm/h"), color: "#f2ffa84c" },
-        { label: brise.tr("extrem"), range: brise.tr("> 25 mm/h"), color: "#ffe854c9" }
+        { label: brise.tr("leicht"), range: "< 2 mm/h", color: "#bf5fc1ff" },
+        { label: brise.tr("mäßig"), range: "2–6 mm/h", color: "#cc46dcce" },
+        { label: brise.tr("kräftig"), range: "6–10 mm/h", color: "#e6f9e264" },
+        { label: brise.tr("stark"), range: "10–25 mm/h", color: "#f2ffa84c" },
+        { label: brise.tr("extrem"), range: "> 25 mm/h", color: "#ffe854c9" }
     ]
 
     function tr(key) { return brise.tr(key); }
@@ -48,6 +48,22 @@ Item {
         if (index < 0 || index >= frameCount) return false;
         var stamp = Date.parse(frames[index].timestamp || "");
         return isFinite(stamp) && stamp > Date.now() + 60000;
+    }
+
+    function liveIndex() {
+        var now = Date.now();
+        var best = 0;
+        var bestDistance = Infinity;
+        for (var i = 0; i < frameCount; i += 1) {
+            var stamp = Date.parse(frames[i].timestamp || "");
+            if (!isFinite(stamp)) continue;
+            var distance = Math.abs(stamp - now);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+        return best;
     }
 
     function base64Bytes(encoded) {
@@ -240,7 +256,7 @@ Item {
                                         hoverEnabled: true
                                         onClicked: {
                                             brise.stopRadarPlayback();
-                                            brise.setRadarFrame(Math.max(0, frameCount - 1));
+                                            brise.setRadarFrame(liveIndex());
                                         }
                                     }
                                 }
@@ -671,7 +687,7 @@ Item {
                                 color: Theme.skySoft
                                 UiIcon {
                                     anchors.centerIn: parent
-                                    name: ready ? "umbrella" : "radar"
+                                    name: ready ? "sun" : "radar"
                                     iconSize: 18
                                     variant: "accent"
                                 }
@@ -807,7 +823,7 @@ Item {
                                     Text {
                                         id: sourceMark
                                         anchors.centerIn: parent
-                                        text: tr("DWD")
+                                        text: "DWD"
                                         color: Theme.accent
                                         font.family: Theme.fontDisplay
                                         font.pixelSize: 9
@@ -839,7 +855,7 @@ Item {
                                 spacing: 12
                                 Column {
                                     Text { text: tr("Radius"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
-                                    Text { text: Math.round((radar.distance || 120000) / 1000) + " " + tr("km"); color: Theme.text2; font.pixelSize: 9.5 }
+                                    Text { text: Math.round((radar.distance || 120000) / 1000) + " km"; color: Theme.text2; font.pixelSize: 9.5 }
                                 }
                                 Column {
                                     Text { text: tr("Radarbilder"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
