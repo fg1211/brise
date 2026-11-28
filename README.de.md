@@ -6,21 +6,20 @@
 
 **Wetter, wo du bist — mit echten, kostenlosen Daten.**
 
-Eine moderne, schnelle Wetter-App für den Linux-Desktop. Kein API-Key, kein Konto, kein Tracking und keine erfundenen Funktionen.
+Eine native Wetter-App für den Linux-Desktop. Kein API-Key, kein Konto, kein Tracking und keine erfundenen Funktionen.
 
 [🇬🇧 English version](README.md)
 
 ![Linux](https://img.shields.io/badge/Linux-x86__64-7d7d7d?style=flat-square&logo=linux&logoColor=white)
 ![Wayland](https://img.shields.io/badge/Wayland-optimiert-7d7d7d?style=flat-square)
-![Tauri](https://img.shields.io/badge/Tauri-2-24c8b8?style=flat-square)
-![Rust](https://img.shields.io/badge/Rust-Backend-dea584?style=flat-square)
+![Qt](https://img.shields.io/badge/Qt-Quick-41cd52?style=flat-square&logo=qt&logoColor=white)
 ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-4c9118?style=flat-square)
 
 </div>
 
 ## Über Brise
 
-Brise zeigt Beobachtungen und Vorhersagen des **Deutschen Wetterdienstes** über die offene Bright-Sky-Schnittstelle – und Wetter für den Rest der Welt von der kostenlosen **Open-Meteo**-API. Für Deutschland kannst du die Quelle selbst wählen. Das Backend ist in Rust geschrieben, die Oberfläche läuft in WebKitGTK – dadurch bleibt die App leicht, schnell und auf Wayland scharf.
+Brise zeigt Beobachtungen und Vorhersagen des **Deutschen Wetterdienstes** über die offene Bright-Sky-Schnittstelle – und Wetter für den Rest der Welt von der kostenlosen **Open-Meteo**-API. Für Deutschland kannst du die Quelle selbst wählen. Die Oberfläche ist eine native Qt-Quick-App und sieht der alten Brise-Version 1.1.0 zum Verwechseln ähnlich.
 
 Die Ortsuche ist **weltweit**: Sie findet Städte, Gemeinden und Stadtteile in allen Ländern über die kostenlose Open-Meteo-Geocoding-API – ohne API-Key und ohne Konto. Gefundene Orte werden dauerhaft gespeichert und lassen sich als Favoriten anlegen. Die Oberfläche spricht Deutsch, Englisch und Niederländisch – unabhängig vom Wetter-Land.
 
@@ -32,27 +31,26 @@ Die Ortsuche ist **weltweit**: Sie findet Städte, Gemeinden und Stadtteile in a
 - **Amtliche Warnungen** mit Gültigkeitszeitraum, Schweregrad und Handlungshinweisen (DWD, Deutschland).
 - **Regenradar** mit 31 animierten DWD-Radarbildern, Zeitsteuerung und 90-Minuten-Prognose (Deutschland mit DWD).
 - **Deutschlandkarte** mit Städtevergleich, Ranking und echten Bundesländergrenzen.
-- **Einrichtung beim ersten Start**: Darstellung, Sprache, Land und eigenen Startort wählen.
 - **Suche & Favoriten**, persistente Einstellungen, Einheiten, fünf Farbwelten (*Mitternacht*, *Tageslicht*, *Abendrot*, *Ozean*, *Nordwald*) und sechs Akzentfarben.
-- **Überarbeitete Oberfläche**: mehr lokale Icons, menschlichere Texte und ruhige Animationen – weiterhin flüssig beim Scrollen.
-- **Grafik-Schalter**: Hardwarebeschleunigung und VSync lassen sich in den Einstellungen umschalten.
+- **Native Oberfläche**: flüssiges Scrollen und ruhige Animationen ohne WebView oder Electron.
+- **Grafik-Schalter**: Animationen, Hardwarebeschleunigung und VSync lassen sich in den Einstellungen umschalten.
 - **Offline-Fallback**: zuletzt geladene Daten bleiben mit klar gekennzeichnetem Cache-Status nutzbar.
 - **Skaliert mit der Arbeitsfläche**: auch als kleines, geteiltes Fenster auf Hyprland bleibt die Oberfläche übersichtlich.
-- **Wayland-optimiert**: native GTK/Wayland-Darstellung, eigene Fensterdekoration und ein Launcher für Hyprland.
+- **Wayland-optimiert**: eigene Fensterdekoration und ein Launcher für Hyprland.
 
 ## Installation
 
 ### Schnell und ohne sudo
 
-Das Repository enthält ein vorgebautes Linux-Binary in `dist/`:
+Das Repository enthält ein vorgebautes Linux-Paket in `dist/`:
 
 ```bash
 git clone https://github.com/fg1211/brise.git
 cd brise
-./install.sh                 # nach ~/.local
+dist/install.sh                 # nach ~/.local
 ```
 
-Das installiert `brise`, `brise-launch`, die Desktop-Datei und die Icons. Danach ist Brise im Anwendungsmenü verfügbar oder direkt startbar:
+Das installiert `brise`, `brise-launch`, die Desktop-Datei und die Icons. Danach erscheint Brise **einmal** im Anwendungsmenü und ist direkt startbar:
 
 ```bash
 brise-launch
@@ -61,41 +59,31 @@ brise-launch
 ### Weitere Installationsziele
 
 ```bash
-./install.sh /usr/local             # systemweit (root nötig)
-PREFIX=/opt/brise ./install.sh      # eigener Pfad
+dist/install.sh /usr/local             # systemweit (root nötig)
+PREFIX=/opt/brise dist/install.sh      # eigener Pfad
 ```
-
-Falls kein vorgebautes Binary vorhanden ist, baut `install.sh` automatisch aus dem Quellcode.
 
 ### Portable Variante
 
 ```bash
 mkdir brise
-tar -xzf dist/brise-1.1.0-x86_64.tar.gz -C brise
+tar -xzf dist/brise-2.1.0-x86_64.tar.gz -C brise
 cd brise && ./install.sh
 ```
 
 ### Arch Linux
 
-Mit yay:
+Ein Paketrezept für die neue Version liegt unter [`aur-v2/PKGBUILD`](aur-v2/PKGBUILD). Es ist lokal vorbereitet und noch nicht in den AUR hochgeladen.
+
+### Aus dem Quellcode
+
+Voraussetzungen: Linux x86_64, Python 3 und PySide6 mit Qt Quick.
 
 ```bash
-yay -S brise
+python3 src-qt/brise_app.py
 ```
 
-Das Paket baut Brise aus den Quellen von `v1.1.0` und installiert Binary, Launcher, Desktop-Datei und Icons nach `/usr`. Der Launcher öffnet das Fenster geteilt auf dem Monitor unter dem Mauszeiger; mit `BRISE_MONITOR=DP-4 brise-launch` lässt sich ein anderer Monitor erzwingen.
-
-Noch nicht im AUR? Unter [`aur/PKGBUILD`](aur/PKGBUILD) liegt ein Paketrezept – damit baut `makepkg -si` Brise selbst.
-
-### Aus dem Quellcode bauen
-
-Voraussetzungen: Linux x86_64, Rust ≥ 1.82, GTK3 und WebKit2GTK 4.1.
-
-```bash
-./scripts/build.sh                  # Release-Binary + portables Archiv
-# oder nur das Binary:
-cd src-tauri && cargo build --release
-```
+Für eine geteilte Arbeitsfläche auf dem Monitor unter dem Mauszeiger stattdessen `dist/brise-launch` verwenden.
 
 ## Bedienung
 
@@ -119,18 +107,22 @@ In der Suche lässt sich jeder Ort der Welt eingeben – auch Orte, die nicht in
 BRISE_MONITOR=DP-1 brise-launch
 ```
 
-Unter X11 positioniert die App sich selbst; auf anderen Wayland-Compositoren entscheidet der Compositor.
+Die App selbst übernimmt die Auswahl, wenn kein Compositor die Platzierung steuert.
 
 ## Projektstruktur
 
 ```text
 .
-├── install.sh              # Installation ohne sudo
-├── scripts/
-│   ├── build.sh            # Release-Build + portables Archiv
-│   └── generate_geo.py     # Deutschland-Geometrie aus Natural Earth
-├── src-tauri/              # Rust-Backend, Tauri-Konfiguration, Icons
-└── ui/                     # HTML, CSS, JavaScript, Schriften
+├── dist/                   # Launcher, Desktop-Datei, Installer, Paket
+├── src-qt/                 # nativer Qt-Quick-Client
+│   ├── brise_app.py        # Controller und Einstiegspunkt
+│   ├── brise_model.py      # Einstellungen und Orte
+│   ├── brise_weather.py    # DWD/Bright Sky und Open-Meteo
+│   ├── brise_i18n.py       # Deutsch, Englisch, Niederländisch
+│   ├── qml/                # Oberfläche
+│   └── assets/             # Icons, Art, Schriften
+├── ui/                     # Referenz-Layout der Version 1.1.0
+└── aur-v2/PKGBUILD         # lokales AUR-Rezept für 2.1.0
 ```
 
 ## Datenquellen & Danksagungen
@@ -145,7 +137,7 @@ Brise ist ein unabhängiges Projekt und ist **nicht** mit dem Deutschen Wetterdi
 
 ## Mitmachen
 
-Issues und Pull Requests sind willkommen. Für Änderungen am Backend `cargo check` in `src-tauri/` ausführen; für die Oberfläche genügt ein Bearbeiten der Dateien in `ui/`. Ein kompletter Build läuft mit `./scripts/build.sh`.
+Issues und Pull Requests sind willkommen. Die native Oberfläche liegt in `src-qt/qml/`; die Wetterlogik in `src-qt/brise_weather.py`. Vor dem Installieren genügt `python3 -m py_compile src-qt/*.py` und `qmllint src-qt/qml/*.qml`.
 
 ## Lizenz
 
