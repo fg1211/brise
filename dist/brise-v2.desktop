@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Brise
+GenericName=Weather
+Comment=Native weather app for Linux
+Exec=brise-v2
+Icon=brise
+Categories=Utility;Weather;
+Terminal=false
+StartupNotify=true
