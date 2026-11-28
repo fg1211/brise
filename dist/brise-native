@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Launch the prebuilt directory bundle without unpacking it first.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -x "$here/brise-runtime/brise-native" ]; then
+  exec "$here/brise-runtime/brise-native" "$@"
+elif [ -x "$here/../lib/brise/brise-native" ]; then
+  exec "$here/../lib/brise/brise-native" "$@"
+fi
+echo "Brise runtime not found." >&2
+exit 1
