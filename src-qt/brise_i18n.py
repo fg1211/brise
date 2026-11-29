@@ -768,45 +768,25 @@ EN = json.loads(r'''{
   "0 Min.": "0 min",
   "1 Warnung": "1 warning",
   "1 – 3": "1 – 3",
-  "10 minutes": [
-    "10 Minuten",
-    "10 minutes",
-    "10 minuten"
-  ],
+  "10 minutes": "10 minutes",
   "120 km": "120 km",
   "21 Städte im Blick": "21 cities at a glance",
   "24 Std.": "24 h",
-  "30 minutes": [
-    "30 Minuten",
-    "30 minutes",
-    "30 minuten"
-  ],
+  "30 minutes": "30 minutes",
   "48 Std.": "48 h",
   "5 Min.": "5 min",
-  "5 minutes": [
-    "5 Minuten",
-    "5 minutes",
-    "5 minuten"
-  ],
+  "5 minutes": "5 minutes",
   "60 Min.": "60 min",
   "7 Tage": "7 days",
   "Aachen": "Aachen",
   "Ab {time} Uhr steigt die Regenwahrscheinlichkeit.": "The chance of rain rises from {time}.",
   "Ab {time} Uhr wird Regen wahrscheinlich.": "Rain becomes likely from {time}.",
   "Abendrot": "Afterglow",
-  "Abnehmend": [
-    "Abnehmend",
-    "Waning",
-    "Afnemend"
-  ],
+  "Abnehmend": "Waning",
   "Abnehmende Sichel": "Waning crescent",
   "Abnehmender Halbmond": "Waning half moon",
   "Abnehmender Mond": "Waning moon",
-  "Add a place": [
-    "Ort hinzufügen",
-    "Add a place",
-    "Plaats toevoegen"
-  ],
+  "Add a place": "Add a place",
   "Aktualisiert {value}": "Updated {value}",
   "Aktualisierung": "Update",
   "Aktualisierungsintervall": "Refresh interval",
@@ -816,11 +796,7 @@ EN = json.loads(r'''{
   "Aktuell {intensity}. In der zweiten Hälfte des Radarfensters wird es voraussichtlich weniger.": "Currently {intensity}. It is expected to ease in the second half of the radar window.",
   "Aktuelle Werte aus {count} Städten werden geladen …": "Loading current values from {count} cities …",
   "Akzentfarbe": "Accent color",
-  "Alerts": [
-    "Warnungen",
-    "Alerts",
-    "Waarschuwingen"
-  ],
+  "Alerts": "Alerts",
   "Alle 10 Minuten": "Every 10 minutes",
   "Alle 15 Minuten": "Every 15 minutes",
   "Alle 30 Minuten": "Every 30 minutes",
@@ -837,11 +813,7 @@ EN = json.loads(r'''{
   "Amtliche Wetterwarnung": "Official weather warning",
   "Amtliches Radar": "Official radar",
   "Animationen": "Animations",
-  "Animations": [
-    "Animationen",
-    "Animations",
-    "Animaties"
-  ],
+  "Animations": "Animations",
   "Animierte Vorschau": "Animated preview",
   "Animiertes DWD-Regenradar über {city}": "Animated DWD rain radar over {city}",
   "Ansichten wechseln": "Switch views",
@@ -853,11 +825,7 @@ EN = json.loads(r'''{
   "Australien": "Australia",
   "Automatisch aktualisieren": "Refresh automatically",
   "Baden-Württemberg": "Baden-Württemberg",
-  "Bar": [
-    "Bar",
-    "Bar",
-    "Bar"
-  ],
+  "Bar": "Bar",
   "Bayern": "Bavaria",
   "Beaufort": "Beaufort",
   "Befehle": "Commands",
@@ -902,45 +870,17 @@ EN = json.loads(r'''{
   "Böen": "Gusts",
   "Böen und Wind werden passend umgerechnet.": "Gusts and wind are converted to match.",
   "Böen {value}": "Gusts {value}",
-  "Celsius": [
-    "Celsius",
-    "Celsius",
-    "Celsius"
-  ],
+  "Celsius": "Celsius",
   "Celsius (°C)": "Celsius (°C)",
   "Chemnitz": "Chemnitz",
   "China": "China",
-  "Cities": [
-    "Städte",
-    "Cities",
-    "Steden"
-  ],
-  "City comparison": [
-    "Städtevergleich",
-    "City comparison",
-    "Stedenvergelijking"
-  ],
-  "Clear": [
-    "Klar",
-    "Clear",
-    "Helder"
-  ],
-  "Clear search": [
-    "Suche löschen",
-    "Clear search",
-    "Zoekopdracht wissen"
-  ],
-  "Cloudy": [
-    "Bewölkt",
-    "Cloudy",
-    "Bewolkt"
-  ],
+  "Cities": "Cities",
+  "City comparison": "City comparison",
+  "Clear": "Clear",
+  "Clear search": "Clear search",
+  "Cloudy": "Cloudy",
   "Cottbus": "Cottbus",
-  "Country": [
-    "Land",
-    "Country",
-    "Land"
-  ],
+  "Country": "Country",
   "DWD Radarverbund · via Bright Sky": "DWD radar network · via Bright Sky",
   "DWD Radarverbund, 5-Minuten-Komposite": "DWD radar network, 5-minute composites",
   "DWD aktuell": "DWD up to date",
@@ -949,11 +889,7 @@ EN = json.loads(r'''{
   "DWD und Open-Meteo, weltweit und kostenlos ohne Anmeldung.": "DWD and Open-Meteo, worldwide and free without an account.",
   "DWD-Radar": "DWD radar",
   "DWD-Radarverbund · 5-Minuten-Komposite": "DWD radar network · 5-minute composites",
-  "Dark": [
-    "Dunkel",
-    "Dark",
-    "Donker"
-  ],
+  "Dark": "Dark",
   "Darmstadt": "Darmstadt",
   "Darstellung": "Appearance",
   "Darstellung im Monitor-Takt bis 180 Hz. Aus aktiviert ein sparsames 60-fps-Limit – für flüssiges Scrollen eingeschaltet lassen.": "Render at the monitor refresh rate up to 180 Hz. Off enables a power-saving 60 fps cap – keep it on for smooth scrolling.",
@@ -1019,11 +955,7 @@ EN = json.loads(r'''{
   "Du kannst deinen Ort jederzeit über die Suche auswählen.": "You can pick your place any time through search.",
   "Duisburg": "Duisburg",
   "Dunkel, hell, warm oder kühl – such einfach aus, was sich gut anfühlt.": "Dark, light, warm or cool – just pick what feels right.",
-  "Dutch": [
-    "Niederländisch",
-    "Dutch",
-    "Nederlands"
-  ],
+  "Dutch": "Dutch",
   "Dänemark": "Denmark",
   "Düsseldorf": "Düsseldorf",
   "Ein Radarbild hat eine ungültige Größe.": "A radar image has an invalid size.",
@@ -1036,40 +968,24 @@ EN = json.loads(r'''{
   "Einstellungen": "Settings",
   "Einstellungen zurückgesetzt.": "Settings reset.",
   "Englisch": "English",
-  "English": [
-    "Englisch",
-    "English",
-    "Engels"
-  ],
+  "English": "English",
   "Erfurt": "Erfurt",
   "Es ist frostig.": "It is frosty.",
   "Essen": "Essen",
   "Estland": "Estonia",
   "Extrem": "Extreme",
-  "Fahrenheit": [
-    "Fahrenheit",
-    "Fahrenheit",
-    "Fahrenheit"
-  ],
+  "Fahrenheit": "Fahrenheit",
   "Fahrenheit (°F)": "Fahrenheit (°F)",
   "Farbwelt": "Color scheme",
   "Favoriten löschen": "Clear favorites",
   "Favoriten zurückgesetzt.": "Favorites reset.",
   "Februar": "February",
-  "Feels like": [
-    "Gefühlt",
-    "Feels like",
-    "Gevoelstemperatuur"
-  ],
+  "Feels like": "Feels like",
   "Fenstersteuerung": "Window controls",
   "Fertig": "Done",
   "Finnland": "Finland",
   "Flensburg": "Flensburg",
-  "Fog": [
-    "Nebel",
-    "Fog",
-    "Mist"
-  ],
+  "Fog": "Fog",
   "Fr": "Fri",
   "Frankfurt": "Frankfurt",
   "Frankreich": "France",
@@ -1087,21 +1003,9 @@ EN = json.loads(r'''{
   "Gelsenkirchen": "Gelsenkirchen",
   "Gerade gemessen": "Measured right now",
   "Gerade kommen keine Daten an": "No data is coming through right now",
-  "German": [
-    "Deutsch",
-    "German",
-    "Duits"
-  ],
-  "German Weather Service (DWD)": [
-    "Deutscher Wetterdienst (DWD)",
-    "German Weather Service (DWD)",
-    "Duitse Weerdienst (DWD)"
-  ],
-  "Germany": [
-    "Deutschland",
-    "Germany",
-    "Duitsland"
-  ],
+  "German": "German",
+  "German Weather Service (DWD)": "German Weather Service (DWD)",
+  "Germany": "Germany",
   "Gespeicherte Orte": "Saved places",
   "Gewitter": "Thunderstorm",
   "Gewitter im Anmarsch": "Thunderstorm on the way",
@@ -1111,11 +1015,7 @@ EN = json.loads(r'''{
   "Grafikänderungen werden sofort übernommen. Für die volle Wirkung starte Brise neu.": "Graphics changes take effect immediately. Restart Brise for the full effect.",
   "Grau, aber trocken": "Grey but dry",
   "Griechenland": "Greece",
-  "Gusts": [
-    "Böen",
-    "Gusts",
-    "Vlagen"
-  ],
+  "Gusts": "Gusts",
   "Görlitz": "Görlitz",
   "Göttingen": "Göttingen",
   "Hagel": "Hail",
@@ -1135,16 +1035,8 @@ EN = json.loads(r'''{
   "Heute kommt einiges zusammen.": "Quite a bit is adding up today.",
   "Hier stellst du Brise so ein, wie es für dich am besten passt.": "Set up Brise exactly the way that suits you best.",
   "Himmelblau": "Sky blue",
-  "Hinweis": [
-    "Hinweis",
-    "Notice",
-    "Mededeling"
-  ],
-  "Humidity": [
-    "Luftfeuchtigkeit",
-    "Humidity",
-    "Luchtvochtigheid"
-  ],
+  "Hinweis": "Notice",
+  "Humidity": "Humidity",
   "Höchstwert": "High",
   "In den nächsten 12 Stunden bleibt es voraussichtlich trocken.": "It is expected to stay dry for the next 12 hours.",
   "Indien": "India",
@@ -1190,33 +1082,17 @@ EN = json.loads(r'''{
   "Kältester Ort": "Coldest place",
   "Köln": "Cologne",
   "Land": "Country",
-  "Language": [
-    "Sprache",
-    "Language",
-    "Taal"
-  ],
-  "Leicht": [
-    "Leicht",
-    "Light",
-    "Licht"
-  ],
+  "Language": "Language",
+  "Leicht": "Light",
   "Leicht bewölkt": "Partly cloudy",
   "Leipzig": "Leipzig",
   "Lettland": "Latvia",
   "Letzte Abfrage: {time} Uhr": "Last request: {time}",
   "Leverkusen": "Leverkusen",
-  "Light": [
-    "Hell",
-    "Light",
-    "Licht"
-  ],
+  "Light": "Light",
   "Litauen": "Lithuania",
   "Live": "Live",
-  "Loading weather …": [
-    "Wetter wird geladen …",
-    "Loading weather …",
-    "Weer laden …"
-  ],
+  "Loading weather …": "Loading weather …",
   "Ludwigshafen": "Ludwigshafen",
   "Luftdruck": "Air pressure",
   "Luftfeuchte": "Humidity",
@@ -1227,22 +1103,14 @@ EN = json.loads(r'''{
   "Mai": "May",
   "Mainz": "Mainz",
   "Mannheim": "Mannheim",
-  "Manual": [
-    "Manuell",
-    "Manual",
-    "Handmatig"
-  ],
+  "Manual": "Manual",
   "Max. Intensität": "Max. intensity",
   "Maximieren": "Maximize",
   "Mecklenburg-Vorpommern": "Mecklenburg-Western Pomerania",
   "Meilen pro Stunde": "Miles per hour",
   "Meiste Sonne": "Most sunshine",
   "Messung": "Measurement",
-  "Meter": [
-    "Meter",
-    "Meter",
-    "Meter"
-  ],
+  "Meter": "Meter",
   "Meter pro Sekunde": "Meters per second",
   "Mexiko": "Mexico",
   "Mi": "Wed",
@@ -1276,16 +1144,8 @@ EN = json.loads(r'''{
   "Neue Wetterdaten laden": "Load fresh weather data",
   "Neumond": "New moon",
   "Neuseeland": "New Zealand",
-  "Next days": [
-    "Nächste Tage",
-    "Next days",
-    "Komende dagen"
-  ],
-  "Next hours": [
-    "Nächste Stunden",
-    "Next hours",
-    "Komende uren"
-  ],
+  "Next days": "Next days",
+  "Next hours": "Next hours",
   "Nicht erreichbar": "Unavailable",
   "Niederlande": "Netherlands",
   "Niederländisch": "Dutch",
@@ -1295,16 +1155,8 @@ EN = json.loads(r'''{
   "Niederschlagseinheit": "Precipitation unit",
   "Niederschlagsmenge": "Precipitation amount",
   "Nieselregen": "drizzle",
-  "No active warnings": [
-    "Keine aktiven Warnungen",
-    "No active warnings",
-    "Geen actieve waarschuwingen"
-  ],
-  "No places yet — search worldwide and tap the star.": [
-    "Noch keine Orte — weltweit suchen und auf den Stern tippen.",
-    "No places yet — search worldwide and tap the star.",
-    "Nog geen plaatsen — zoek wereldwijd en tik op de ster."
-  ],
+  "No active warnings": "No active warnings",
+  "No places yet — search worldwide and tap the star.": "No places yet — search worldwide and tap the star.",
   "Noch keine Orte gespeichert. Suche weltweit nach einem Ort und tippe auf den Stern.": "No places saved yet. Search worldwide for a place and tap the star.",
   "Noch keine Verlaufsdaten verfügbar.": "No history data available yet.",
   "Noch keine Werte da": "No values yet",
@@ -1326,26 +1178,14 @@ EN = json.loads(r'''{
   "ONO": "ENE",
   "OSO": "ESE",
   "Oberhausen": "Oberhausen",
-  "Observed": [
-    "Beobachtet",
-    "Observed",
-    "Waarneming"
-  ],
+  "Observed": "Observed",
   "Offene Daten": "Open data",
-  "Offline data": [
-    "Offlinedaten",
-    "Offline data",
-    "Offline-gegevens"
-  ],
+  "Offline data": "Offline data",
   "Offline-Daten": "Offline data",
   "Offline-Radar": "Offline radar",
   "Oktober": "October",
   "Oldenburg": "Oldenburg",
-  "Open menu": [
-    "Menü öffnen",
-    "Open menu",
-    "Menu openen"
-  ],
+  "Open menu": "Open menu",
   "Open-Meteo": "Open-Meteo",
   "Open-Meteo Geocoding · GeoNames": "Open-Meteo geocoding · GeoNames",
   "Open-Meteo aktuell": "Open-Meteo up to date",
@@ -1367,33 +1207,17 @@ EN = json.loads(r'''{
   "Ostsüdosten": "East-southeast",
   "Overlay schließen": "Close overlay",
   "Ozean": "Ocean",
-  "Partly cloudy": [
-    "Teilweise bewölkt",
-    "Partly cloudy",
-    "Licht bewolkt"
-  ],
+  "Partly cloudy": "Partly cloudy",
   "Pforzheim": "Pforzheim",
   "Polen": "Poland",
   "Portugal": "Portugal",
   "Potsdam": "Potsdam",
-  "Precipitation": [
-    "Niederschlag",
-    "Precipitation",
-    "Neerslag"
-  ],
-  "Pressure": [
-    "Druck",
-    "Pressure",
-    "Druk"
-  ],
+  "Precipitation": "Precipitation",
+  "Pressure": "Pressure",
   "Prognose": "Forecast",
   "Radar": "Radar",
   "Radar abspielen": "Play radar",
-  "Radar is only available for places in Germany.": [
-    "Radar ist nur für Orte in Deutschland verfügbar.",
-    "Radar is only available for places in Germany.",
-    "Radar is alleen beschikbaar voor plaatsen in Duitsland."
-  ],
+  "Radar is only available for places in Germany.": "Radar is only available for places in Germany.",
   "Radar ist gerade nicht erreichbar": "Radar is unavailable right now",
   "Radar nicht lesbar": "Radar could not be read",
   "Radar nur für Deutschland": "Radar only for Germany",
@@ -1404,27 +1228,11 @@ EN = json.loads(r'''{
   "Radarverbund des Deutschen Wetterdienstes, alle fünf Minuten neu. Vergangene Messungen und 90-Minuten-Prognose in einer Ansicht.": "The German Weather Service radar network, updated every five minutes. Past readings and a 90-minute forecast in one view.",
   "Radarzeitpunkt wählen": "Choose radar time",
   "Radius": "Radius",
-  "Rain": [
-    "Regen",
-    "Rain",
-    "Regen"
-  ],
-  "Rangliste": [
-    "Rangliste",
-    "Ranking",
-    "Ranglijst"
-  ],
+  "Rain": "Rain",
+  "Rangliste": "Ranking",
   "Rangliste · {value}": "Ranking · {value}",
-  "Refresh": [
-    "Aktualisieren",
-    "Refresh",
-    "Vernieuwen"
-  ],
-  "Refresh interval": [
-    "Aktualisierungsintervall",
-    "Refresh interval",
-    "Vernieuwingsinterval"
-  ],
+  "Refresh": "Refresh",
+  "Refresh interval": "Refresh interval",
   "Regen": "Rain",
   "Regen im Anmarsch": "Rain on the way",
   "Regen im Blick": "Rain in sight",
@@ -1438,11 +1246,7 @@ EN = json.loads(r'''{
   "Regenwahrscheinlichkeit": "Chance of rain",
   "Regenwahrscheinlichkeit in %": "Chance of rain in %",
   "Region & Sprache": "Region & language",
-  "Remove": [
-    "Entfernen",
-    "Remove",
-    "Verwijderen"
-  ],
+  "Remove": "Remove",
   "Reutlingen": "Reutlingen",
   "Rheinland-Pfalz": "Rhineland-Palatinate",
   "Rostock": "Rostock",
@@ -1472,30 +1276,14 @@ EN = json.loads(r'''{
   "Schweiz": "Switzerland",
   "Schwer": "Severe",
   "Schwerin": "Schwerin",
-  "Search worldwide": [
-    "Weltweit suchen",
-    "Search worldwide",
-    "Wereldwijd zoeken"
-  ],
+  "Search worldwide": "Search worldwide",
   "September": "September",
-  "Settings": [
-    "Einstellungen",
-    "Settings",
-    "Instellingen"
-  ],
+  "Settings": "Settings",
   "Sichtweite": "Visibility",
-  "Sleet": [
-    "Schneeregen",
-    "Sleet",
-    "IJzel"
-  ],
+  "Sleet": "Sleet",
   "Slowakei": "Slovakia",
   "Slowenien": "Slovenia",
-  "Snow": [
-    "Schnee",
-    "Snow",
-    "Sneeuw"
-  ],
+  "Snow": "Snow",
   "So": "Sun",
   "Sommerlich warm": "Warm and summery",
   "Sonne": "Sun",
@@ -1507,22 +1295,14 @@ EN = json.loads(r'''{
   "Sonnenuntergang": "Sunset",
   "Sonnigste Städte": "Sunniest cities",
   "Sonntag": "Sunday",
-  "Source": [
-    "Quelle",
-    "Source",
-    "Bron"
-  ],
+  "Source": "Source",
   "Spanien": "Spain",
   "Sprache": "Language",
   "Später einrichten": "Set up later",
   "Später kann etwas Regen dazukommen.": "A little rain may arrive later.",
   "Stadt anklicken für das komplette Wetter": "Click a city for the full weather",
   "Standardeinstellungen laden": "Load default settings",
-  "Station": [
-    "Station",
-    "Station",
-    "Station"
-  ],
+  "Station": "Station",
   "Strg ,": "Ctrl ,",
   "Strg K": "Ctrl K",
   "Strg R": "Ctrl R",
@@ -1537,11 +1317,7 @@ EN = json.loads(r'''{
   "Suche & Befehle": "Search & commands",
   "Suchergebnisse": "Search results",
   "Sylt (Westerland)": "Sylt (Westerland)",
-  "System": [
-    "System",
-    "System",
-    "Systeem"
-  ],
+  "System": "System",
   "System folgen": "Follow system",
   "Südafrika": "South Africa",
   "Süden": "South",
@@ -1560,16 +1336,8 @@ EN = json.loads(r'''{
   "Temperatur- und Regenprognose": "Temperature and rain forecast",
   "Temperatureinheit": "Temperature unit",
   "Tendenz {value}": "Trend {value}",
-  "Theme": [
-    "Design",
-    "Theme",
-    "Thema"
-  ],
-  "Thunderstorm": [
-    "Gewitter",
-    "Thunderstorm",
-    "Onweer"
-  ],
+  "Theme": "Theme",
+  "Thunderstorm": "Thunderstorm",
   "Thüringen": "Thuringia",
   "Tiefstwert": "Low",
   "Tipp: Im Suchfeld mit ↑ und ↓ navigieren und mit Enter öffnen.": "Tip: use ↑ and ↓ to navigate in the search field and Enter to open.",
@@ -1584,16 +1352,8 @@ EN = json.loads(r'''{
   "Unbekannt": "Unknown",
   "Unbekannter Fehler bei der Datenabfrage.": "Unknown error while fetching data.",
   "Ungarn": "Hungary",
-  "Units": [
-    "Einheiten",
-    "Units",
-    "Eenheden"
-  ],
-  "Up to date": [
-    "Aktuell",
-    "Up to date",
-    "Actueel"
-  ],
+  "Units": "Units",
+  "Up to date": "Up to date",
   "VSync": "VSync",
   "Verbindung wieder da. Brise lädt frische Wetterdaten.": "Connection is back. Brise is loading fresh weather data.",
   "Vereinigte Staaten": "United States",
@@ -1601,11 +1361,7 @@ EN = json.loads(r'''{
   "Versuche einen anderen Ortsnamen oder einen Befehl wie „Radar“.": "Try another place name or a command like „Radar“.",
   "Versuche einen anderen Ortsnamen.": "Try another place name.",
   "Violett": "Violet",
-  "Visibility": [
-    "Sichtweite",
-    "Visibility",
-    "Zicht"
-  ],
+  "Visibility": "Visibility",
   "Vollmond": "Full moon",
   "Von der Messstation": "From the measuring station",
   "Vor Sonnenaufgang": "Before sunrise",
@@ -1621,26 +1377,10 @@ EN = json.loads(r'''{
   "Warnung": "warning",
   "Warnungen": "warnings",
   "Was die Farben bedeuten": "What the colors mean",
-  "Weather": [
-    "Wetter",
-    "Weather",
-    "Weer"
-  ],
-  "Weather data could not be loaded.": [
-    "Wetterdaten konnten nicht geladen werden.",
-    "Weather data could not be loaded.",
-    "Weergegevens konden niet worden geladen."
-  ],
-  "Weather provider": [
-    "Wetteranbieter",
-    "Weather provider",
-    "Weerbron"
-  ],
-  "Weather wherever you are": [
-    "Wetter, wo immer du bist",
-    "Weather wherever you are",
-    "Weer waar je ook bent"
-  ],
+  "Weather": "Weather",
+  "Weather data could not be loaded.": "Weather data could not be loaded.",
+  "Weather provider": "Weather provider",
+  "Weather wherever you are": "Weather wherever you are",
   "Weiter →": "Continue →",
   "Weitere Orte weltweit": "More places worldwide",
   "Weitere Orte weltweit werden gesucht …": "Searching more places worldwide …",
@@ -1682,32 +1422,20 @@ EN = json.loads(r'''{
   "Wird geladen …": "Loading …",
   "Wolfsburg": "Wolfsburg",
   "Wolken": "Clouds",
-  "Worldwide": [
-    "Weltweit",
-    "Worldwide",
-    "Wereldwijd"
-  ],
+  "Worldwide": "Worldwide",
   "Wuppertal": "Wuppertal",
   "Wähle einen Tag für die Stundenübersicht und Details aus.": "Pick a day to see the hourly breakdown and details.",
   "Wähle, wie Brise für dich aussehen soll. Akzentfarben kommen später dazu.": "Choose how Brise should look for you. Accent colors will follow later.",
   "Wärmste Städte": "Warmest cities",
   "Wärmster Ort": "Warmest place",
   "Würzburg": "Würzburg",
-  "Your places": [
-    "Deine Orte",
-    "Your places",
-    "Jouw plaatsen"
-  ],
+  "Your places": "Your places",
   "Zeitpunkt unbekannt": "Time unknown",
   "Zeitraum wählen": "Choose time range",
   "Zoll": "Inches",
   "Zu Favoriten hinzufügen": "Add to favorites",
   "Zugspitze": "Zugspitze",
-  "Zunehmend": [
-    "Zunehmend",
-    "Waxing",
-    "Wassend"
-  ],
+  "Zunehmend": "Waxing",
   "Zunehmende Sichel": "Waxing crescent",
   "Zunehmender Halbmond": "Waxing half moon",
   "Zunehmender Mond": "Waxing moon",
@@ -1715,11 +1443,7 @@ EN = json.loads(r'''{
   "ab {day} {time} Uhr": "from {day} at {time}",
   "abnehmend": "waning",
   "aktuell aktiv": "currently active",
-  "bis": [
-    "bis",
-    "until",
-    "tot"
-  ],
+  "bis": "until",
   "bis {count} % Regen": "up to {count} % rain",
   "bis {day} {time}": "until {day} {time}",
   "bis {day} {time} Uhr": "until {day} at {time}",
@@ -1736,11 +1460,7 @@ EN = json.loads(r'''{
   "leichter Regen": "light rain",
   "lädt": "loading",
   "m/s": "m/s",
-  "minutes": [
-    "Minuten",
-    "minutes",
-    "minuten"
-  ],
+  "minutes": "minutes",
   "mm": "mm",
   "mm/h": "mm/h",
   "mph": "mph",
@@ -1805,45 +1525,25 @@ NL = json.loads(r'''{
   "0 Min.": "0 min",
   "1 Warnung": "1 waarschuwing",
   "1 – 3": "1 – 3",
-  "10 minutes": [
-    "10 Minuten",
-    "10 minutes",
-    "10 minuten"
-  ],
+  "10 minutes": "10 minuten",
   "120 km": "120 km",
   "21 Städte im Blick": "21 steden in één oogopslag",
   "24 Std.": "24 uur",
-  "30 minutes": [
-    "30 Minuten",
-    "30 minutes",
-    "30 minuten"
-  ],
+  "30 minutes": "30 minuten",
   "48 Std.": "48 uur",
   "5 Min.": "5 min",
-  "5 minutes": [
-    "5 Minuten",
-    "5 minutes",
-    "5 minuten"
-  ],
+  "5 minutes": "5 minuten",
   "60 Min.": "60 min",
   "7 Tage": "7 dagen",
   "Aachen": "Aken",
   "Ab {time} Uhr steigt die Regenwahrscheinlichkeit.": "Vanaf {time} uur stijgt de regenkans.",
   "Ab {time} Uhr wird Regen wahrscheinlich.": "Vanaf {time} uur wordt regen waarschijnlijk.",
   "Abendrot": "Avondrood",
-  "Abnehmend": [
-    "Abnehmend",
-    "Waning",
-    "Afnemend"
-  ],
+  "Abnehmend": "Afnemend",
   "Abnehmende Sichel": "Afnemende sikkel",
   "Abnehmender Halbmond": "Afnemende halve maan",
   "Abnehmender Mond": "Afnemende maan",
-  "Add a place": [
-    "Ort hinzufügen",
-    "Add a place",
-    "Plaats toevoegen"
-  ],
+  "Add a place": "Plaats toevoegen",
   "Aktualisiert {value}": "Bijgewerkt {value}",
   "Aktualisierung": "Bijwerking",
   "Aktualisierungsintervall": "Vernieuwingsinterval",
@@ -1853,11 +1553,7 @@ NL = json.loads(r'''{
   "Aktuell {intensity}. In der zweiten Hälfte des Radarfensters wird es voraussichtlich weniger.": "Momenteel {intensity}. In de tweede helft van het radarvenster wordt het naar verwachting minder.",
   "Aktuelle Werte aus {count} Städten werden geladen …": "Actuele waarden uit {count} steden worden geladen …",
   "Akzentfarbe": "Accentkleur",
-  "Alerts": [
-    "Warnungen",
-    "Alerts",
-    "Waarschuwingen"
-  ],
+  "Alerts": "Waarschuwingen",
   "Alle 10 Minuten": "Elke 10 minuten",
   "Alle 15 Minuten": "Elke 15 minuten",
   "Alle 30 Minuten": "Elke 30 minuten",
@@ -1874,11 +1570,7 @@ NL = json.loads(r'''{
   "Amtliche Wetterwarnung": "Officiële weerwaarschuwing",
   "Amtliches Radar": "Officiële radar",
   "Animationen": "Animaties",
-  "Animations": [
-    "Animationen",
-    "Animations",
-    "Animaties"
-  ],
+  "Animations": "Animaties",
   "Animierte Vorschau": "Geanimeerde voorvertoning",
   "Animiertes DWD-Regenradar über {city}": "Geanimeerde DWD-regenradar boven {city}",
   "Ansichten wechseln": "Van weergave wisselen",
@@ -1890,11 +1582,7 @@ NL = json.loads(r'''{
   "Australien": "Australië",
   "Automatisch aktualisieren": "Automatisch bijwerken",
   "Baden-Württemberg": "Baden-Württemberg",
-  "Bar": [
-    "Bar",
-    "Bar",
-    "Bar"
-  ],
+  "Bar": "Bar",
   "Bayern": "Beieren",
   "Beaufort": "Beaufort",
   "Befehle": "Opdrachten",
@@ -1939,45 +1627,17 @@ NL = json.loads(r'''{
   "Böen": "Windstoten",
   "Böen und Wind werden passend umgerechnet.": "Windstoten en wind worden passend omgerekend.",
   "Böen {value}": "Windstoten {value}",
-  "Celsius": [
-    "Celsius",
-    "Celsius",
-    "Celsius"
-  ],
+  "Celsius": "Celsius",
   "Celsius (°C)": "Celsius (°C)",
   "Chemnitz": "Chemnitz",
   "China": "China",
-  "Cities": [
-    "Städte",
-    "Cities",
-    "Steden"
-  ],
-  "City comparison": [
-    "Städtevergleich",
-    "City comparison",
-    "Stedenvergelijking"
-  ],
-  "Clear": [
-    "Klar",
-    "Clear",
-    "Helder"
-  ],
-  "Clear search": [
-    "Suche löschen",
-    "Clear search",
-    "Zoekopdracht wissen"
-  ],
-  "Cloudy": [
-    "Bewölkt",
-    "Cloudy",
-    "Bewolkt"
-  ],
+  "Cities": "Steden",
+  "City comparison": "Stedenvergelijking",
+  "Clear": "Helder",
+  "Clear search": "Zoekopdracht wissen",
+  "Cloudy": "Bewolkt",
   "Cottbus": "Cottbus",
-  "Country": [
-    "Land",
-    "Country",
-    "Land"
-  ],
+  "Country": "Land",
   "DWD Radarverbund · via Bright Sky": "DWD-radarnetwerk · via Bright Sky",
   "DWD Radarverbund, 5-Minuten-Komposite": "DWD-radarnetwerk, composieten elke 5 minuten",
   "DWD aktuell": "DWD actueel",
@@ -1986,11 +1646,7 @@ NL = json.loads(r'''{
   "DWD und Open-Meteo, weltweit und kostenlos ohne Anmeldung.": "DWD en Open-Meteo, wereldwijd en gratis zonder registratie.",
   "DWD-Radar": "DWD-radar",
   "DWD-Radarverbund · 5-Minuten-Komposite": "DWD-radarnetwerk · composieten elke 5 minuten",
-  "Dark": [
-    "Dunkel",
-    "Dark",
-    "Donker"
-  ],
+  "Dark": "Donker",
   "Darmstadt": "Darmstadt",
   "Darstellung": "Weergave",
   "Darstellung im Monitor-Takt bis 180 Hz. Aus aktiviert ein sparsames 60-fps-Limit – für flüssiges Scrollen eingeschaltet lassen.": "Weergave in het monitortempo tot 180 Hz. Uit schakelt een zuinige 60 fps-begrenzing in – laat aan voor soepel scrollen.",
@@ -2056,11 +1712,7 @@ NL = json.loads(r'''{
   "Du kannst deinen Ort jederzeit über die Suche auswählen.": "Je kunt je plaats op elk moment via zoeken kiezen.",
   "Duisburg": "Duisburg",
   "Dunkel, hell, warm oder kühl – such einfach aus, was sich gut anfühlt.": "Donker, licht, warm of koel – kies gewoon wat goed voelt.",
-  "Dutch": [
-    "Niederländisch",
-    "Dutch",
-    "Nederlands"
-  ],
+  "Dutch": "Nederlands",
   "Dänemark": "Denemarken",
   "Düsseldorf": "Düsseldorf",
   "Ein Radarbild hat eine ungültige Größe.": "Een radarbeeld heeft een ongeldige grootte.",
@@ -2073,40 +1725,24 @@ NL = json.loads(r'''{
   "Einstellungen": "Instellingen",
   "Einstellungen zurückgesetzt.": "Instellingen teruggezet.",
   "Englisch": "Engels",
-  "English": [
-    "Englisch",
-    "English",
-    "Engels"
-  ],
+  "English": "Engels",
   "Erfurt": "Erfurt",
   "Es ist frostig.": "Het is ijzig.",
   "Essen": "Essen",
   "Estland": "Estland",
   "Extrem": "Extreem",
-  "Fahrenheit": [
-    "Fahrenheit",
-    "Fahrenheit",
-    "Fahrenheit"
-  ],
+  "Fahrenheit": "Fahrenheit",
   "Fahrenheit (°F)": "Fahrenheit (°F)",
   "Farbwelt": "Kleurenpalet",
   "Favoriten löschen": "Favorieten wissen",
   "Favoriten zurückgesetzt.": "Favorieten teruggezet.",
   "Februar": "februari",
-  "Feels like": [
-    "Gefühlt",
-    "Feels like",
-    "Gevoelstemperatuur"
-  ],
+  "Feels like": "Gevoelstemperatuur",
   "Fenstersteuerung": "Vensterbediening",
   "Fertig": "Klaar",
   "Finnland": "Finland",
   "Flensburg": "Flensburg",
-  "Fog": [
-    "Nebel",
-    "Fog",
-    "Mist"
-  ],
+  "Fog": "Mist",
   "Fr": "vr",
   "Frankfurt": "Frankfurt",
   "Frankreich": "Frankrijk",
@@ -2124,21 +1760,9 @@ NL = json.loads(r'''{
   "Gelsenkirchen": "Gelsenkirchen",
   "Gerade gemessen": "Nu gemeten",
   "Gerade kommen keine Daten an": "Er komen nu geen gegevens binnen",
-  "German": [
-    "Deutsch",
-    "German",
-    "Duits"
-  ],
-  "German Weather Service (DWD)": [
-    "Deutscher Wetterdienst (DWD)",
-    "German Weather Service (DWD)",
-    "Duitse Weerdienst (DWD)"
-  ],
-  "Germany": [
-    "Deutschland",
-    "Germany",
-    "Duitsland"
-  ],
+  "German": "Duits",
+  "German Weather Service (DWD)": "Duitse Weerdienst (DWD)",
+  "Germany": "Duitsland",
   "Gespeicherte Orte": "Opgeslagen plaatsen",
   "Gewitter": "Onweer",
   "Gewitter im Anmarsch": "Onweer onderweg",
@@ -2148,11 +1772,7 @@ NL = json.loads(r'''{
   "Grafikänderungen werden sofort übernommen. Für die volle Wirkung starte Brise neu.": "Grafische wijzigingen worden direct toegepast. Start Brise opnieuw voor het volledige effect.",
   "Grau, aber trocken": "Grijs maar droog",
   "Griechenland": "Griekenland",
-  "Gusts": [
-    "Böen",
-    "Gusts",
-    "Vlagen"
-  ],
+  "Gusts": "Vlagen",
   "Görlitz": "Görlitz",
   "Göttingen": "Göttingen",
   "Hagel": "Hagel",
@@ -2172,16 +1792,8 @@ NL = json.loads(r'''{
   "Heute kommt einiges zusammen.": "Vandaag komt er behoorlijk wat bij elkaar.",
   "Hier stellst du Brise so ein, wie es für dich am besten passt.": "Stel Brise precies zo in als het jou het beste uitkomt.",
   "Himmelblau": "Hemelsblauw",
-  "Hinweis": [
-    "Hinweis",
-    "Notice",
-    "Mededeling"
-  ],
-  "Humidity": [
-    "Luftfeuchtigkeit",
-    "Humidity",
-    "Luchtvochtigheid"
-  ],
+  "Hinweis": "Mededeling",
+  "Humidity": "Luchtvochtigheid",
   "Höchstwert": "Hoog",
   "In den nächsten 12 Stunden bleibt es voraussichtlich trocken.": "De komende 12 uur blijft het naar verwachting droog.",
   "Indien": "India",
@@ -2227,33 +1839,17 @@ NL = json.loads(r'''{
   "Kältester Ort": "Koudste plaats",
   "Köln": "Keulen",
   "Land": "Land",
-  "Language": [
-    "Sprache",
-    "Language",
-    "Taal"
-  ],
-  "Leicht": [
-    "Leicht",
-    "Light",
-    "Licht"
-  ],
+  "Language": "Taal",
+  "Leicht": "Licht",
   "Leicht bewölkt": "Licht bewolkt",
   "Leipzig": "Leipzig",
   "Lettland": "Letland",
   "Letzte Abfrage: {time} Uhr": "Laatst opgehaald: {time} uur",
   "Leverkusen": "Leverkusen",
-  "Light": [
-    "Hell",
-    "Light",
-    "Licht"
-  ],
+  "Light": "Licht",
   "Litauen": "Litouwen",
   "Live": "Live",
-  "Loading weather …": [
-    "Wetter wird geladen …",
-    "Loading weather …",
-    "Weer laden …"
-  ],
+  "Loading weather …": "Weer laden …",
   "Ludwigshafen": "Ludwigshafen",
   "Luftdruck": "Luchtdruk",
   "Luftfeuchte": "Luchtvochtigheid",
@@ -2264,22 +1860,14 @@ NL = json.loads(r'''{
   "Mai": "mei",
   "Mainz": "Mainz",
   "Mannheim": "Mannheim",
-  "Manual": [
-    "Manuell",
-    "Manual",
-    "Handmatig"
-  ],
+  "Manual": "Handmatig",
   "Max. Intensität": "Max. intensiteit",
   "Maximieren": "Maximaliseren",
   "Mecklenburg-Vorpommern": "Mecklenburg-Voor-Pommeren",
   "Meilen pro Stunde": "Mijlen per uur",
   "Meiste Sonne": "Meeste zon",
   "Messung": "Meting",
-  "Meter": [
-    "Meter",
-    "Meter",
-    "Meter"
-  ],
+  "Meter": "Meter",
   "Meter pro Sekunde": "Meter per seconde",
   "Mexiko": "Mexico",
   "Mi": "wo",
@@ -2313,16 +1901,8 @@ NL = json.loads(r'''{
   "Neue Wetterdaten laden": "Nieuwe weergegevens laden",
   "Neumond": "Nieuwe maan",
   "Neuseeland": "Nieuw-Zeeland",
-  "Next days": [
-    "Nächste Tage",
-    "Next days",
-    "Komende dagen"
-  ],
-  "Next hours": [
-    "Nächste Stunden",
-    "Next hours",
-    "Komende uren"
-  ],
+  "Next days": "Komende dagen",
+  "Next hours": "Komende uren",
   "Nicht erreichbar": "Niet bereikbaar",
   "Niederlande": "Nederland",
   "Niederländisch": "Nederlands",
@@ -2332,16 +1912,8 @@ NL = json.loads(r'''{
   "Niederschlagseinheit": "Neerslageenheid",
   "Niederschlagsmenge": "Neerslaghoeveelheid",
   "Nieselregen": "motregen",
-  "No active warnings": [
-    "Keine aktiven Warnungen",
-    "No active warnings",
-    "Geen actieve waarschuwingen"
-  ],
-  "No places yet — search worldwide and tap the star.": [
-    "Noch keine Orte — weltweit suchen und auf den Stern tippen.",
-    "No places yet — search worldwide and tap the star.",
-    "Nog geen plaatsen — zoek wereldwijd en tik op de ster."
-  ],
+  "No active warnings": "Geen actieve waarschuwingen",
+  "No places yet — search worldwide and tap the star.": "Nog geen plaatsen — zoek wereldwijd en tik op de ster.",
   "Noch keine Orte gespeichert. Suche weltweit nach einem Ort und tippe auf den Stern.": "Nog geen plaatsen opgeslagen. Zoek wereldwijd naar een plaats en tik op de ster.",
   "Noch keine Verlaufsdaten verfügbar.": "Nog geen verloopgegevens beschikbaar.",
   "Noch keine Werte da": "Nog geen waarden",
@@ -2363,26 +1935,14 @@ NL = json.loads(r'''{
   "ONO": "ONO",
   "OSO": "OZO",
   "Oberhausen": "Oberhausen",
-  "Observed": [
-    "Beobachtet",
-    "Observed",
-    "Waarneming"
-  ],
+  "Observed": "Waarneming",
   "Offene Daten": "Open gegevens",
-  "Offline data": [
-    "Offlinedaten",
-    "Offline data",
-    "Offline-gegevens"
-  ],
+  "Offline data": "Offline-gegevens",
   "Offline-Daten": "Offline gegevens",
   "Offline-Radar": "Offline radar",
   "Oktober": "oktober",
   "Oldenburg": "Oldenburg",
-  "Open menu": [
-    "Menü öffnen",
-    "Open menu",
-    "Menu openen"
-  ],
+  "Open menu": "Menu openen",
   "Open-Meteo": "Open-Meteo",
   "Open-Meteo Geocoding · GeoNames": "Open-Meteo geocoding · GeoNames",
   "Open-Meteo aktuell": "Open-Meteo actueel",
@@ -2404,33 +1964,17 @@ NL = json.loads(r'''{
   "Ostsüdosten": "Oostzuidoosten",
   "Overlay schließen": "Overlay sluiten",
   "Ozean": "Oceaan",
-  "Partly cloudy": [
-    "Teilweise bewölkt",
-    "Partly cloudy",
-    "Licht bewolkt"
-  ],
+  "Partly cloudy": "Licht bewolkt",
   "Pforzheim": "Pforzheim",
   "Polen": "Polen",
   "Portugal": "Portugal",
   "Potsdam": "Potsdam",
-  "Precipitation": [
-    "Niederschlag",
-    "Precipitation",
-    "Neerslag"
-  ],
-  "Pressure": [
-    "Druck",
-    "Pressure",
-    "Druk"
-  ],
+  "Precipitation": "Neerslag",
+  "Pressure": "Druk",
   "Prognose": "Voorspelling",
   "Radar": "Radar",
   "Radar abspielen": "Radar afspelen",
-  "Radar is only available for places in Germany.": [
-    "Radar ist nur für Orte in Deutschland verfügbar.",
-    "Radar is only available for places in Germany.",
-    "Radar is alleen beschikbaar voor plaatsen in Duitsland."
-  ],
+  "Radar is only available for places in Germany.": "Radar is alleen beschikbaar voor plaatsen in Duitsland.",
   "Radar ist gerade nicht erreichbar": "Radar is nu niet bereikbaar",
   "Radar nicht lesbar": "Radar kon niet worden gelezen",
   "Radar nur für Deutschland": "Radar alleen voor Duitsland",
@@ -2441,27 +1985,11 @@ NL = json.loads(r'''{
   "Radarverbund des Deutschen Wetterdienstes, alle fünf Minuten neu. Vergangene Messungen und 90-Minuten-Prognose in einer Ansicht.": "Het radarnetwerk van de Duitse weerdienst, elke vijf minuten nieuw. Eerdere metingen en een voorspelling van 90 minuten in één weergave.",
   "Radarzeitpunkt wählen": "Kies radartijdstip",
   "Radius": "Straal",
-  "Rain": [
-    "Regen",
-    "Rain",
-    "Regen"
-  ],
-  "Rangliste": [
-    "Rangliste",
-    "Ranking",
-    "Ranglijst"
-  ],
+  "Rain": "Regen",
+  "Rangliste": "Ranglijst",
   "Rangliste · {value}": "Ranglijst · {value}",
-  "Refresh": [
-    "Aktualisieren",
-    "Refresh",
-    "Vernieuwen"
-  ],
-  "Refresh interval": [
-    "Aktualisierungsintervall",
-    "Refresh interval",
-    "Vernieuwingsinterval"
-  ],
+  "Refresh": "Vernieuwen",
+  "Refresh interval": "Vernieuwingsinterval",
   "Regen": "Regen",
   "Regen im Anmarsch": "Regen onderweg",
   "Regen im Blick": "Regen in zicht",
@@ -2475,11 +2003,7 @@ NL = json.loads(r'''{
   "Regenwahrscheinlichkeit": "Regenkans",
   "Regenwahrscheinlichkeit in %": "Regenkans in %",
   "Region & Sprache": "Regio & taal",
-  "Remove": [
-    "Entfernen",
-    "Remove",
-    "Verwijderen"
-  ],
+  "Remove": "Verwijderen",
   "Reutlingen": "Reutlingen",
   "Rheinland-Pfalz": "Rijnland-Palts",
   "Rostock": "Rostock",
@@ -2509,30 +2033,14 @@ NL = json.loads(r'''{
   "Schweiz": "Zwitserland",
   "Schwer": "Ernstig",
   "Schwerin": "Schwerin",
-  "Search worldwide": [
-    "Weltweit suchen",
-    "Search worldwide",
-    "Wereldwijd zoeken"
-  ],
+  "Search worldwide": "Wereldwijd zoeken",
   "September": "september",
-  "Settings": [
-    "Einstellungen",
-    "Settings",
-    "Instellingen"
-  ],
+  "Settings": "Instellingen",
   "Sichtweite": "Zicht",
-  "Sleet": [
-    "Schneeregen",
-    "Sleet",
-    "IJzel"
-  ],
+  "Sleet": "IJzel",
   "Slowakei": "Slowakije",
   "Slowenien": "Slovenië",
-  "Snow": [
-    "Schnee",
-    "Snow",
-    "Sneeuw"
-  ],
+  "Snow": "Sneeuw",
   "So": "zo",
   "Sommerlich warm": "Zomers warm",
   "Sonne": "Zon",
@@ -2544,22 +2052,14 @@ NL = json.loads(r'''{
   "Sonnenuntergang": "Zonsondergang",
   "Sonnigste Städte": "Zonnigste steden",
   "Sonntag": "zondag",
-  "Source": [
-    "Quelle",
-    "Source",
-    "Bron"
-  ],
+  "Source": "Bron",
   "Spanien": "Spanje",
   "Sprache": "Taal",
   "Später einrichten": "Later instellen",
   "Später kann etwas Regen dazukommen.": "Later kan er wat regen bijkomen.",
   "Stadt anklicken für das komplette Wetter": "Klik op een stad voor het volledige weer",
   "Standardeinstellungen laden": "Standaardinstellingen laden",
-  "Station": [
-    "Station",
-    "Station",
-    "Station"
-  ],
+  "Station": "Station",
   "Strg ,": "Ctrl ,",
   "Strg K": "Ctrl K",
   "Strg R": "Ctrl R",
@@ -2574,11 +2074,7 @@ NL = json.loads(r'''{
   "Suche & Befehle": "Zoeken & opdrachten",
   "Suchergebnisse": "Zoekresultaten",
   "Sylt (Westerland)": "Sylt (Westerland)",
-  "System": [
-    "System",
-    "System",
-    "Systeem"
-  ],
+  "System": "Systeem",
   "System folgen": "Systeem volgen",
   "Südafrika": "Zuid-Afrika",
   "Süden": "Zuiden",
@@ -2597,16 +2093,8 @@ NL = json.loads(r'''{
   "Temperatur- und Regenprognose": "Temperatuur- en regenvoorspelling",
   "Temperatureinheit": "Temperatuureenheid",
   "Tendenz {value}": "Trend {value}",
-  "Theme": [
-    "Design",
-    "Theme",
-    "Thema"
-  ],
-  "Thunderstorm": [
-    "Gewitter",
-    "Thunderstorm",
-    "Onweer"
-  ],
+  "Theme": "Thema",
+  "Thunderstorm": "Onweer",
   "Thüringen": "Thüringen",
   "Tiefstwert": "Laag",
   "Tipp: Im Suchfeld mit ↑ und ↓ navigieren und mit Enter öffnen.": "Tip: navigeer in het zoekveld met ↑ en ↓ en open met Enter.",
@@ -2621,16 +2109,8 @@ NL = json.loads(r'''{
   "Unbekannt": "Onbekend",
   "Unbekannter Fehler bei der Datenabfrage.": "Onbekende fout bij het ophalen van de gegevens.",
   "Ungarn": "Hongarije",
-  "Units": [
-    "Einheiten",
-    "Units",
-    "Eenheden"
-  ],
-  "Up to date": [
-    "Aktuell",
-    "Up to date",
-    "Actueel"
-  ],
+  "Units": "Eenheden",
+  "Up to date": "Actueel",
   "VSync": "VSync",
   "Verbindung wieder da. Brise lädt frische Wetterdaten.": "Verbinding terug. Brise haalt verse weergegevens op.",
   "Vereinigte Staaten": "Verenigde Staten",
@@ -2638,11 +2118,7 @@ NL = json.loads(r'''{
   "Versuche einen anderen Ortsnamen oder einen Befehl wie „Radar“.": "Probeer een andere plaatsnaam of een opdracht zoals „Radar“.",
   "Versuche einen anderen Ortsnamen.": "Probeer een andere plaatsnaam.",
   "Violett": "Paars",
-  "Visibility": [
-    "Sichtweite",
-    "Visibility",
-    "Zicht"
-  ],
+  "Visibility": "Zicht",
   "Vollmond": "Volle maan",
   "Von der Messstation": "Van het meetstation",
   "Vor Sonnenaufgang": "Voor zonsopkomst",
@@ -2658,26 +2134,10 @@ NL = json.loads(r'''{
   "Warnung": "waarschuwing",
   "Warnungen": "waarschuwingen",
   "Was die Farben bedeuten": "Wat de kleuren betekenen",
-  "Weather": [
-    "Wetter",
-    "Weather",
-    "Weer"
-  ],
-  "Weather data could not be loaded.": [
-    "Wetterdaten konnten nicht geladen werden.",
-    "Weather data could not be loaded.",
-    "Weergegevens konden niet worden geladen."
-  ],
-  "Weather provider": [
-    "Wetteranbieter",
-    "Weather provider",
-    "Weerbron"
-  ],
-  "Weather wherever you are": [
-    "Wetter, wo immer du bist",
-    "Weather wherever you are",
-    "Weer waar je ook bent"
-  ],
+  "Weather": "Weer",
+  "Weather data could not be loaded.": "Weergegevens konden niet worden geladen.",
+  "Weather provider": "Weerbron",
+  "Weather wherever you are": "Weer waar je ook bent",
   "Weiter →": "Verder →",
   "Weitere Orte weltweit": "Meer plaatsen wereldwijd",
   "Weitere Orte weltweit werden gesucht …": "Meer plaatsen wereldwijd worden gezocht …",
@@ -2719,32 +2179,20 @@ NL = json.loads(r'''{
   "Wird geladen …": "Laden …",
   "Wolfsburg": "Wolfsburg",
   "Wolken": "Wolken",
-  "Worldwide": [
-    "Weltweit",
-    "Worldwide",
-    "Wereldwijd"
-  ],
+  "Worldwide": "Wereldwijd",
   "Wuppertal": "Wuppertal",
   "Wähle einen Tag für die Stundenübersicht und Details aus.": "Kies een dag voor het uurlijkse overzicht en de details.",
   "Wähle, wie Brise für dich aussehen soll. Akzentfarben kommen später dazu.": "Kies hoe Brise er voor jou uit moet zien. Accentkleuren volgen later.",
   "Wärmste Städte": "Warmste steden",
   "Wärmster Ort": "Warmste plaats",
   "Würzburg": "Würzburg",
-  "Your places": [
-    "Deine Orte",
-    "Your places",
-    "Jouw plaatsen"
-  ],
+  "Your places": "Jouw plaatsen",
   "Zeitpunkt unbekannt": "Tijd onbekend",
   "Zeitraum wählen": "Kies een periode",
   "Zoll": "Inches",
   "Zu Favoriten hinzufügen": "Aan favorieten toevoegen",
   "Zugspitze": "Zugspitze",
-  "Zunehmend": [
-    "Zunehmend",
-    "Waxing",
-    "Wassend"
-  ],
+  "Zunehmend": "Wassend",
   "Zunehmende Sichel": "Wassende sikkel",
   "Zunehmender Halbmond": "Wassende halve maan",
   "Zunehmender Mond": "Wassende maan",
@@ -2752,11 +2200,7 @@ NL = json.loads(r'''{
   "ab {day} {time} Uhr": "vanaf {day} om {time}",
   "abnehmend": "afnemend",
   "aktuell aktiv": "nu actief",
-  "bis": [
-    "bis",
-    "until",
-    "tot"
-  ],
+  "bis": "tot",
   "bis {count} % Regen": "tot {count} % regen",
   "bis {day} {time}": "tot {day} {time}",
   "bis {day} {time} Uhr": "tot {day} om {time}",
@@ -2773,11 +2217,7 @@ NL = json.loads(r'''{
   "leichter Regen": "lichte regen",
   "lädt": "laden",
   "m/s": "m/s",
-  "minutes": [
-    "Minuten",
-    "minutes",
-    "minuten"
-  ],
+  "minutes": "minuten",
   "mm": "mm",
   "mm/h": "mm/uur",
   "mph": "mph",
