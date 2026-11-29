@@ -3,6 +3,13 @@ import QtQuick.Window
 
 Rectangle {
     id: bar
+    function tr(key) {
+        if (!brise)
+            return ""
+        var language = brise.language
+        return brise.tr(key)
+    }
+
     property var windowRef: null
     property var searchOverlay: null
     property var settingsOverlay: null
@@ -173,7 +180,7 @@ Rectangle {
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: bar.width > 940
-                                    text: brise.tr(modelData.label)
+                                    text: tr(modelData.label)
                                     color: navButton.activeNav ? (Theme.day ? "#ffffff" : "#04231e") : Theme.text3
                                     font.family: Theme.fontBody
                                     font.pixelSize: 12
@@ -220,7 +227,7 @@ Rectangle {
                 Text {
                     id: liveText
                     anchors.verticalCenter: parent.verticalCenter
-                    text: brise.providerLabel + " " + brise.tr("Daten aktuell")
+                    text: brise.providerLabel + " " + tr("Daten aktuell")
                     color: Theme.text3
                     font.pixelSize: 10
                     font.weight: Font.DemiBold
@@ -280,7 +287,7 @@ Rectangle {
                 Text {
                     id: searchLabel
                     visible: bar.width > 1120
-                    text: brise.tr("Suche")
+                    text: tr("Suche")
                     color: Theme.text3
                     font.pixelSize: 12
                 }
@@ -294,7 +301,7 @@ Rectangle {
                     Text {
                         id: shortcutText
                         anchors.centerIn: parent
-                        text: brise.tr("Strg K")
+                        text: tr("Strg K")
                         color: Theme.text3
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
