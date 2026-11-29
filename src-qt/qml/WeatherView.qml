@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 
 Item {
     id: view
@@ -14,6 +15,7 @@ Item {
     property bool loading: !current || !current.temp
     property string trendRange: "48h"
     property var chart: (wx.charts && wx.charts[trendRange]) || ({})
+    readonly property int chromeFactor: (Screen.devicePixelRatio || 1) > 1.01 ? 2 : 1
 
     property int gap: 16
     property int contentWidth: Math.max(0, Math.min(1560, view.width - 52))
@@ -98,23 +100,32 @@ Item {
             width: view.width
             height: toolbar.height + 13 + dashboard.height
 
-            BorderImage {
+            Item {
                 id: weatherChrome
                 x: 0
                 y: -22
-                width: view.width
-                height: Math.max(1546, flick.contentHeight)
+                width: view.width * chromeFactor
+                height: Math.max(1546, flick.contentHeight) * chromeFactor
                 z: -1
-                source: Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day.png")
-                                  : Qt.resolvedUrl("../assets/weather-chrome-ref.png")
-                border.left: 28
-                border.top: 28
-                border.right: 28
-                border.bottom: 28
-                horizontalTileMode: BorderImage.Stretch
-                verticalTileMode: BorderImage.Stretch
-                smooth: true
-                cache: true
+                scale: 1 / chromeFactor
+                transformOrigin: Item.TopLeft
+
+                BorderImage {
+                    anchors.fill: parent
+                    source: chromeFactor === 2
+                        ? (Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day@2x.png")
+                                     : Qt.resolvedUrl("../assets/weather-chrome-ref@2x.png"))
+                        : (Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day.png")
+                                     : Qt.resolvedUrl("../assets/weather-chrome-ref.png"))
+                    border.left: 28 * chromeFactor
+                    border.top: 28 * chromeFactor
+                    border.right: 28 * chromeFactor
+                    border.bottom: 28 * chromeFactor
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: true
+                    cache: true
+                }
             }
 
             // ---------- toolbar ----------
@@ -639,20 +650,23 @@ Item {
                                         }
                                     }
                                     Column {
+                                        width: Math.max(0, outlookRect.width - 56)
                                         spacing: 2
                                         Text {
+                                            width: parent.width
                                             text: view.value(wx, "rain_start", false) ? "Regen im Blick" : "NÄCHSTE STUNDEN"
                                             color: Theme.text2
                                             font.pixelSize: 10
                                             font.weight: Font.DemiBold
                                             font.letterSpacing: 0.5
+                                            elide: Text.ElideRight
                                         }
                                         Text {
                                             text: view.text(wx, "hero_outlook", "Voraussichtlich trocken — ruhiges Wetter in Sicht.")
                                             color: Theme.text
                                             font.pixelSize: 11
                                             lineHeight: 1.4
-                                            width: Math.min(280, heroFooter.width - 100)
+                                            width: parent.width
                                             elide: Text.ElideRight
                                         }
                                     }

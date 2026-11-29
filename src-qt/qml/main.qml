@@ -11,6 +11,8 @@ ApplicationWindow {
     color: Theme.bgDeep
     flags: Qt.Window | Qt.FramelessWindowHint
 
+    readonly property int chromeFactor: (Screen.devicePixelRatio || 1) > 1.01 ? 2 : 1
+
     function syncTheme() {
         Theme.day = brise.isDay
         Theme.themeName = brise.themeName
@@ -44,28 +46,41 @@ ApplicationWindow {
         id: ambient
         anchors.fill: parent
         z: 0
-        source: Theme.day ? Qt.resolvedUrl("../assets/ambient-ref-day.png")
-                          : Qt.resolvedUrl("../assets/ambient-ref.png")
+        source: chromeFactor === 2
+            ? (Theme.day ? Qt.resolvedUrl("../assets/ambient-ref-day@2x.png")
+                         : Qt.resolvedUrl("../assets/ambient-ref@2x.png"))
+            : (Theme.day ? Qt.resolvedUrl("../assets/ambient-ref-day.png")
+                         : Qt.resolvedUrl("../assets/ambient-ref.png"))
         fillMode: Image.Stretch
         smooth: true
         cache: true
     }
 
-    BorderImage {
+    Item {
         id: shellChrome
-        anchors.fill: parent
         z: 0
         visible: brise.viewName === "weather"
-        source: Theme.day ? Qt.resolvedUrl("../assets/shell-chrome-ref-day.png")
-                          : Qt.resolvedUrl("../assets/shell-chrome-ref.png")
-        border.left: sidebar.width
-        border.top: Theme.titlebarHeight
-        border.right: 0
-        border.bottom: 0
-        horizontalTileMode: BorderImage.Stretch
-        verticalTileMode: BorderImage.Stretch
-        smooth: true
-        cache: true
+        width: win.width * chromeFactor
+        height: win.height * chromeFactor
+        scale: 1 / chromeFactor
+        transformOrigin: Item.TopLeft
+
+        BorderImage {
+            anchors.fill: parent
+            source: chromeFactor === 2
+                ? (Theme.day ? Qt.resolvedUrl("../assets/shell-chrome-ref-day@2x.png")
+                             : Qt.resolvedUrl("../assets/shell-chrome-ref@2x.png"))
+                : (Theme.day ? Qt.resolvedUrl("../assets/shell-chrome-ref-day.png")
+                             : Qt.resolvedUrl("../assets/shell-chrome-ref.png"))
+            border.left: sidebar.width * chromeFactor
+            border.top: Theme.titlebarHeight * chromeFactor
+            border.right: 0
+            border.bottom: 0
+            horizontalTileMode: BorderImage.Stretch
+            verticalTileMode: BorderImage.Stretch
+            smooth: true
+            cache: true
+        }
     }
 
     Column {
