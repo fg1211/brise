@@ -34,10 +34,11 @@ Item {
         sun: [[0, "#5b6b7d"], [8, "#7199a9"], [18, "#a9c99a"], [32, "#e4d17f"], [46, "#ffca73"], [60, "#ffb35c"]]
     })
     readonly property var offsets: ({
-        duesseldorf: [-17, -9], koeln: [13, 12], dortmund: [11, -14],
-        mainz: [13, 14], frankfurt: [-9, 11], saarbruecken: [-8, 11],
+        duesseldorf: [-17, -9], koeln: [18, 20], dortmund: [14, 8],
+        mainz: [-22, 12], frankfurt: [16, -12], saarbruecken: [-8, 11],
         freiburg: [-9, 11], hannover: [10, -10], magdeburg: [11, -9],
-        nuernberg: [10, 10], stuttgart: [-10, 10], muenchen: [10, -8]
+        nuernberg: [10, 10], stuttgart: [-10, 10], muenchen: [10, -8],
+        muenster: [-14, -8]
     })
 
     // GERMANY_GEO.bounds and GERMANY_VIEW from ui/js/app.js.
