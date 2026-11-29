@@ -502,12 +502,14 @@ Item {
                             height: 109
                             spacing: view.stacked ? 12 : 19
                             Item {
-                                width: 91
+                                width: view.stacked ? 110 : 91
                                 height: 83
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.verticalCenterOffset: 13
                                 property string tempText: view.text(view.current, "temp", "–")
-                                property real tempSize: Math.round(Math.min(view.stacked ? 88 : 104, Math.max(68, (view.width + 264) * (view.stacked ? 0.09 : 0.073))))
+                                property real tempSize: Math.round(view.stacked
+                                    ? Math.min(76, Math.max(58, (view.width + 264) * 0.075))
+                                    : Math.min(104, Math.max(68, (view.width + 264) * 0.073)))
                                 Row {
                                     anchors.left: parent.left
                                     anchors.leftMargin: 9
@@ -522,7 +524,7 @@ Item {
                                         font.family: Theme.fontDisplay
                                         font.pixelSize: parent.parent.tempSize - 6
                                         font.weight: Font.Light
-                                        lineHeight: 83.2
+                                        lineHeight: Math.min(83, Math.max(62, parent.parent.tempSize + 10))
                                         lineHeightMode: Text.FixedHeight
                                     }
                                     Text {
@@ -534,7 +536,7 @@ Item {
                                         font.family: Theme.fontDisplay
                                         font.pixelSize: parent.parent.tempSize - 4
                                         font.weight: Font.Light
-                                        lineHeight: 83.2
+                                        lineHeight: Math.min(83, Math.max(62, parent.parent.tempSize + 10))
                                         lineHeightMode: Text.FixedHeight
                                     }
                                 }
