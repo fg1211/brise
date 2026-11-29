@@ -22,11 +22,16 @@ Canvas {
         if (points.length < 2)
             return;
 
+        const dataWidth = Number(data.width || chart.width);
+        const dataHeight = Number(data.height || chart.height);
+        ctx.save();
+        ctx.scale(chart.width / dataWidth, chart.height / dataHeight);
+
         const top = Number(data.top || 22);
         const bottom = Number(data.bottom || 34);
         const left = Number(data.left || 39);
         const right = Number(data.right || 17);
-        const baseline = Number(data.baseline || (chart.height - bottom));
+        const baseline = Number(data.baseline || (dataHeight - bottom));
         const lineColor = dayTheme ? "#0f9b83" : "#89f4d9";
         const rainColor = dayTheme ? "#378fd2" : "#65baff";
         const nightColor = dayTheme ? "rgba(44,87,142,0.055)" : "rgba(122,162,255,0.065)";
@@ -44,7 +49,7 @@ Canvas {
         for (const line of (data.grid || [])) {
             ctx.beginPath();
             ctx.moveTo(left, line.y);
-            ctx.lineTo(chart.width - right, line.y);
+            ctx.lineTo(dataWidth - right, line.y);
             ctx.stroke();
         }
         ctx.setLineDash([]);
@@ -127,7 +132,7 @@ Canvas {
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(left, baseline);
-        ctx.lineTo(chart.width - right, baseline);
+        ctx.lineTo(dataWidth - right, baseline);
         ctx.stroke();
 
         ctx.fillStyle = Theme.day ? "#71878b" : "#708991";
@@ -151,7 +156,8 @@ Canvas {
         ctx.fillStyle = Theme.day ? "#0d9f86" : "#7deed3";
         ctx.font = "700 7.5px Inter";
         ctx.textBaseline = "alphabetic";
-        const nowX = Math.min(chart.width - right - 20, Math.max(left + 20, data.now_x || left));
+        const nowX = Math.min(dataWidth - right - 20, Math.max(left + 20, data.now_x || left));
         ctx.fillText(data.now_label || "JETZT", nowX, top - 7);
+        ctx.restore();
     }
 }
