@@ -157,6 +157,10 @@ class Controller(QObject):
         self.germany_metric = "temp"
         self._radar_lock = threading.Lock()
         self.status = ""
+        self._status_timer = QTimer(self)
+        self._status_timer.setSingleShot(True)
+        self._status_timer.setInterval(3200)
+        self._status_timer.timeout.connect(self.clearStatus)
         self.view = "weather"
         self.clock_time = "--:--"
         self.clock_date = ""
@@ -196,10 +200,18 @@ class Controller(QObject):
             "lat": city.lat, "lon": city.lon, "custom": city.custom,
         }
 
-    def _set_status(self, value: str) -> None:
+    def _set_status(self, value: str, transient: bool = False) -> None:
+        if transient and value:
+            self._status_timer.start()
+        else:
+            self._status_timer.stop()
         if self.status != value:
             self.status = value
             self.statusChanged.emit()
+
+    @Slot()
+    def clearStatus(self) -> None:
+        self._set_status("")
 
     def _is_day(self) -> bool:
         theme = str(self.settings["theme"])
@@ -619,14 +631,14 @@ class Controller(QObject):
         built["temperature"] = current.get("temp_c")
         built["icon"] = current.get("icon") or "cloudy"
         self.weather[city.id] = built
-        self._set_status(self.providerLabel)
+        self._set_status("")
         self.weatherChanged.emit()
         self.favoritesChanged.emit()
 
     @Slot(bool)
     def loadWeather(self, force: bool) -> None:
         city = self._city()
-        self._set_status(self._tr("Wetter lädt"))
+        self._set_status(self._tr("Wetter lädt"), True)
 
         def done(result: Any) -> None:
             if isinstance(result, Exception):
@@ -640,7 +652,7 @@ class Controller(QObject):
     def loadRadar(self) -> None:
         city = self._city()
         if not self.settings.uses_dwd(city):
-            self._set_status(self._tr("Radar ist nur für Orte in Deutschland verfügbar."))
+            self._set_status(self._tr("Radar ist nur für Orte in Deutschland verfügbar."), True)
             return
         self.radar_generation += 1
         generation = self.radar_generation
@@ -748,7 +760,7 @@ class Controller(QObject):
         self.settings = model.Settings()
         self._apply_refresh_timer()
         self._broadcast_settings()
-        self._set_status(self._tr("Einstellungen zurückgesetzt."))
+        self._set_status(self._tr("Einstellungen zurückgesetzt."), True)
         self.loadWeather(True)
 
     @Slot()
@@ -763,7 +775,7 @@ class Controller(QObject):
 
     # ------------------------------------------------------------- initialization
     def initialize(self) -> None:
-        self._set_status(self.providerLabel)
+        self._set_status("")
         if os.environ.get("BRISE_SMOKE_V1"):
             self.selected_id = "berlin"
             self.settings.values["theme"] = "night"
