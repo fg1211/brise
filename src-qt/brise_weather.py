@@ -393,6 +393,15 @@ def as_v1_bundle(data: dict[str, Any], city: City | None = None) -> dict[str, An
     return bundle
 
 
+def cached_weather(city: City, settings: Settings) -> dict[str, Any] | None:
+    """Return the last stored bundle for a city without touching the network."""
+    provider = "dwd" if settings.uses_dwd(city) else "om"
+    cached = _read_cache(f"weather_{cache_key(city.id)}_{provider}")
+    if not isinstance(cached, dict):
+        return None
+    return as_v1_bundle(cached, city)
+
+
 def fetch_weather(city: City, settings: Settings, force: bool = False) -> dict[str, Any]:
     provider = "dwd" if settings.uses_dwd(city) else "om"
     key = f"weather_{cache_key(city.id)}_{provider}"
