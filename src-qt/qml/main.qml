@@ -51,14 +51,19 @@ ApplicationWindow {
         cache: true
     }
 
-    Image {
+    BorderImage {
         id: shellChrome
         anchors.fill: parent
         z: 0
         visible: brise.viewName === "weather"
         source: Theme.day ? Qt.resolvedUrl("../assets/shell-chrome-ref-day.png")
                           : Qt.resolvedUrl("../assets/shell-chrome-ref.png")
-        fillMode: Image.Stretch
+        border.left: Theme.sidebarWidth
+        border.top: Theme.titlebarHeight
+        border.right: 0
+        border.bottom: 0
+        horizontalTileMode: BorderImage.Stretch
+        verticalTileMode: BorderImage.Stretch
         smooth: true
         cache: true
     }
