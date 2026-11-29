@@ -168,6 +168,8 @@ class Controller(QObject):
         self.search_generation = 0
         self.radar_generation = 0
         self.germany_generation = 0
+        self.weather_generation: dict[str, int] = {}
+        self._weather_epoch = 0
 
         self._tick_timer = QTimer(self)
         self._tick_timer.setInterval(1000)
@@ -250,6 +252,15 @@ class Controller(QObject):
             return
         self.radar_frame = (self.radar_frame + 1) % len(self.radar["frames"])
 
+    def _invalidate_radar(self) -> None:
+        self.radar_generation += 1
+        self._radar_timer.stop()
+        with self._radar_lock:
+            self.radar = None
+        self.radar_city = ""
+        self.radar_frame = 0
+        self.radarChanged.emit()
+
     def radar_frame_payload(self, index: int) -> tuple[int, int, str] | None:
         with self._radar_lock:
             frames = (self.radar or {}).get("frames", [])
@@ -258,7 +269,18 @@ class Controller(QObject):
             frame = frames[index % len(frames)]
             return int(frame["width"]), int(frame["height"]), str(frame["data"])
 
+    def _begin_weather_load(self, city_id: str) -> tuple[int, int, model.Settings, str]:
+        """Start one weather request with an immutable settings snapshot."""
+        self.weather_generation[city_id] = self.weather_generation.get(city_id, 0) + 1
+        return (self.weather_generation[city_id], self._weather_epoch,
+                model.Settings(dict(self.settings.values)), self._language())
+
+    def _weather_load_current(self, city_id: str, generation: int, epoch: int) -> bool:
+        return (generation == self.weather_generation.get(city_id)
+                and epoch == self._weather_epoch)
+
     def _broadcast_settings(self) -> None:
+        self._weather_epoch += 1
         self.settings.save()
         self.settingsChanged.emit()
         self.cityChanged.emit()
@@ -323,7 +345,9 @@ class Controller(QObject):
                 continue
             entry = self._city_dict(city)
             data = self.weather.get(city_id)
-            entry["temperature"] = _round_temp(data["temperature"]) if data and data.get("temperature") is not None else None
+            temperature = data.get("temperature") if data else None
+            entry["temperature"] = _round_temp(temperature) if temperature is not None else None
+            entry["temperatureText"] = self.formatTemp(temperature)
             entry["icon"] = data.get("icon", "cloudy") if data else "cloudy"
             result.append(entry)
         return result
@@ -351,6 +375,10 @@ class Controller(QObject):
     @Property(bool, notify=radarChanged)
     def radarPlaying(self) -> bool:
         return self._radar_timer.isActive()
+
+    @Property(bool, notify=radarChanged)
+    def radarStale(self) -> bool:
+        return bool((self.radar or {}).get("stale"))
 
     @Property(str, notify=radarChanged)
     def radarImageSource(self) -> str:
@@ -562,10 +590,9 @@ class Controller(QObject):
         self.cityChanged.emit()
         self.favoritesChanged.emit()
         self.weatherChanged.emit()
-        with self._radar_lock:
-            self.radar = None
-        self.radar_frame = 0
-        self.radarChanged.emit()
+        self._invalidate_radar()
+        if self.view == "radar":
+            self.loadRadar()
         if city_id not in self.weather:
             self.loadWeather(False)
 
@@ -609,9 +636,14 @@ class Controller(QObject):
     def search(self, query: str) -> None:
         self.search_generation += 1
         generation = self.search_generation
+        self.search_results = []
+        self.searchChanged.emit()
 
         def done(result: Any) -> None:
-            if generation != self.search_generation or isinstance(result, Exception):
+            if generation != self.search_generation:
+                return
+            if isinstance(result, Exception):
+                self._set_status(self._tr("Suche nicht erreichbar"), True)
                 return
             self.search_results = [self._city_dict(city) for city in result]
             self.searchChanged.emit()
@@ -619,15 +651,18 @@ class Controller(QObject):
         _run_async(lambda: weather.search_places(query, self._language()), done, self)
 
     def _apply_weather_result(
-        self, result: Any, city: model.City, now: Any = None, silent: bool = False
+        self, result: Any, city: model.City, now: Any = None, silent: bool = False,
+        settings: model.Settings | None = None, language: str | None = None,
     ) -> None:
         """Convert a fetched bundle into the exact old v1 view model."""
+        settings = settings if settings is not None else self.settings
+        language = language if language is not None else self._language()
         bundle = weather.as_v1_bundle(result if isinstance(result, dict) else {}, city)
         built = weather_model.build_model(
             bundle,
             self._city_dict(city),
-            dict(self.settings.values),
-            self._language(),
+            dict(settings.values),
+            language,
             now,
         )
         current = built.get("current") or {}
@@ -643,27 +678,38 @@ class Controller(QObject):
     @Slot(bool)
     def loadWeather(self, force: bool) -> None:
         city = self._city()
+        generation, epoch, settings, language = self._begin_weather_load(city.id)
         self._set_status(self._tr("Wetter lädt"), True)
 
         def done(result: Any) -> None:
+            if not self._weather_load_current(city.id, generation, epoch):
+                return
             if isinstance(result, Exception):
                 self._set_status(f"{self._tr('Wetter nicht erreichbar')}: {result}")
                 return
-            self._apply_weather_result(result, city)
+            self._apply_weather_result(
+                result, city, silent=self.selected_id != city.id,
+                settings=settings, language=language,
+            )
 
-        _run_async(lambda: weather.fetch_weather(city, self.settings, force), done, self)
+        _run_async(lambda: weather.fetch_weather(city, settings, force), done, self)
 
     @Slot()
     def loadRadar(self) -> None:
         city = self._city()
         if not self.settings.uses_dwd(city):
-            self._set_status(self._tr("Radar ist nur für Orte in Deutschland verfügbar."), True)
+            self._invalidate_radar()
+            self._set_status(
+                self._tr("Der Regenradar kommt vom DWD und ist nur für Orte in Deutschland verfügbar."),
+                True,
+            )
             return
+        self._radar_timer.stop()
         self.radar_generation += 1
         generation = self.radar_generation
 
         def done(result: Any) -> None:
-            if generation != self.radar_generation:
+            if generation != self.radar_generation or self.selected_id != city.id:
                 return
             if isinstance(result, Exception):
                 self._set_status(str(result))
@@ -785,16 +831,23 @@ class Controller(QObject):
             return
         if city.id in self.weather and not force:
             return
+        generation, epoch, settings, language = self._begin_weather_load(city.id)
         if not force:
-            cached = weather.cached_weather(city, self.settings)
+            cached = weather.cached_weather(city, settings)
             if cached is not None:
-                self._apply_weather_result(cached, city, silent=True)
+                self._apply_weather_result(
+                    cached, city, silent=True, settings=settings, language=language,
+                )
 
         def done(result: Any) -> None:
+            if not self._weather_load_current(city.id, generation, epoch):
+                return
             if not isinstance(result, Exception):
-                self._apply_weather_result(result, city, silent=True)
+                self._apply_weather_result(
+                    result, city, silent=True, settings=settings, language=language,
+                )
 
-        _run_async(lambda: weather.fetch_weather(city, self.settings, force), done, self)
+        _run_async(lambda: weather.fetch_weather(city, settings, force), done, self)
 
     def _prefetch_favorite_weather(self) -> None:
         for city_id in self.favorites:

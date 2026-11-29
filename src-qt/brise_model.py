@@ -213,12 +213,7 @@ class Settings:
         for key in ("animations", "acceleration", "vsync"):
             self.values[key] = bool(self.values.get(key, True))
         provider = str(self.values.get("provider", "dwd")).lower()
-        if provider not in ("dwd", "open-meteo"):
-            provider = "dwd"
-        if self.values["country"] == "DE":
-            self.values["provider"] = provider
-        else:
-            self.values["provider"] = "open-meteo"
+        self.values["provider"] = provider if provider in ("dwd", "open-meteo") else "dwd"
         overrides = self.values.get("city_providers")
         if isinstance(overrides, dict):
             self.values["city_providers"] = {
@@ -231,10 +226,14 @@ class Settings:
     def save(self) -> None:
         _save_json("settings.json", self.values)
 
-    def uses_dwd(self, city: City) -> bool:
+    def effective_provider(self, city: City) -> str:
+        if city.country.upper() != "DE":
+            return "open-meteo"
         override = self.values["city_providers"].get(city.id)
-        provider = override or self.values["provider"]
-        return city.country.upper() == "DE" and provider == "dwd"
+        return override or self.values["provider"]
+
+    def uses_dwd(self, city: City) -> bool:
+        return self.effective_provider(city) == "dwd"
 
     def __getitem__(self, key: str) -> Any:
         return self.values[key]

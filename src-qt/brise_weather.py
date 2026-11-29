@@ -170,7 +170,7 @@ def parse_bright_sky(current: dict[str, Any], hourly: dict[str, Any], city: City
         timestamp = text(record.get("timestamp"))
         if not timestamp:
             continue
-        temperature = number(record.get("temperature")) or 0.0
+        temperature = number(record.get("temperature"))
         icon = text(record.get("icon"))
         condition = text(record.get("condition"))
         hours.append({
@@ -188,19 +188,21 @@ def parse_bright_sky(current: dict[str, Any], hourly: dict[str, Any], city: City
                    "sunrise": sunrise, "sunset": sunset}
             days.append(day)
         else:
-            day["high"] = max(day["high"], temperature)
-            day["low"] = min(day["low"], temperature)
+            if temperature is not None:
+                day["high"] = temperature if day["high"] is None else max(day["high"], temperature)
+                day["low"] = temperature if day["low"] is None else min(day["low"], temperature)
             day["probability"] = max(day.get("probability", 0.0), probability)
         day["precipitation"] += number(record.get("precipitation")) or 0.0
     data = _base_weather(city)
     sources = current.get("sources")
     station = sources[0].get("station_name") if isinstance(sources, list) and sources and isinstance(sources[0], dict) else None
     icon = text(now.get("icon"))
+    current_temp = number(now.get("temperature"))
     data.update({
         "provider": "dwd", "station": station or "DWD-Station", "observed_at": text(now.get("timestamp")),
-        "temperature": number(now.get("temperature")) or 0.0,
-        "feels_like": apparent_temperature(number(now.get("temperature")) or 0.0,
-                                           number(now.get("wind_speed_10")), number(now.get("relative_humidity"))),
+        "temperature": current_temp,
+        "feels_like": apparent_temperature(current_temp, number(now.get("wind_speed_10")),
+                                           number(now.get("relative_humidity"))) if current_temp is not None else None,
         "humidity": number(now.get("relative_humidity")),
         "wind_speed": number(now.get("wind_speed_10")), "wind_gust": number(now.get("wind_gust_speed_10")),
         "wind_dir": number(now.get("wind_direction_10")), "pressure": number(now.get("pressure_msl")),
@@ -255,10 +257,20 @@ def parse_open_meteo(response: dict[str, Any], city: City) -> dict[str, Any]:
                      "sunrise": text(daily_at("sunrise")), "sunset": text(daily_at("sunset"))})
 
     data = _base_weather(city)
-    sunshine = number(current.get("sunshine_duration"))
+    # Open-Meteo reports sunshine_duration per day, not in the current block.
+    sunshine = None
+    sunshine_values = daily_raw.get("sunshine_duration")
+    current_date = text(current.get("time"))[:10]
+    if current_date and isinstance(sunshine_values, list):
+        for index, date in enumerate(dates):
+            if date == current_date and index < len(sunshine_values):
+                sunshine = number(sunshine_values[index])
+                break
+    if sunshine is None:
+        sunshine = number(current.get("sunshine_duration"))
     data.update({
         "provider": "open-meteo", "station": "Open-Meteo", "observed_at": text(current.get("time")),
-        "temperature": number(current.get("temperature_2m")) or 0.0,
+        "temperature": number(current.get("temperature_2m")),
         "feels_like": number(current.get("apparent_temperature")),
         "humidity": number(current.get("relative_humidity_2m")),
         "wind_speed": number(current.get("wind_speed_10m")), "wind_gust": number(current.get("wind_gusts_10m")),
@@ -272,14 +284,15 @@ def parse_open_meteo(response: dict[str, Any], city: City) -> dict[str, Any]:
     return data
 
 
-def alerts_for(city: City) -> list[dict[str, str]]:
+def alerts_for(city: City) -> tuple[list[dict[str, str]], bool]:
+    """Return alerts and whether the alert source could be queried successfully."""
     if city.country.upper() != "DE":
-        return []
+        return [], True
     try:
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
         payload = get_json(f"{BRIGHT_SKY}/alerts", {"lat": city.lat, "lon": city.lon, "tz": "Europe/Berlin", "date": now})
     except Exception:
-        return []
+        return [], False
     result = []
     for alert in payload.get("alerts", []) if isinstance(payload.get("alerts"), list) else []:
         if not isinstance(alert, dict):
@@ -293,7 +306,7 @@ def alerts_for(city: City) -> list[dict[str, str]]:
             continue
         result.append({"event": text(alert.get("event")), "headline": text(alert.get("headline")),
                        "severity": text(alert.get("severity")), "expires": expires})
-    return result
+    return result, True
 
 
 def as_v1_bundle(data: dict[str, Any], city: City | None = None) -> dict[str, Any]:
@@ -431,7 +444,9 @@ def fetch_weather(city: City, settings: Settings, force: bool = False) -> dict[s
                 "wind_speed_unit": "kmh", "precipitation_unit": "mm",
             })
             data = parse_open_meteo(response, city)
-        data["alerts"] = alerts_for(city)
+        alerts, alerts_available = alerts_for(city)
+        data["alerts"] = alerts
+        data["alerts_available"] = alerts_available
         data = as_v1_bundle(data, city)
         _write_cache(key, data)
         return data
@@ -538,6 +553,7 @@ def fetch_radar(city: City, force: bool = False) -> dict[str, Any]:
         })
     except Exception as error:
         if isinstance(cached, dict):
+            cached["stale"] = True
             return cached
         raise RuntimeError(str(error)) from error
     bbox = payload.get("bbox")
@@ -550,7 +566,7 @@ def fetch_radar(city: City, force: bool = False) -> dict[str, Any]:
     step = max(1, math.ceil(max(full_width, full_height) / 180))
     records = payload.get("radar") if isinstance(payload.get("radar"), list) else []
     frames: list[dict[str, Any]] = []
-    for record in list(reversed(records))[:31]:
+    for record in records[-31:]:
         if not isinstance(record, dict):
             continue
         encoded = text(record.get("precipitation_5"))
@@ -562,8 +578,9 @@ def fetch_radar(city: City, force: bool = False) -> dict[str, Any]:
             frames.append({"timestamp": text(record.get("timestamp")), "width": width, "height": height, "data": data})
     if not frames:
         if isinstance(cached, dict):
+            cached["stale"] = True
             return cached
         raise RuntimeError("Keine Radardaten verfügbar.")
-    data = {"frames": frames, "distance": 120000, "fetched_at": int(time.time())}
+    data = {"frames": frames, "distance": 120000, "fetched_at": int(time.time()), "stale": False}
     _write_cache(key, data)
     return data
