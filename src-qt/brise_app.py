@@ -181,7 +181,7 @@ class Controller(QObject):
         self._radar_timer.timeout.connect(self.radarChanged.emit)
 
         self._refresh_timer = QTimer(self)
-        self._refresh_timer.timeout.connect(lambda: self.loadWeather(True))
+        self._refresh_timer.timeout.connect(self._refresh_all_weather)
         self._apply_refresh_timer()
 
     # ------------------------------------------------------------------ helpers
@@ -576,6 +576,8 @@ class Controller(QObject):
         self.favorites.append(city_id)
         model.save_favorites(self.favorites)
         self.favoritesChanged.emit()
+        city = next(item for item in self.cities if item.id == city_id)
+        self._prefetch_city_weather(city)
 
     @Slot(str)
     def removeFavorite(self, city_id: str) -> None:
@@ -616,7 +618,9 @@ class Controller(QObject):
 
         _run_async(lambda: weather.search_places(query, self._language()), done, self)
 
-    def _apply_weather_result(self, result: Any, city: model.City, now: Any = None) -> None:
+    def _apply_weather_result(
+        self, result: Any, city: model.City, now: Any = None, silent: bool = False
+    ) -> None:
         """Convert a fetched bundle into the exact old v1 view model."""
         bundle = weather.as_v1_bundle(result if isinstance(result, dict) else {}, city)
         built = weather_model.build_model(
@@ -631,7 +635,8 @@ class Controller(QObject):
         built["temperature"] = current.get("temp_c")
         built["icon"] = current.get("icon") or "cloudy"
         self.weather[city.id] = built
-        self._set_status("")
+        if not silent:
+            self._set_status("")
         self.weatherChanged.emit()
         self.favoritesChanged.emit()
 
@@ -773,6 +778,37 @@ class Controller(QObject):
     def closeOverlay(self) -> None:
         self.overlayClosed.emit()
 
+    # ------------------------------------------------------- favorite prefetching
+    def _prefetch_city_weather(self, city: model.City, force: bool = False) -> None:
+        """Show cached data immediately, then refresh without blocking the UI."""
+        if city.id == self.selected_id:
+            return
+        if city.id in self.weather and not force:
+            return
+        if not force:
+            cached = weather.cached_weather(city, self.settings)
+            if cached is not None:
+                self._apply_weather_result(cached, city, silent=True)
+
+        def done(result: Any) -> None:
+            if not isinstance(result, Exception):
+                self._apply_weather_result(result, city, silent=True)
+
+        _run_async(lambda: weather.fetch_weather(city, self.settings, force), done, self)
+
+    def _prefetch_favorite_weather(self) -> None:
+        for city_id in self.favorites:
+            city = next((item for item in self.cities if item.id == city_id), None)
+            if city is not None:
+                self._prefetch_city_weather(city)
+
+    def _refresh_all_weather(self) -> None:
+        self.loadWeather(True)
+        for city_id in self.favorites:
+            city = next((item for item in self.cities if item.id == city_id), None)
+            if city is not None and city.id != self.selected_id:
+                self._prefetch_city_weather(city, True)
+
     # ------------------------------------------------------------- initialization
     def initialize(self) -> None:
         self._set_status("")
@@ -796,6 +832,7 @@ class Controller(QObject):
             except (OSError, ValueError) as error:
                 self._set_status(f"{self._tr('Wetter nicht erreichbar')}: {error}")
         self.loadWeather(False)
+        self._prefetch_favorite_weather()
 
 
 def place_window(window: Any) -> None:
