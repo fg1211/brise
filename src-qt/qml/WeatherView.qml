@@ -22,6 +22,7 @@ Item {
     property int span8: Math.round(columnWidth * 8 + 7 * gap)
     property int span4: Math.max(0, contentWidth - span8 - gap)
     property bool stacked: view.width <= 1140 || contentWidth <= 800
+    property bool compactTiles: contentWidth < 700
     property real bannerHeight: alerts.length ? 48 : 0
     property real row1Y: bannerHeight ? bannerHeight + gap : 0
     property real row1Height: stacked ? 430 : 442
@@ -832,40 +833,40 @@ Item {
                         Grid {
                             anchors.fill: parent
                             anchors.margins: 1
-                            columns: view.stacked ? 3 : 2
+                            columns: view.compactTiles ? 2 : (view.stacked ? 3 : 2)
                             columnSpacing: 1
                             rowSpacing: 1
 
                             MetricTileV1 {
                                 width: (parent.width - (parent.columns - 1)) / parent.columns
-                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                height: (parent.height - (view.compactTiles ? 2 : (view.stacked ? 1 : 2))) / (view.compactTiles ? 3 : (view.stacked ? 2 : 3))
                                 iconName: "droplets"; labelText: "Luftfeuchtigkeit"; valueText: view.text(view.current, "humidity_text", "–"); unitText: "%"; subText: "Wie feucht die Luft ist"; barValue: Number(view.value(view.current, "humidity", -1)); barColor: Theme.sky
                             }
                             MetricTileV1 {
                                 width: (parent.width - (parent.columns - 1)) / parent.columns
-                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                height: (parent.height - (view.compactTiles ? 2 : (view.stacked ? 1 : 2))) / (view.compactTiles ? 3 : (view.stacked ? 2 : 3))
                                 iconName: "gauge"; labelText: "Luftdruck"; valueText: view.text(view.current, "pressure_text", "–"); unitText: "hPa"; subText: "Tendenz " + view.text(view.current, "pressure_trend_label", "stabil")
                             }
                             MetricTileV1 {
                                 width: (parent.width - (parent.columns - 1)) / parent.columns
-                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                height: (parent.height - (view.compactTiles ? 2 : (view.stacked ? 1 : 2))) / (view.compactTiles ? 3 : (view.stacked ? 2 : 3))
                                 iconName: "eye"; labelText: "Sichtweite"; valueText: view.text(view.current, "visibility_text", "–"); unitText: ""; subText: "Von der Messstation"
                             }
                             MetricTileV1 {
                                 width: (parent.width - (parent.columns - 1)) / parent.columns
-                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                height: (parent.height - (view.compactTiles ? 2 : (view.stacked ? 1 : 2))) / (view.compactTiles ? 3 : (view.stacked ? 2 : 3))
                                 iconName: "thermometer"; labelText: "Taupunkt"; valueText: view.text(view.current, "dew_point_text", "–"); unitText: ""; subText: "Wann der Tau kommt"
                             }
                             MetricTileV1 {
-                                visible: !view.stacked || view.contentWidth > 700
+                                visible: true
                                 width: (parent.width - (parent.columns - 1)) / parent.columns
-                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                height: (parent.height - (view.compactTiles ? 2 : (view.stacked ? 1 : 2))) / (view.compactTiles ? 3 : (view.stacked ? 2 : 3))
                                 iconName: "cloud"; labelText: "Wolken"; valueText: view.text(view.current, "cloud_text", "–"); unitText: "%"; subText: "Wie viel vom Himmel bedeckt ist"; barValue: Number(view.value(view.current, "cloud_cover", -1)); barColor: Theme.violet
                             }
                             MetricTileV1 {
-                                visible: !view.stacked || view.contentWidth > 700
+                                visible: true
                                 width: (parent.width - (parent.columns - 1)) / parent.columns
-                                height: (parent.height - (view.stacked ? 1 : 2)) / (view.stacked ? 2 : 3)
+                                height: (parent.height - (view.compactTiles ? 2 : (view.stacked ? 1 : 2))) / (view.compactTiles ? 3 : (view.stacked ? 2 : 3))
                                 iconName: "sun"; labelText: "Sonnenschein"; valueText: view.text(view.current, "sunshine_text", "–"); unitText: ""; subText: view.text(wx, "daylight_caption", "Tageslicht"); barValue: Number(view.value(wx, "sunshine_bar", -1)); barColor: Theme.warm
                             }
                         }
@@ -1367,6 +1368,18 @@ Item {
                         Repeater {
                             model: (view.wx.daily || []).slice(0, 7)
                             Rectangle {
+                                property bool compactDaily: width < 720
+                                property real rowWidth: width - 20
+                                property real dayWidth: compactDaily ? 58 : 73
+                                property real iconWidth: compactDaily ? 28 : 35
+                                property real lowWidth: compactDaily ? 38 : 44
+                                property real highWidth: compactDaily ? 39 : 45
+                                property real descWidth: compactDaily
+                                    ? Math.max(60, rowWidth - dayWidth - iconWidth - lowWidth - highWidth - 40 - 50)
+                                    : 197
+                                property real barWidth: compactDaily
+                                    ? Math.max(50, rowWidth - dayWidth - iconWidth - descWidth - lowWidth - highWidth - 40)
+                                    : 266
                                 width: parent.width
                                 height: 46
                                 radius: 10
@@ -1388,17 +1401,17 @@ Item {
                                     width: parent.width - 20
                                     spacing: 8
                                     Column {
-                                        width: 73
+                                        width: dayWidth
                                         spacing: 2
-                                        Text { text: modelData.day_label; color: Theme.text; font.pointSize: 11.5 * Theme.cssPx; font.weight: Font.Medium }
-                                        Text { text: modelData.short_date; color: Theme.text4; font.pixelSize: 9 }
+                                        Text { width: parent.width; text: modelData.day_label; color: Theme.text; font.pointSize: 11.5 * Theme.cssPx; font.weight: Font.Medium; elide: Text.ElideRight }
+                                        Text { width: parent.width; text: modelData.short_date; color: Theme.text4; font.pixelSize: 9; elide: Text.ElideRight }
                                     }
-                                    WxIcon { anchors.verticalCenter: parent.verticalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 30; width: 35; height: 30 }
+                                    WxIcon { anchors.verticalCenter: parent.verticalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 30; width: iconWidth; height: 30 }
                                     Column {
-                                        width: 197
+                                        width: descWidth
                                         anchors.verticalCenterOffset: 3
                                         spacing: 2
-                                        Text { text: modelData.label; color: Theme.text2; font.pixelSize: 10 }
+                                        Text { width: parent.width; text: modelData.label; color: Theme.text2; font.pixelSize: 10; elide: Text.ElideRight }
                                         Row {
                                             spacing: 3
                                             UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "droplet"; iconSize: 8; opacity: 0.7 }
@@ -1412,7 +1425,7 @@ Item {
                                     }
                                     Rectangle {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        width: 266
+                                        width: barWidth
                                         height: 4
                                         radius: 99
                                         color: Theme.day ? "#12114237" : "#0dffffff"
@@ -1429,8 +1442,8 @@ Item {
                                             }
                                         }
                                     }
-                                    Text { width: 44; anchors.verticalCenter: parent.verticalCenter; text: modelData.low; color: Theme.text3; font.pointSize: 10.5 * Theme.cssPx }
-                                    Text { width: 45; anchors.verticalCenter: parent.verticalCenter; text: modelData.high; color: Theme.text; font.pixelSize: 13; font.weight: Font.Medium }
+                                    Text { width: lowWidth; anchors.verticalCenter: parent.verticalCenter; text: modelData.low; color: Theme.text3; font.pointSize: 10.5 * Theme.cssPx }
+                                    Text { width: highWidth; anchors.verticalCenter: parent.verticalCenter; text: modelData.high; color: Theme.text; font.pixelSize: 13; font.weight: Font.Medium }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: dayOverlay.open(view.text(modelData, "key", "")) }
                             }
