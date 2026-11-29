@@ -2,6 +2,13 @@ import QtQuick
 
 Item {
     id: overlay
+    function tr(key) {
+        if (!brise)
+            return ""
+        var language = brise.language
+        return brise.tr(key)
+    }
+
     property bool opened: false
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
@@ -35,20 +42,20 @@ Item {
     function countryLabel(code) {
         var key = String(code || "").toUpperCase()
         var names = {
-            DE: brise.tr("Deutschland"), AT: brise.tr("Österreich"), CH: brise.tr("Schweiz"),
-            NL: brise.tr("Niederlande"), BE: brise.tr("Belgien"), LU: brise.tr("Luxemburg"),
-            FR: brise.tr("Frankreich"), IT: brise.tr("Italien"), ES: brise.tr("Spanien"),
-            PT: brise.tr("Portugal"), GB: brise.tr("Vereinigtes Königreich"), IE: brise.tr("Irland"),
-            DK: brise.tr("Dänemark"), SE: brise.tr("Schweden"), NO: brise.tr("Norwegen"),
-            FI: brise.tr("Finnland"), IS: brise.tr("Island"), PL: brise.tr("Polen"),
-            CZ: brise.tr("Tschechien"), SK: brise.tr("Slowakei"), HU: brise.tr("Ungarn"),
-            RO: brise.tr("Rumänien"), BG: brise.tr("Bulgarien"), GR: brise.tr("Griechenland"),
-            HR: brise.tr("Kroatien"), SI: brise.tr("Slowenien"), EE: brise.tr("Estland"),
-            LV: brise.tr("Lettland"), LT: brise.tr("Litauen"), UA: brise.tr("Ukraine"),
-            TR: brise.tr("Türkei"), US: brise.tr("Vereinigte Staaten"), CA: brise.tr("Kanada"),
-            MX: brise.tr("Mexiko"), BR: brise.tr("Brasilien"), AU: brise.tr("Australien"),
-            NZ: brise.tr("Neuseeland"), JP: brise.tr("Japan"), CN: brise.tr("China"),
-            IN: brise.tr("Indien"), ZA: brise.tr("Südafrika")
+            DE: tr("Deutschland"), AT: tr("Österreich"), CH: tr("Schweiz"),
+            NL: tr("Niederlande"), BE: tr("Belgien"), LU: tr("Luxemburg"),
+            FR: tr("Frankreich"), IT: tr("Italien"), ES: tr("Spanien"),
+            PT: tr("Portugal"), GB: tr("Vereinigtes Königreich"), IE: tr("Irland"),
+            DK: tr("Dänemark"), SE: tr("Schweden"), NO: tr("Norwegen"),
+            FI: tr("Finnland"), IS: tr("Island"), PL: tr("Polen"),
+            CZ: tr("Tschechien"), SK: tr("Slowakei"), HU: tr("Ungarn"),
+            RO: tr("Rumänien"), BG: tr("Bulgarien"), GR: tr("Griechenland"),
+            HR: tr("Kroatien"), SI: tr("Slowenien"), EE: tr("Estland"),
+            LV: tr("Lettland"), LT: tr("Litauen"), UA: tr("Ukraine"),
+            TR: tr("Türkei"), US: tr("Vereinigte Staaten"), CA: tr("Kanada"),
+            MX: tr("Mexiko"), BR: tr("Brasilien"), AU: tr("Australien"),
+            NZ: tr("Neuseeland"), JP: tr("Japan"), CN: tr("China"),
+            IN: tr("Indien"), ZA: tr("Südafrika")
         }
         return names[key] || key
     }
@@ -137,17 +144,17 @@ Item {
         var next = []
         for (var f = 0; f < localFavorites.length; f++) {
             var favoriteRow = localFavorites[f]
-            favoriteRow.sectionLabel = brise.tr("Deine Favoriten")
+            favoriteRow.sectionLabel = tr("Deine Favoriten")
             next.push(favoriteRow)
         }
         for (var p = 0; p < localPlaces.length; p++) {
             var placeRow = localPlaces[p]
-            placeRow.sectionLabel = parts.length ? brise.tr("Städte") : brise.tr("Städte entdecken")
+            placeRow.sectionLabel = parts.length ? tr("Städte") : tr("Städte entdecken")
             next.push(placeRow)
         }
         for (var r = 0; r < remotePlaces.length; r++) {
             var remoteRow = remotePlaces[r]
-            remoteRow.sectionLabel = brise.tr("Weitere Orte weltweit")
+            remoteRow.sectionLabel = tr("Weitere Orte weltweit")
             next.push(remoteRow)
         }
         results = next
@@ -349,7 +356,7 @@ Item {
                         Text {
                             anchors.fill: parent
                             verticalAlignment: Text.AlignVCenter
-                            text: brise.tr("Ort oder Befehl suchen …")
+                            text: tr("Ort oder Befehl suchen …")
                             color: Theme.text3
                             font.family: Theme.fontBody
                             font.pixelSize: 15
@@ -530,7 +537,7 @@ Item {
                                 opacity: 0.8
                             }
                             Text {
-                                text: brise.tr("Weitere Orte weltweit werden gesucht …")
+                                text: tr("Weitere Orte weltweit werden gesucht …")
                                 color: Theme.text3
                                 font.pixelSize: 11
                             }
@@ -541,14 +548,14 @@ Item {
                             visible: overlay.showEmpty
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: brise.tr("Kein Ort gefunden")
+                                text: tr("Kein Ort gefunden")
                                 color: Theme.text2
                                 font.pixelSize: 12
                                 font.weight: Font.DemiBold
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: brise.tr("Versuche einen anderen Ortsnamen oder einen Befehl wie „Radar“.")
+                                text: tr("Versuche einen anderen Ortsnamen oder einen Befehl wie „Radar“.")
                                 color: Theme.text3
                                 font.pixelSize: 11
                             }
@@ -580,17 +587,17 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 16
             Text {
-                text: "↑ ↓  " + brise.tr("Navigieren")
+                text: "↑ ↓  " + tr("Navigieren")
                 color: Theme.text3
                 font.pixelSize: 9
             }
             Text {
-                text: "↵  " + brise.tr("Öffnen")
+                text: "↵  " + tr("Öffnen")
                 color: Theme.text3
                 font.pixelSize: 9
             }
             Text {
-                text: brise.tr("Strg K") + "  " + brise.tr("Jederzeit")
+                text: tr("Strg K") + "  " + tr("Jederzeit")
                 color: Theme.text3
                 font.pixelSize: 9
             }
@@ -599,7 +606,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            text: brise.tr("Open-Meteo · offene Daten")
+            text: tr("Open-Meteo · offene Daten")
             color: Theme.text3
             font.pixelSize: 9
         }
