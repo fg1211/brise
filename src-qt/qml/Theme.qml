@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import QtQuick.Window
 
 QtObject {
     property bool day: false
@@ -82,6 +83,7 @@ QtObject {
 
     readonly property string fontBody: "Inter"
     readonly property string fontDisplay: "Space Grotesk"
+    readonly property real cssPx: 72 / (Screen.logicalPixelDensity * 25.4)
     readonly property int radiusXl: 26
     readonly property int radiusLg: 21
     readonly property int radiusMd: 15
