@@ -97,7 +97,7 @@ Item {
             width: view.width
             height: toolbar.height + 13 + dashboard.height
 
-            Image {
+            BorderImage {
                 id: weatherChrome
                 x: 0
                 y: -22
@@ -106,7 +106,12 @@ Item {
                 z: -1
                 source: Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day.png")
                                   : Qt.resolvedUrl("../assets/weather-chrome-ref.png")
-                fillMode: Image.Stretch
+                border.left: 28
+                border.top: 28
+                border.right: 28
+                border.bottom: 28
+                horizontalTileMode: BorderImage.Stretch
+                verticalTileMode: BorderImage.Stretch
                 smooth: true
                 cache: true
             }
