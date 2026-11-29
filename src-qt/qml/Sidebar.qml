@@ -172,6 +172,7 @@ Rectangle {
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(128, Math.max(60, favorites.width - 95))
                         spacing: 2
                         Text {
                             text: modelData.name
@@ -179,14 +180,14 @@ Rectangle {
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
-                            width: 128
+                            width: parent.width
                         }
                         Text {
                             text: modelData.state
                             color: Theme.text3
                             font.pixelSize: 10
                             elide: Text.ElideRight
-                            width: 128
+                            width: parent.width
                         }
                     }
                 }
