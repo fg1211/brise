@@ -521,6 +521,7 @@ Item {
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 13
                                 text: tr("DWD Radarverbund · via Bright Sky")
+                                visible: !view.noDwd
                                 color: Theme.day ? "#b4183e3a" : "#664d6b68"
                                 font.pixelSize: 9
                                 font.letterSpacing: 0.2
@@ -690,6 +691,7 @@ Item {
                             width: parent.width
                             height: 224
                             cardRadius: Theme.radiusLg
+                            visible: !view.noDwd
 
                             Rectangle {
                                 x: 17
@@ -830,6 +832,7 @@ Item {
                             width: parent.width
                             height: 158
                             cardRadius: Theme.radiusLg
+                            visible: !view.noDwd
                             Row {
                                 x: 16
                                 y: 14
