@@ -16,8 +16,10 @@ Item {
     Canvas {
         anchors.fill: parent
         antialiasing: true
+        property bool dayTheme: Theme.day
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
+        onDayThemeChanged: requestPaint()
 
         onPaint: {
             const ctx = getContext("2d");
@@ -56,6 +58,8 @@ Item {
         width: 140
         height: 140
         antialiasing: true
+        property bool dayTheme: Theme.day
+        onDayThemeChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d");
             ctx.clearRect(0, 0, 140, 140);
@@ -132,7 +136,7 @@ Item {
             text: teaser.text
             color: Theme.text3
             font.family: Theme.fontBody
-            font.pointSize: 9.5 * Theme.cssPx
+            font.pixelSize: Math.round(9.5)
             lineHeight: 1.45
             wrapMode: Text.WordWrap
         }

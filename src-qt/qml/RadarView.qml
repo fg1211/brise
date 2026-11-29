@@ -520,7 +520,7 @@ Item {
                                 anchors.leftMargin: 14
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 13
-                                text: tr("DWD Radarverbund · via Bright Sky")
+                                text: tr("DWD Radarverbund · via Bright Sky") + (brise.radarStale ? " · " + tr("Offline-Daten") : "")
                                 visible: !view.noDwd
                                 color: Theme.day ? "#b4183e3a" : "#664d6b68"
                                 font.pixelSize: 9

@@ -3,10 +3,12 @@ import QtQuick
 Canvas {
     id: compass
     property real degrees: 0
+    property bool dayTheme: Theme.day
     width: 84
     height: 84
     antialiasing: true
     onDegreesChanged: requestPaint()
+    onDayThemeChanged: requestPaint()
 
     onPaint: {
         const ctx = getContext("2d");

@@ -35,7 +35,7 @@ Rectangle {
                 text: tile.labelText
                 color: Theme.text3
                 font.family: Theme.fontBody
-                font.pointSize: 8.5 * Theme.cssPx
+                font.pixelSize: Math.round(8.5)
                 font.weight: Font.Medium
                 font.letterSpacing: 0.085
             }
@@ -50,7 +50,7 @@ Rectangle {
                 text: tile.valueText
                 color: Theme.text
                 font.family: Theme.fontDisplay
-                font.pointSize: 15.5 * Theme.cssPx
+                font.pixelSize: Math.round(15.5)
                 font.weight: Font.Medium
                 font.letterSpacing: -0.465
                 lineHeight: 17.05
@@ -62,7 +62,7 @@ Rectangle {
                 text: tile.unitText
                 color: Theme.text3
                 font.family: Theme.fontBody
-                font.pointSize: 8.5 * Theme.cssPx
+                font.pixelSize: Math.round(8.5)
                 font.weight: Font.Normal
             }
         }

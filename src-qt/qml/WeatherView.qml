@@ -405,15 +405,19 @@ Item {
                                 }
                             }
                             Text {
+                                id: heroDate
                                 anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(implicitWidth, Math.max(0, parent.width - 151
+                                    - (alertBadge.visible ? alertBadge.width + 8 : 0)))
                                 text: view.text(wx, "observed_date", "")
                                 color: Theme.day ? "#945a5852" : "#94cde4e4"
                                 font.family: Theme.fontBody
-                                font.pointSize: 9.5 * Theme.cssPx
+                                font.pixelSize: Math.round(9.5)
                                 font.letterSpacing: 0.095
                                 elide: Text.ElideRight
                             }
                             Rectangle {
+                                id: alertBadge
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: view.alerts.length > 0
                                 height: 22
@@ -432,7 +436,10 @@ Item {
                                 width: alertBadgeText.implicitWidth + 16
                                 MouseArea { anchors.fill: parent; onClicked: alertsOverlay.open() }
                             }
-                            Item { width: Math.max(10, parent.width - 277) }
+                            Item {
+                                width: Math.max(10, parent.width - 141 - heroDate.width
+                                    - (alertBadge.visible ? alertBadge.width + 8 : 0))
+                            }
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 28
@@ -565,14 +572,14 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "Gefühlt " + view.text(view.current, "apparent", "–")
                                         color: Theme.day ? "#a61a3f3a" : "#9ed0e7e5"
-                                        font.pointSize: 10.5 * Theme.cssPx
+                                        font.pixelSize: Math.round(10.5)
                                     }
                                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 3; height: 3; radius: 2; color: Theme.text4 }
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "Luftfeuchte " + view.text(view.current, "humidity_text", "–")
                                         color: Theme.day ? "#a61a3f3a" : "#9ed0e7e5"
-                                        font.pointSize: 10.5 * Theme.cssPx
+                                        font.pixelSize: Math.round(10.5)
                                     }
                                 }
                                 Row {
@@ -603,6 +610,7 @@ Item {
                             height: 48
                             spacing: 16
                             Rectangle {
+                                id: outlookRect
                                 width: Math.min(308, parent.width - 150)
                                 height: 48
                                 radius: 11
@@ -638,7 +646,7 @@ Item {
                                         Text {
                                             text: view.text(wx, "hero_outlook", "Voraussichtlich trocken — ruhiges Wetter in Sicht.")
                                             color: Theme.day ? "#db1a3f3a" : "#d1dff0ee"
-                                            font.pointSize: 10.5 * Theme.cssPx
+                                            font.pixelSize: Math.round(10.5)
                                             lineHeight: 1.4
                                             width: Math.min(240, heroFooter.width - 100)
                                             elide: Text.ElideRight
@@ -646,8 +654,9 @@ Item {
                                     }
                                 }
                             }
-                            Rectangle { width: Math.max(10, parent.width - 481); height: 1; color: "transparent" }
+                            Rectangle { width: Math.max(10, parent.width - outlookRect.width - stationColumn.width - 32); height: 1; color: "transparent" }
                             Column {
+                                id: stationColumn
                                 anchors.bottom: parent.bottom
                                 spacing: 0
                                 Text {
@@ -655,7 +664,7 @@ Item {
                                     verticalAlignment: Text.AlignBottom
                                     text: view.text(wx, "station_name", "Wetterstation")
                                     color: Theme.day ? "#9e295648" : "#9ed3e8e6"
-                                    font.pointSize: 8.5 * Theme.cssPx
+                                    font.pixelSize: Math.round(8.5)
                                     font.weight: Font.Medium
                                 }
                                 Text {
@@ -663,7 +672,7 @@ Item {
                                     verticalAlignment: Text.AlignTop
                                     text: view.text(view.current, "observation_text", "") + " · " + (view.value(wx, "stale", false) ? "Offline-Daten" : ("Aktualisiert " + view.text(wx, "fetched_text", "gerade eben")))
                                     color: Theme.day ? "#75295850" : "#6bc6dedd"
-                                    font.pointSize: 8.5 * Theme.cssPx
+                                    font.pixelSize: Math.round(8.5)
                                 }
                             }
                         }
@@ -716,7 +725,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: view.text(view.current, "observation_text", "")
                                 color: Theme.text3
-                                font.pointSize: 8.5 * Theme.cssPx
+                                font.pixelSize: Math.round(8.5)
                                 font.letterSpacing: 0.34
                             }
                         }
@@ -768,7 +777,7 @@ Item {
                                     anchors.verticalCenterOffset: 8
                                     text: view.text(view.current, "wind_unit", "km/h")
                                     color: Theme.text3
-                                    font.pointSize: 9.5 * Theme.cssPx
+                                    font.pixelSize: Math.round(9.5)
                                 }
                             }
                             Rectangle { width: parent.width; height: 4; color: "transparent" }
@@ -796,8 +805,8 @@ Item {
                                         id: gustRow
                                         anchors.centerIn:parent
                                         spacing:3
-                                        Text { anchors.verticalCenter:parent.verticalCenter; text:"Böen"; color:Theme.text3; font.pointSize:8.5 * Theme.cssPx }
-                                        Text { anchors.verticalCenter:parent.verticalCenter; text:view.text(view.current, "gust_text", "–"); color:Theme.text2; font.pointSize:8.5 * Theme.cssPx; font.weight:Font.Medium }
+                                        Text { anchors.verticalCenter:parent.verticalCenter; text:"Böen"; color:Theme.text3; font.pixelSize: Math.round(8.5) }
+                                        Text { anchors.verticalCenter:parent.verticalCenter; text:view.text(view.current, "gust_text", "–"); color:Theme.text2; font.pixelSize: Math.round(8.5); font.weight:Font.Medium }
                                     }
                                 }
                                 Rectangle {
@@ -811,8 +820,8 @@ Item {
                                         id: beaufortRow
                                         anchors.centerIn:parent
                                         spacing:3
-                                        Text { anchors.verticalCenter:parent.verticalCenter; text:"Beaufort"; color:Theme.text3; font.pointSize:8.5 * Theme.cssPx }
-                                        Text { anchors.verticalCenter:parent.verticalCenter; text:view.text(view.current, "beaufort", "–"); color:Theme.text2; font.pointSize:8.5 * Theme.cssPx; font.weight:Font.Medium }
+                                        Text { anchors.verticalCenter:parent.verticalCenter; text:"Beaufort"; color:Theme.text3; font.pixelSize: Math.round(8.5) }
+                                        Text { anchors.verticalCenter:parent.verticalCenter; text:view.text(view.current, "beaufort", "–"); color:Theme.text2; font.pixelSize: Math.round(8.5); font.weight:Font.Medium }
                                     }
                                 }
                             }
@@ -940,7 +949,7 @@ Item {
                                             anchors.centerIn: parent
                                             text: modelData
                                             color: view.trendRange === ["24h", "48h", "7d"][index] ? Theme.text : Theme.text3
-                                            font.pointSize: 9.5 * Theme.cssPx
+                                            font.pixelSize: Math.round(9.5)
                                             font.weight: Font.Medium
                                         }
                                         MouseArea {
@@ -998,7 +1007,7 @@ Item {
                                 Rectangle { width: 3; height: 9; anchors.verticalCenter: parent.verticalCenter; radius: 2; color: Theme.day ? "#378fd2" : "#65baff" }
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: "Regenwahrscheinlichkeit"; color: Theme.text3; font.pixelSize: 9 }
                             }
-                            Item { width: Math.max(0, parent.width - 299); height: 1 }
+                            Item { width: Math.max(0, parent.width - 301); height: 1 }
                             Text {
                                 width: 72
                                 anchors.verticalCenter: parent.verticalCenter
@@ -1053,16 +1062,17 @@ Item {
                             anchors.topMargin: 27
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 11
-                            contentWidth: Math.max(width, railRepeater.count * 59)
+                            contentWidth: Math.max(width, railItems.count * 59)
                             contentHeight: height
                             clip: true
                             flickableDirection: Flickable.HorizontalFlick
                             Row {
-                                id: railRepeater
+                                id: railRow
                                 anchors.left: parent.left
                                 anchors.leftMargin: 0
                                 spacing: 2
                                 Repeater {
+                                    id: railItems
                                     model: view.wx.hourly_rail || []
                                     Rectangle {
                                         width: 57
@@ -1078,7 +1088,7 @@ Item {
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 text: index === 0 ? "Jetzt" : view.text(modelData, "time", "")
                                                 color: index === 0 ? Theme.accent : Theme.text3
-                                                font.pointSize: 8.5 * Theme.cssPx
+                                                font.pixelSize: Math.round(8.5)
                                                 font.weight: Font.DemiBold
                                             }
                                             WxIcon { anchors.horizontalCenter: parent.horizontalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 28 }
@@ -1099,7 +1109,7 @@ Item {
                                                     anchors.verticalCenter: parent.verticalCenter
                                                     text: view.text(modelData, "prob_text", "–")
                                                     color: view.value(modelData, "prob", null) !== null && view.value(modelData, "prob", 0) >= 20 ? Theme.sky : Theme.text4
-                                                    font.pointSize: 7.5 * Theme.cssPx
+                                                    font.pixelSize: Math.round(7.5)
                                                 }
                                             }
                                         }
@@ -1296,17 +1306,18 @@ Item {
                             }
                         }
                         Column {
+                            width: Math.max(0, parent.width - 100)
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: -3
                             spacing: 0
-                            Text { width: 222; height: 10; verticalAlignment: Text.AlignVCenter; text: "MONDPHASE"; color: Theme.violet; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 0.88 }
-                            Rectangle { width: 222; height: 3; color: "transparent" }
-                            Text { width: 222; height: 18; verticalAlignment: Text.AlignVCenter; text: view.text(view.moon, "name", "Neumond"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; font.weight: Font.Medium }
-                            Rectangle { width: 222; height: 3; color: "transparent" }
-                            Text { width: 222; height: 11; verticalAlignment: Text.AlignVCenter; text: view.text(view.moon, "detail", "zunehmend") + " · " + Math.round(Number(view.value(view.moon, "age", 0)) || 0) + " Tage alt"; color: Theme.text3; font.pixelSize: 9 }
-                            Rectangle { width: 222; height: 6; color: "transparent" }
+                            Text { width: parent.width; height: 10; verticalAlignment: Text.AlignVCenter; text: "MONDPHASE"; color: Theme.violet; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 0.88 }
+                            Rectangle { width: parent.width; height: 3; color: "transparent" }
+                            Text { width: parent.width; height: 18; verticalAlignment: Text.AlignVCenter; text: view.text(view.moon, "name", "Neumond"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; font.weight: Font.Medium }
+                            Rectangle { width: parent.width; height: 3; color: "transparent" }
+                            Text { width: parent.width; height: 11; verticalAlignment: Text.AlignVCenter; text: view.text(view.moon, "detail", "zunehmend") + " · " + Math.round(Number(view.value(view.moon, "age", 0)) || 0) + " Tage alt"; color: Theme.text3; font.pixelSize: 9 }
+                            Rectangle { width: parent.width; height: 6; color: "transparent" }
                             Rectangle {
-                                width: 222
+                                width: parent.width
                                 height: 3
                                 radius: 99
                                 color: Theme.day ? "#12114237" : "#0dffffff"
@@ -1320,8 +1331,8 @@ Item {
                                     }
                                 }
                             }
-                            Rectangle { width: 222; height: 2; color: "transparent" }
-                            Text { width: 222; height: 10; verticalAlignment: Text.AlignVCenter; text: Math.round(Number(view.value(view.moon, "percent", 0)) || 0) + " % beleuchtet"; color: Theme.text4; font.pointSize: 8.5 * Theme.cssPx }
+                            Rectangle { width: parent.width; height: 2; color: "transparent" }
+                            Text { width: parent.width; height: 10; verticalAlignment: Text.AlignVCenter; text: Math.round(Number(view.value(view.moon, "percent", 0)) || 0) + " % beleuchtet"; color: Theme.text4; font.pixelSize: Math.round(8.5) }
                         }
                     }
                 }
@@ -1403,7 +1414,7 @@ Item {
                                     Column {
                                         width: dayWidth
                                         spacing: 2
-                                        Text { width: parent.width; text: modelData.day_label; color: Theme.text; font.pointSize: 11.5 * Theme.cssPx; font.weight: Font.Medium; elide: Text.ElideRight }
+                                        Text { width: parent.width; text: modelData.day_label; color: Theme.text; font.pixelSize: Math.round(11.5); font.weight: Font.Medium; elide: Text.ElideRight }
                                         Text { width: parent.width; text: modelData.short_date; color: Theme.text4; font.pixelSize: 9; elide: Text.ElideRight }
                                     }
                                     WxIcon { anchors.verticalCenter: parent.verticalCenter; name: view.text(modelData, "icon", "cloudy"); iconSize: 30; width: iconWidth; height: 30 }
@@ -1442,7 +1453,7 @@ Item {
                                             }
                                         }
                                     }
-                                    Text { width: lowWidth; anchors.verticalCenter: parent.verticalCenter; text: modelData.low; color: Theme.text3; font.pointSize: 10.5 * Theme.cssPx }
+                                    Text { width: lowWidth; anchors.verticalCenter: parent.verticalCenter; text: modelData.low; color: Theme.text3; font.pixelSize: Math.round(10.5) }
                                     Text { width: highWidth; anchors.verticalCenter: parent.verticalCenter; text: modelData.high; color: Theme.text; font.pixelSize: 13; font.weight: Font.Medium }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: dayOverlay.open(view.text(modelData, "key", "")) }
@@ -1569,7 +1580,7 @@ Item {
                                 width: parent.width
                                 text: view.text(view.tip, "text", "")
                                 color: Theme.text3
-                                font.pointSize: 10.5 * Theme.cssPx
+                                font.pixelSize: Math.round(10.5)
                                 lineHeight: 1.5508
                                 wrapMode: Text.WordWrap
                             }
@@ -1695,31 +1706,65 @@ Item {
                 spacing: 12
                 Row {
                     width: parent.width
-                    Text { text: view.alerts.length ? (view.alerts.length + " amtliche Warnungen") : "Keine Warnungen"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 18; font.weight: Font.Medium }
-                    Item { Layout.fillWidth: true; width: 10 }
-                    Text { text: "✕"; color: Theme.text3; font.pixelSize: 14; MouseArea { anchors.fill: parent; onClicked: alertsOverlay.close() } }
+                    height: 22
+                    Text {
+                        id: alertsTitle
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, parent.width - 30)
+                        text: view.alerts.length ? (view.alerts.length + " amtliche Warnungen") : "Keine Warnungen"
+                        color: Theme.text
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: 18
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                    }
+                    Item { width: Math.max(0, parent.width - alertsTitle.width - 20); height: 1 }
+                    Text {
+                        id: alertsClose
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "✕"
+                        color: Theme.text3
+                        font.pixelSize: 14
+                        MouseArea { anchors.fill: parent; onClicked: alertsOverlay.close() }
+                    }
                 }
-                Repeater {
-                    model: view.alerts
-                    Rectangle {
+                Flickable {
+                    id: alertsFlick
+                    objectName: "alertsFlick"
+                    width: parent.width
+                    height: Math.max(0, parent.height - 34)
+                    clip: true
+                    contentWidth: width
+                    contentHeight: alertsList.implicitHeight + 4
+                    Column {
+                        id: alertsList
+                        objectName: "alertsList"
                         width: parent.width
-                        height: 110
-                        radius: 12
-                        color: Theme.panelSoft
-                        border.width: 1
-                        border.color: Theme.line
-                        Column {
-                            anchors.margins: 12
-                            anchors.fill: parent
-                            spacing: 4
-                            Text { text: view.text(modelData, "event", "") + ": " + view.text(modelData, "headline", ""); color: Theme.text; font.pixelSize: 11; font.weight: Font.DemiBold }
-                            Text { text: view.text(modelData, "period_text", ""); color: Theme.text3; font.pixelSize: 9 }
-                            Text { width: parent.width; text: view.text(modelData, "description", ""); color: Theme.text2; font.pixelSize: 9; wrapMode: Text.WordWrap }
-                            Text { width: parent.width; text: view.text(modelData, "instruction", ""); color: Theme.text4; font.pixelSize: 8; wrapMode: Text.WordWrap }
+                        spacing: 12
+                        Repeater {
+                            model: view.alerts
+                            Rectangle {
+                                width: parent.width
+                                height: Math.max(110, alertContent.implicitHeight + 24)
+                                radius: 12
+                                color: Theme.panelSoft
+                                border.width: 1
+                                border.color: Theme.line
+                                Column {
+                                    id: alertContent
+                                    objectName: "alertContent"
+                                    anchors.margins: 12
+                                    anchors.fill: parent
+                                    spacing: 4
+                                    Text { width: parent.width; text: view.text(modelData, "event", "") + ": " + view.text(modelData, "headline", ""); color: Theme.text; font.pixelSize: 11; font.weight: Font.DemiBold; wrapMode: Text.WordWrap }
+                                    Text { width: parent.width; text: view.text(modelData, "period_text", ""); color: Theme.text3; font.pixelSize: 9 }
+                                    Text { width: parent.width; text: view.text(modelData, "description", ""); color: Theme.text2; font.pixelSize: 9; wrapMode: Text.WordWrap }
+                                    Text { width: parent.width; text: view.text(modelData, "instruction", ""); color: Theme.text4; font.pixelSize: 8; wrapMode: Text.WordWrap }
+                                }
+                            }
                         }
                     }
                 }
-                Item { Layout.fillHeight: true; height: 10 }
             }
         }
     }
@@ -1750,8 +1795,19 @@ Item {
                 spacing: 10
                 Row {
                     width: parent.width
-                    Text { text: dayOverlay.currentDay().day_label || "Tag"; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 18; font.weight: Font.Medium }
-                    Item { Layout.fillWidth: true; width: 10 }
+                    height: 22
+                    Text {
+                        id: dayTitle
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, parent.width - 30)
+                        text: dayOverlay.currentDay().day_label || "Tag"
+                        color: Theme.text
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: 18
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                    }
+                    Item { width: Math.max(0, parent.width - dayTitle.width - 20); height: 1 }
                     Text { text: "✕"; color: Theme.text3; font.pixelSize: 14; MouseArea { anchors.fill: parent; onClicked: dayOverlay.close() } }
                 }
                 Row {
@@ -1763,14 +1819,14 @@ Item {
                 }
                 Flickable {
                     width: parent.width
-                    Layout.fillHeight: true
                     height: Math.max(200, parent.height - 80)
                     clip: true
-                    contentHeight: dayRepeater.count * 34
+                    contentHeight: dayItems.count * 34
                     Column {
-                        id: dayRepeater
+                        id: dayColumn
                         width: parent.width
                         Repeater {
+                            id: dayItems
                             model: dayOverlay.currentDay().hours || []
                             Row {
                                 width: parent.width

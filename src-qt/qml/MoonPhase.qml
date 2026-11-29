@@ -4,11 +4,13 @@ Canvas {
     id: moon
     property real illumination: 0.5
     property bool waxing: true
+    property bool dayTheme: Theme.day
     width: 76
     height: 76
     antialiasing: true
     onIlluminationChanged: requestPaint()
     onWaxingChanged: requestPaint()
+    onDayThemeChanged: requestPaint()
 
     onPaint: {
         const ctx = getContext("2d");

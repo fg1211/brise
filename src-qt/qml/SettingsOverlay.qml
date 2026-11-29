@@ -89,8 +89,12 @@ Item {
 
     function providerFor(cityId) {
         var overrides = brise.settingsMap.city_providers || {}
-        var fallback = brise.settingsMap.country === "DE" ? (brise.settingsMap.provider || "dwd") : "open-meteo"
-        return overrides[cityId] || fallback
+        var all = brise.allCities || []
+        for (var i = 0; i < all.length; i++) {
+            if (all[i].id === cityId && all[i].country && all[i].country !== "DE")
+                return "open-meteo"
+        }
+        return overrides[cityId] || (brise.settingsMap.provider || "dwd")
     }
 
     function rebuildCities() {
@@ -434,7 +438,7 @@ Item {
 
     Rectangle {
         width: Math.max(420, Math.min(620, overlay.width - 56))
-        height: Math.max(460, Math.min(820, overlay.height * 0.84))
+        height: Math.max(360, Math.min(820, overlay.height - 48, overlay.height * 0.84))
         radius: 25
         color: Theme.day ? "#3307160d" : "#cc000000"
         anchors.centerIn: parent
@@ -445,7 +449,7 @@ Item {
     GlassCard {
         id: dialog
         width: Math.max(420, Math.min(620, overlay.width - 56))
-        height: Math.max(460, Math.min(820, overlay.height * 0.84))
+        height: Math.max(360, Math.min(820, overlay.height - 48, overlay.height * 0.84))
         anchors.centerIn: parent
         cardRadius: 24
         clip: true

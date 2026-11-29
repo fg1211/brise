@@ -58,7 +58,7 @@ ApplicationWindow {
         visible: brise.viewName === "weather"
         source: Theme.day ? Qt.resolvedUrl("../assets/shell-chrome-ref-day.png")
                           : Qt.resolvedUrl("../assets/shell-chrome-ref.png")
-        border.left: Theme.sidebarWidth
+        border.left: sidebar.width
         border.top: Theme.titlebarHeight
         border.right: 0
         border.bottom: 0
