@@ -43,8 +43,11 @@ Canvas {
 
         const ew = w * 1.28;
         const eh = h * 1.28;
+        const beforeScale = 1.00836;
         ctx.save();
-        ctx.translate(-0.14 * w, -0.14 * h);
+        ctx.translate(-0.14 * w + ew * (1 - beforeScale) / 2 - 28.0553,
+                      -0.14 * h + eh * (1 - beforeScale) / 2 - 13.1394);
+        ctx.scale(beforeScale, beforeScale);
         CssGradient.ellipse(ctx, ew, eh, 0.16, 0.04, 0.42, 0.38, day ? [
             [0, "rgba(51,176,145,0.32)"], [0.72, "rgba(51,176,145,0)"]
         ] : [
@@ -65,7 +68,7 @@ Canvas {
         const sw = w * 1.4;
         const sh = h * 1.4;
         ctx.save();
-        ctx.translate(-0.2 * w, -0.2 * h);
+        ctx.translate(-0.2 * w - 100.264, -0.2 * h);
         ctx.fillStyle = CssGradient.linearGradient(ctx, sw, sh, 115, day ? [
             [0.34, "rgba(13,159,134,0)"], [0.44, "rgba(13,159,134,0.14)"],
             [0.52, "rgba(33,121,184,0.1)"], [0.64, "rgba(33,121,184,0)"]
@@ -77,13 +80,15 @@ Canvas {
         ctx.restore();
 
         if (!day) {
-            const radius = Math.min(w, h) * 0.58;
-            CssGradient.ellipse(ctx, w, h, 0.47, -0.3, radius / w, radius / h, [
+            ctx.save();
+            ctx.globalAlpha = 0.85;
+            CssGradient.ellipse(ctx, w, h, 667.5 / w, -18.3 / h, 423.5 / w, 423.5 / h, [
                 [0, "rgba(118,132,214,0.15)"], [0.68, "rgba(118,132,214,0)"]
             ]);
-            CssGradient.ellipse(ctx, w, h, 0.92, 1.28, radius * 0.83 / w, radius * 0.83 / h, [
+            CssGradient.ellipse(ctx, w, h, 1226.2 / w, 1668.9 / h, 369.9 / w, 369.9 / h, [
                 [0, "rgba(87,114,190,0.13)"], [0.68, "rgba(87,114,190,0)"]
             ]);
+            ctx.restore();
         }
 
         ctx.save();
