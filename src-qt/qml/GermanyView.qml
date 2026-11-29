@@ -3,6 +3,13 @@ import QtQuick.Controls
 
 Item {
     id: view
+    function tr(key) {
+        if (!brise)
+            return ""
+        var language = brise.language
+        return brise.tr(key)
+    }
+
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
 
@@ -17,9 +24,9 @@ Item {
     readonly property bool loading: cities.length === 0 && !hasError
 
     readonly property var metricButtons: [
-        { key: "temp", label: brise.tr("Temperatur") },
-        { key: "wind", label: brise.tr("Wind") },
-        { key: "sun", label: brise.tr("Sonne") }
+        { key: "temp", label: tr("Temperatur") },
+        { key: "wind", label: tr("Wind") },
+        { key: "sun", label: tr("Sonne") }
     ]
     readonly property var scales: ({
         temp: [[-12, "#4576b8"], [-4, "#4f96cc"], [3, "#69c7c1"], [10, "#a9ddab"], [17, "#e7d486"], [24, "#eda36a"], [32, "#e36b5e"]],
@@ -54,10 +61,8 @@ Item {
     readonly property real originY: (viewHeight - projectionHeight) / 2
     readonly property real mapScale: Math.min(mapArea.width / viewWidth, mapArea.height / viewHeight)
 
-    function tr(key) { return brise.tr(key); }
-
     function trf(key, values) {
-        var text = brise.tr(key);
+        var text = tr(key);
         for (var name in values)
             text = text.split("{" + name + "}").join(values[name]);
         return text;
