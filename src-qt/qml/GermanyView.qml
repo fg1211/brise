@@ -401,6 +401,9 @@ Item {
                                         property real dy: offsets[modelData.id] ? offsets[modelData.id][1] : 0
                                         property real dotX: -dx * bubbleScale
                                         property real dotY: -dy * bubbleScale
+                                        property int valueFont: Math.max(7, Math.round(13 * bubbleScale))
+                                        property int unitFont: Math.max(5, Math.round(6.5 * bubbleScale))
+                                        property int nameFont: Math.max(7, Math.round(8 * bubbleScale))
                                         property var shown: displayValue(modelData)
                                         property bool hasUnit: bubbleUnit() !== ""
                                         x: px * bubbleScale - 19 * bubbleScale
@@ -451,8 +454,6 @@ Item {
                                             height: 29 * bubbleScale
                                             radius: 14.5 * bubbleScale
                                             color: metricColor(rawValue(modelData))
-                                            scale: bubbleMouse.containsMouse ? 1.13 : 1
-                                            transformOrigin: Item.Center
                                         }
 
                                         Text {
@@ -463,7 +464,7 @@ Item {
                                             text: shown.value
                                             color: "#f7fffd"
                                             font.family: Theme.fontDisplay
-                                            font.pixelSize: 13 * bubbleScale
+                                            font.pixelSize: valueFont
                                             font.weight: Font.DemiBold
                                             font.letterSpacing: -0.5 * bubbleScale
                                             horizontalAlignment: Text.AlignHCenter
@@ -479,7 +480,7 @@ Item {
                                             width: 29 * bubbleScale
                                             text: hasUnit ? bubbleUnit() : ""
                                             color: "#a6f8fffd"
-                                            font.pixelSize: Math.round(6.5 * bubbleScale)
+                                            font.pixelSize: unitFont
                                             font.weight: Font.Medium
                                             horizontalAlignment: Text.AlignHCenter
                                             style: Text.Outline
@@ -492,7 +493,7 @@ Item {
                                             width: 76 * bubbleScale
                                             text: modelData.name || ""
                                             color: Theme.day ? "#cc163e38" : "#b2def2ee"
-                                            font.pixelSize: 8 * bubbleScale
+                                            font.pixelSize: nameFont
                                             font.weight: Font.Medium
                                             horizontalAlignment: Text.AlignHCenter
                                             style: Text.Outline
