@@ -8,13 +8,14 @@ Rectangle {
 
     radius: cardRadius
     clip: true
-    border.width: 1
+    border.width: 0
     border.color: Theme.day ? "#420d9f86" : "#477deed3"
     color: "transparent"
 
     Canvas {
         anchors.fill: parent
         antialiasing: true
+        visible: false
 
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
@@ -69,6 +70,7 @@ Rectangle {
         anchors.top: parent.top
         height: 1
         color: Theme.day ? "#ccffffff" : "#1fffffff"
+        visible: false
     }
 
     Item {
