@@ -2,6 +2,13 @@ import QtQuick
 
 Item {
     id: overlay
+    function tr(key) {
+        if (!brise)
+            return ""
+        var language = brise.language
+        return brise.tr(key)
+    }
+
     property bool opened: false
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
@@ -26,24 +33,32 @@ Item {
         return { value: value, label: label }
     }
 
+    function primitive(value) {
+        if (value === undefined || value === null)
+            return ""
+        if (typeof value === "object" && typeof value.valueOf === "function")
+            return value.valueOf()
+        return value
+    }
+
     function makeCountryOptions() {
         var names = {
-            DE: brise.tr("Deutschland"), AT: brise.tr("Österreich"), CH: brise.tr("Schweiz"),
-            NL: brise.tr("Niederlande"), BE: brise.tr("Belgien"), LU: brise.tr("Luxemburg"),
-            FR: brise.tr("Frankreich"), IT: brise.tr("Italien"), ES: brise.tr("Spanien"),
-            PT: brise.tr("Portugal"), GB: brise.tr("Vereinigtes Königreich"), IE: brise.tr("Irland"),
-            DK: brise.tr("Dänemark"), SE: brise.tr("Schweden"), NO: brise.tr("Norwegen"),
-            FI: brise.tr("Finnland"), IS: brise.tr("Island"), PL: brise.tr("Polen"),
-            CZ: brise.tr("Tschechien"), SK: brise.tr("Slowakei"), HU: brise.tr("Ungarn"),
-            RO: brise.tr("Rumänien"), BG: brise.tr("Bulgarien"), GR: brise.tr("Griechenland"),
-            HR: brise.tr("Kroatien"), SI: brise.tr("Slowenien"), EE: brise.tr("Estland"),
-            LV: brise.tr("Lettland"), LT: brise.tr("Litauen"), UA: brise.tr("Ukraine"),
-            TR: brise.tr("Türkei"), US: brise.tr("Vereinigte Staaten"), CA: brise.tr("Kanada"),
-            MX: brise.tr("Mexiko"), BR: brise.tr("Brasilien"), AU: brise.tr("Australien"),
-            NZ: brise.tr("Neuseeland"), JP: brise.tr("Japan"), CN: brise.tr("China"),
-            IN: brise.tr("Indien"), ZA: brise.tr("Südafrika")
+            DE: tr("Deutschland"), AT: tr("Österreich"), CH: tr("Schweiz"),
+            NL: tr("Niederlande"), BE: tr("Belgien"), LU: tr("Luxemburg"),
+            FR: tr("Frankreich"), IT: tr("Italien"), ES: tr("Spanien"),
+            PT: tr("Portugal"), GB: tr("Vereinigtes Königreich"), IE: tr("Irland"),
+            DK: tr("Dänemark"), SE: tr("Schweden"), NO: tr("Norwegen"),
+            FI: tr("Finnland"), IS: tr("Island"), PL: tr("Polen"),
+            CZ: tr("Tschechien"), SK: tr("Slowakei"), HU: tr("Ungarn"),
+            RO: tr("Rumänien"), BG: tr("Bulgarien"), GR: tr("Griechenland"),
+            HR: tr("Kroatien"), SI: tr("Slowenien"), EE: tr("Estland"),
+            LV: tr("Lettland"), LT: tr("Litauen"), UA: tr("Ukraine"),
+            TR: tr("Türkei"), US: tr("Vereinigte Staaten"), CA: tr("Kanada"),
+            MX: tr("Mexiko"), BR: tr("Brasilien"), AU: tr("Australien"),
+            NZ: tr("Neuseeland"), JP: tr("Japan"), CN: tr("China"),
+            IN: tr("Indien"), ZA: tr("Südafrika")
         }
-        var list = [opt("ALL", brise.tr("Weltweit"))]
+        var list = [opt("ALL", tr("Weltweit"))]
         for (var code in names)
             list.push(opt(code, names[code]))
         list.sort(function(a, b) {
@@ -113,87 +128,87 @@ Item {
 
     function rebuild() {
         providerOptions = [
-            opt("dwd", brise.tr("Deutscher Wetterdienst (DWD)")),
-            opt("open-meteo", brise.tr("Open-Meteo"))
+            opt("dwd", tr("Deutscher Wetterdienst (DWD)")),
+            opt("open-meteo", tr("Open-Meteo"))
         ]
         regionRows = [
             {
-                key: "country", label: brise.tr("Land"), options: makeCountryOptions(),
+                key: "country", label: tr("Land"), options: makeCountryOptions(),
                 value: String(brise.settingsMap.country || "DE"),
-                hint: brise.tr("Die Ortsuche ist weltweit. Dieses Land bestimmt die Wetterquelle (DWD nur für Deutschland) und die Deutschlandkarte.")
+                hint: tr("Die Ortsuche ist weltweit. Dieses Land bestimmt die Wetterquelle (DWD nur für Deutschland) und die Deutschlandkarte.")
             },
             {
-                key: "language", label: brise.tr("Sprache"), value: brise.settingsMap.language || "de",
+                key: "language", label: tr("Sprache"), value: brise.settingsMap.language || "de",
                 options: [
-                    opt("de", brise.tr("Deutsch")), opt("en", brise.tr("Englisch")),
-                    opt("nl", brise.tr("Niederländisch"))
+                    opt("de", tr("Deutsch")), opt("en", tr("Englisch")),
+                    opt("nl", tr("Niederländisch"))
                 ],
-                hint: brise.tr("Die Sprache der Oberfläche – unabhängig vom Land.")
+                hint: tr("Die Sprache der Oberfläche – unabhängig vom Land.")
             },
             {
-                key: "provider", label: brise.tr("Wetterquelle"),
+                key: "provider", label: tr("Wetterquelle"),
                 value: brise.settingsMap.provider || "dwd", options: providerOptions,
                 disabled: brise.settingsMap.country !== "DE",
-                hint: brise.tr("Für Deutschland kannst du zwischen DWD und Open-Meteo wählen. Andere Länder nutzen Open-Meteo.")
+                hint: tr("Für Deutschland kannst du zwischen DWD und Open-Meteo wählen. Andere Länder nutzen Open-Meteo.")
             }
         ]
         unitRows = [
             {
-                key: "temp_unit", label: brise.tr("Temperatur"), value: brise.settingsMap.temp_unit || "c",
-                options: [opt("c", brise.tr("Celsius (°C)")), opt("f", brise.tr("Fahrenheit (°F)"))],
-                hint: brise.tr("Gilt für alle Anzeigen und Diagramme.")
+                key: "temp_unit", label: tr("Temperatur"), value: brise.settingsMap.temp_unit || "c",
+                options: [opt("c", tr("Celsius (°C)")), opt("f", tr("Fahrenheit (°F)"))],
+                hint: tr("Gilt für alle Anzeigen und Diagramme.")
             },
             {
-                key: "wind_unit", label: brise.tr("Windgeschwindigkeit"), value: brise.settingsMap.wind_unit || "kmh",
+                key: "wind_unit", label: tr("Windgeschwindigkeit"), value: brise.settingsMap.wind_unit || "kmh",
                 options: [
-                    opt("kmh", brise.tr("Kilometer pro Stunde")), opt("ms", brise.tr("Meter pro Sekunde")),
-                    opt("mph", brise.tr("Meilen pro Stunde"))
+                    opt("kmh", tr("Kilometer pro Stunde")), opt("ms", tr("Meter pro Sekunde")),
+                    opt("mph", tr("Meilen pro Stunde"))
                 ],
-                hint: brise.tr("Böen und Wind werden passend umgerechnet.")
+                hint: tr("Böen und Wind werden passend umgerechnet.")
             },
             {
-                key: "precip_unit", label: brise.tr("Niederschlagsmenge"), value: brise.settingsMap.precip_unit || "mm",
-                options: [opt("mm", brise.tr("Millimeter")), opt("in", brise.tr("Zoll"))],
-                hint: brise.tr("Millimeter oder Zoll in Details und Diagrammen.")
+                key: "precip_unit", label: tr("Niederschlagsmenge"), value: brise.settingsMap.precip_unit || "mm",
+                options: [opt("mm", tr("Millimeter")), opt("in", tr("Zoll"))],
+                hint: tr("Millimeter oder Zoll in Details und Diagrammen.")
             }
         ]
         refreshRows = [
             {
-                key: "refresh_minutes", label: brise.tr("Automatisch aktualisieren"),
+                key: "refresh_minutes", label: tr("Automatisch aktualisieren"),
                 value: brise.settingsMap.refresh_minutes,
                 options: [
-                    opt(5, brise.tr("Alle 5 Minuten")), opt(10, brise.tr("Alle 10 Minuten")),
-                    opt(15, brise.tr("Alle 15 Minuten")), opt(30, brise.tr("Alle 30 Minuten")),
-                    opt(0, brise.tr("Nur manuell"))
+                    opt(5, tr("Alle 5 Minuten")), opt(10, tr("Alle 10 Minuten")),
+                    opt(15, tr("Alle 15 Minuten")), opt(30, tr("Alle 30 Minuten")),
+                    opt(0, tr("Nur manuell"))
                 ],
-                hint: brise.tr("Brise holt neue Messwerte, ohne dass du etwas tun musst.")
+                hint: tr("Brise holt neue Messwerte, ohne dass du etwas tun musst.")
             }
         ]
         performanceRows = [
             {
-                key: "animations", label: brise.tr("Animationen"),
+                key: "animations", label: tr("Animationen"),
                 value: !!brise.settingsMap.animations,
-                hint: brise.tr("Sanfte Animationen. Du kannst sie jederzeit ausmachen.")
+                hint: tr("Sanfte Animationen. Du kannst sie jederzeit ausmachen.")
             },
             {
-                key: "acceleration", label: brise.tr("Hardwarebeschleunigung"),
+                key: "acceleration", label: tr("Hardwarebeschleunigung"),
                 value: !!brise.settingsMap.acceleration,
-                hint: brise.tr("Grafikkarte nutzen, wenn verfügbar. Auf NVIDIA/Wayland wählt Brise automatisch den 180-Hz-Pfad.")
+                hint: tr("Grafikkarte nutzen, wenn verfügbar. Auf NVIDIA/Wayland wählt Brise automatisch den 180-Hz-Pfad.")
             },
             {
-                key: "vsync", label: brise.tr("VSync"), value: !!brise.settingsMap.vsync,
-                hint: brise.tr("Darstellung im Monitor-Takt bis 180 Hz. Aus aktiviert ein sparsames 60-fps-Limit – für flüssiges Scrollen eingeschaltet lassen.")
+                key: "vsync", label: tr("VSync"), value: !!brise.settingsMap.vsync,
+                hint: tr("Darstellung im Monitor-Takt bis 180 Hz. Aus aktiviert ein sparsames 60-fps-Limit – für flüssiges Scrollen eingeschaltet lassen.")
             }
         ]
         themeOptions = [
-            opt("system", brise.tr("System folgen")), opt("night", brise.tr("Mitternacht")),
-            opt("day", brise.tr("Tageslicht")), opt("dusk", brise.tr("Abendrot")),
-            opt("ocean", brise.tr("Ozean")), opt("forest", brise.tr("Nordwald"))
+            opt("system", tr("System folgen")), opt("night", tr("Mitternacht")),
+            opt("day", tr("Tageslicht")), opt("dusk", tr("Abendrot")),
+            opt("ocean", tr("Ozean")), opt("forest", tr("Nordwald"))
         ]
         accentOptions = [
-            opt("mint", brise.tr("Minze")), opt("sky", brise.tr("Himmelblau")),
-            opt("violet", brise.tr("Violett")), opt("amber", brise.tr("Bernstein")),
-            opt("coral", brise.tr("Koralle")), opt("slate", brise.tr("Schiefer"))
+            opt("mint", tr("Minze")), opt("sky", tr("Himmelblau")),
+            opt("violet", tr("Violett")), opt("amber", tr("Bernstein")),
+            opt("coral", tr("Koralle")), opt("slate", tr("Schiefer"))
         ]
         rebuildCities()
     }
@@ -225,8 +240,9 @@ Item {
     }
 
     function choose(value) {
+        const chosen = primitive(value)
         if (chooserCallback)
-            chooserCallback(value)
+            chooserCallback(chosen)
         chooserOpen = false
     }
 
@@ -325,9 +341,9 @@ Item {
                     onClicked: {
                         overlay.showChooser(rowModel.label, rowModel.options, rowModel.value, function(value) {
                             if (rowModel.cityId)
-                                brise.setSetting("city_provider", rowModel.cityId + ":" + value)
+                                brise.setSetting("city_provider", rowModel.cityId + ":" + overlay.primitive(value))
                             else
-                                brise.setSetting(rowModel.key, value)
+                                brise.setSetting(rowModel.key, overlay.primitive(value))
                         })
                     }
                 }
@@ -463,21 +479,21 @@ Item {
                     anchors.rightMargin: 62
                     spacing: 5
                     Text {
-                        text: brise.tr("Brise · Persönlich")
+                        text: tr("Brise · Persönlich")
                         color: Theme.accent
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
                         font.letterSpacing: 1.4
                     }
                     Text {
-                        text: brise.tr("Einstellungen")
+                        text: tr("Einstellungen")
                         color: Theme.text
                         font.family: Theme.fontDisplay
                         font.pixelSize: 21
                         font.weight: Font.Medium
                     }
                     Text {
-                        text: brise.tr("Hier stellst du Brise so ein, wie es für dich am besten passt.")
+                        text: tr("Hier stellst du Brise so ein, wie es für dich am besten passt.")
                         color: Theme.text3
                         font.pixelSize: 11
                     }
@@ -523,7 +539,7 @@ Item {
 
                     Text {
                         width: body.width
-                        text: brise.tr("Region & Sprache")
+                        text: tr("Region & Sprache")
                         color: Theme.text3
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
@@ -533,10 +549,16 @@ Item {
                     Repeater {
                         model: overlay.regionRows
                         Loader {
+                            id: regionRowLoader
                             sourceComponent: selectRowComponent
                             width: body.width
                             height: item ? item.implicitHeight : 54
-                            property var rowModel: modelData
+                            Binding {
+                                target: regionRowLoader.item
+                                property: "rowModel"
+                                value: modelData
+                                when: regionRowLoader.item
+                            }
                         }
                     }
 
@@ -554,7 +576,7 @@ Item {
                     }
                     Text {
                         width: body.width
-                        text: brise.tr("Darstellung")
+                        text: tr("Darstellung")
                         color: Theme.text3
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
@@ -563,14 +585,14 @@ Item {
                     Item { width: body.width; height: 8 }
                     Text {
                         width: body.width
-                        text: brise.tr("Farbwelt")
+                        text: tr("Farbwelt")
                         color: Theme.text
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
                     }
                     Text {
                         width: body.width
-                        text: brise.tr("Dunkel, hell, warm oder kühl – such einfach aus, was sich gut anfühlt.")
+                        text: tr("Dunkel, hell, warm oder kühl – such einfach aus, was sich gut anfühlt.")
                         color: Theme.text3
                         font.pixelSize: 10
                     }
@@ -608,7 +630,7 @@ Item {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: brise.setSetting("theme", modelData.value)
+                                    onClicked: brise.setSetting("theme", String(modelData.value))
                                 }
                             }
                         }
@@ -616,14 +638,14 @@ Item {
                     Item { width: body.width; height: 10 }
                     Text {
                         width: body.width
-                        text: brise.tr("Akzentfarbe")
+                        text: tr("Akzentfarbe")
                         color: Theme.text
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
                     }
                     Text {
                         width: body.width
-                        text: brise.tr("Ein bisschen Farbe für Highlights und Diagramme.")
+                        text: tr("Ein bisschen Farbe für Highlights und Diagramme.")
                         color: Theme.text3
                         font.pixelSize: 10
                     }
@@ -663,7 +685,7 @@ Item {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: brise.setSetting("accent", modelData.value)
+                                    onClicked: brise.setSetting("accent", String(modelData.value))
                                 }
                             }
                         }
@@ -684,7 +706,7 @@ Item {
                     }
                     Text {
                         width: body.width
-                        text: brise.tr("Einheiten")
+                        text: tr("Einheiten")
                         color: Theme.text3
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
@@ -694,10 +716,16 @@ Item {
                     Repeater {
                         model: overlay.unitRows
                         Loader {
+                            id: unitRowLoader
                             sourceComponent: selectRowComponent
                             width: body.width
                             height: item ? item.implicitHeight : 54
-                            property var rowModel: modelData
+                            Binding {
+                                target: unitRowLoader.item
+                                property: "rowModel"
+                                value: modelData
+                                when: unitRowLoader.item
+                            }
                         }
                     }
 
@@ -715,7 +743,7 @@ Item {
                     }
                     Text {
                         width: body.width
-                        text: brise.tr("Aktualisierung")
+                        text: tr("Aktualisierung")
                         color: Theme.text3
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
@@ -725,10 +753,16 @@ Item {
                     Repeater {
                         model: overlay.refreshRows
                         Loader {
+                            id: refreshRowLoader
                             sourceComponent: selectRowComponent
                             width: body.width
                             height: item ? item.implicitHeight : 54
-                            property var rowModel: modelData
+                            Binding {
+                                target: refreshRowLoader.item
+                                property: "rowModel"
+                                value: modelData
+                                when: refreshRowLoader.item
+                            }
                         }
                     }
 
@@ -746,7 +780,7 @@ Item {
                     }
                     Text {
                         width: body.width
-                        text: brise.tr("Grafik")
+                        text: tr("Grafik")
                         color: Theme.text3
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
@@ -756,10 +790,16 @@ Item {
                     Repeater {
                         model: overlay.performanceRows
                         Loader {
+                            id: performanceRowLoader
                             sourceComponent: toggleRowComponent
                             width: body.width
                             height: item ? item.implicitHeight : 50
-                            property var rowModel: modelData
+                            Binding {
+                                target: performanceRowLoader.item
+                                property: "rowModel"
+                                value: modelData
+                                when: performanceRowLoader.item
+                            }
                         }
                     }
                     Item { width: body.width; height: 6 }
@@ -776,7 +816,7 @@ Item {
                             anchors.right: parent.right
                             anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
-                            text: brise.tr("Grafikänderungen werden sofort übernommen. Für die volle Wirkung starte Brise neu.")
+                            text: tr("Grafikänderungen werden sofort übernommen. Für die volle Wirkung starte Brise neu.")
                             color: Theme.text3
                             font.pixelSize: 10
                             wrapMode: Text.WordWrap
@@ -797,7 +837,7 @@ Item {
                     }
                     Text {
                         width: body.width
-                        text: brise.tr("Wetterquelle")
+                        text: tr("Wetterquelle")
                         color: Theme.text3
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
@@ -805,7 +845,7 @@ Item {
                     }
                     Text {
                         width: body.width
-                        text: brise.tr("Für Deutschland kannst du zwischen DWD und Open-Meteo wählen. Andere Länder nutzen Open-Meteo.")
+                        text: tr("Für Deutschland kannst du zwischen DWD und Open-Meteo wählen. Andere Länder nutzen Open-Meteo.")
                         color: Theme.text3
                         font.pixelSize: 10
                     }
@@ -813,10 +853,16 @@ Item {
                     Repeater {
                         model: overlay.cityRows
                         Loader {
+                            id: cityRowLoader
                             sourceComponent: selectRowComponent
                             width: body.width
                             height: item ? item.implicitHeight : 54
-                            property var rowModel: modelData
+                            Binding {
+                                target: cityRowLoader.item
+                                property: "rowModel"
+                                value: modelData
+                                when: cityRowLoader.item
+                            }
                         }
                     }
                     Item { width: body.width; height: 6 }
@@ -833,7 +879,7 @@ Item {
                             anchors.right: parent.right
                             anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
-                            text: brise.tr("Mit der Ortsuche lässt sich jeder Ort weltweit hinzufügen. Die Suche nutzt Open-Meteo Geocoding mit Daten von GeoNames; Wetter und Warnungen kommen je nach Ort von DWD oder Open-Meteo.")
+                            text: tr("Mit der Ortsuche lässt sich jeder Ort weltweit hinzufügen. Die Suche nutzt Open-Meteo Geocoding mit Daten von GeoNames; Wetter und Warnungen kommen je nach Ort von DWD oder Open-Meteo.")
                             color: Theme.text3
                             font.pixelSize: 10
                             wrapMode: Text.WordWrap
@@ -881,7 +927,7 @@ Item {
                             Text {
                                 id: resetText
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: brise.tr("Standardeinstellungen laden")
+                                text: tr("Standardeinstellungen laden")
                                 color: Theme.text2
                                 font.pixelSize: 11
                             }
@@ -900,7 +946,7 @@ Item {
                         Text {
                             id: doneText
                             anchors.centerIn: parent
-                            text: brise.tr("Fertig")
+                            text: tr("Fertig")
                             color: Theme.day ? "#08201c" : "#081b1a"
                             font.pixelSize: 11
                             font.weight: Font.DemiBold
@@ -922,7 +968,7 @@ Item {
                     Text {
                         width: parent.width - versionText.implicitWidth - 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: brise.tr("Brise nutzt kostenlose, offene Wetterdaten von DWD und Open-Meteo. Es werden keine Konten, API-Schlüssel oder Tracking-Dienste benötigt.")
+                        text: tr("Brise nutzt kostenlose, offene Wetterdaten von DWD und Open-Meteo. Es werden keine Konten, API-Schlüssel oder Tracking-Dienste benötigt.")
                         color: Theme.text3
                         font.pixelSize: 9
                         elide: Text.ElideRight
@@ -930,7 +976,7 @@ Item {
                     Text {
                         id: versionText
                         anchors.verticalCenter: parent.verticalCenter
-                        text: brise.tr("Brise") + " " + brise.appVersion
+                        text: tr("Brise") + " " + brise.appVersion
                         color: Theme.text3
                         font.pixelSize: 9
                     }
