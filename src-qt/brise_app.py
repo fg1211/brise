@@ -24,7 +24,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QColor, QCursor, QFontDatabase, QGuiApplication, QImage
 from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtQuick import QQuickImageProvider
+from PySide6.QtQuick import QQuickImageProvider, QQuickWindow
 
 import brise_i18n as i18n
 import brise_model as model
@@ -110,19 +110,35 @@ class RadarImageProvider(QQuickImageProvider):
                 raw = b""
         else:
             width, height, raw = 1, 1, b""
-        if isinstance(size, QSize):
-            size.setWidth(width)
-            size.setHeight(height)
         if len(raw) < width * height:
+            if isinstance(size, QSize):
+                size.setWidth(1)
+                size.setHeight(1)
             return QImage(1, 1, QImage.Format_ARGB32)
+
+        # requested_size is in physical image pixels. QML sets it to the
+        # display size multiplied by Screen.devicePixelRatio, so rendering to
+        # that size keeps radar blocks crisp on fractional/HDPI screens.
+        out_width, out_height = width, height
+        if isinstance(requested_size, QSize) and width > 0 and height > 0:
+            max_width = max(1, requested_size.width())
+            max_height = max(1, requested_size.height())
+            scale = min(max_width / float(width), max_height / float(height))
+            out_width = max(1, int(round(width * scale)))
+            out_height = max(1, int(round(height * scale)))
+        if isinstance(size, QSize):
+            size.setWidth(out_width)
+            size.setHeight(out_height)
+
         image = QImage(width, height, QImage.Format_ARGB32)
         image.fill(QColor(0, 0, 0, 0))
-        for index in range(width * height):
-            value = raw[index]
+        for index, value in enumerate(raw[: width * height]):
             if not value:
                 continue
             color = next((entry[1] for entry in self.PALETTE if value < entry[0]), self.LAST_COLOR)
             image.setPixelColor(index % width, index // width, QColor(*color))
+        if (out_width, out_height) != (width, height):
+            image = image.scaled(out_width, out_height, Qt.IgnoreAspectRatio, Qt.FastTransformation)
         return image
 
 
@@ -918,6 +934,14 @@ def main() -> int:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     elif os.environ.get("XDG_SESSION_TYPE") == "wayland" or os.environ.get("WAYLAND_DISPLAY"):
         os.environ.setdefault("QT_QPA_PLATFORM", "wayland")
+    # Keep fractional scaling exact on X11/Wayland instead of rounding 1.25/1.5
+    # to whole numbers. Must be set before QGuiApplication is constructed.
+    os.environ.setdefault("QT_ENABLE_HIGHDPI_SCALING", "1")
+    os.environ.setdefault("QT_SCALE_FACTOR_ROUNDING_POLICY", "PassThrough")
+    if hasattr(QGuiApplication, "setHighDpiScaleFactorRoundingPolicy"):
+        QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
+            Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+        )
     app = QGuiApplication(sys.argv)
     app.setApplicationName("Brise")
     app.setOrganizationName("brise")
@@ -926,6 +950,12 @@ def main() -> int:
     font_dir = ROOT / "assets" / "fonts"
     for font in sorted(font_dir.glob("*")):
         QFontDatabase.addApplicationFont(font.as_posix())
+
+    # Qt's distance-field text renderer looks soft on fractional DPI scales.
+    # Native rendering uses the platform font engine (FreeType/fontconfig on
+    # Linux) and keeps small labels crisp. Set globally before QML is loaded.
+    if hasattr(QQuickWindow, "setTextRenderType"):
+        QQuickWindow.setTextRenderType(QQuickWindow.TextRenderType.NativeTextRendering)
 
     controller = Controller()
     engine = QQmlApplicationEngine()
@@ -949,6 +979,8 @@ def main() -> int:
         print(f"Could not load {qml_path}", file=sys.stderr)
         return 1
     controller.initialize()
+    if smoke and os.environ.get("BRISE_SMOKE_VIEW"):
+        controller.setView(os.environ["BRISE_SMOKE_VIEW"])
     if smoke:
         def capture() -> None:
             root = engine.rootObjects()[0]

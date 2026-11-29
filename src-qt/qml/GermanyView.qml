@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Window
 
 Item {
     id: view
@@ -317,6 +318,7 @@ Item {
 
                                 Row {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    visible: !narrow
                                     spacing: 7
                                     Rectangle {
                                         width: 4
@@ -333,7 +335,7 @@ Item {
                                             time: loadedCount ? new Date().toTimeString().slice(0, 5) : tr("lädt")
                                         })
                                         color: Theme.text3
-                                        font.pixelSize: 8
+                                        font.pixelSize: 10
                                     }
                                 }
 
@@ -389,6 +391,9 @@ Item {
                                     source: Qt.resolvedUrl("../assets/germany.svg")
                                     fillMode: Image.PreserveAspectFit
                                     smooth: true
+                                    readonly property int rasterSize: Math.ceil(Math.max(2, Screen.devicePixelRatio || 1))
+                                    sourceSize.width: Math.ceil(width * rasterSize)
+                                    sourceSize.height: Math.ceil(height * rasterSize)
                                 }
 
                                 Repeater {
@@ -401,9 +406,9 @@ Item {
                                         property real dy: offsets[modelData.id] ? offsets[modelData.id][1] : 0
                                         property real dotX: -dx * bubbleScale
                                         property real dotY: -dy * bubbleScale
-                                        property int valueFont: Math.max(7, Math.round(13 * bubbleScale))
-                                        property int unitFont: Math.max(5, Math.round(6.5 * bubbleScale))
-                                        property int nameFont: Math.max(7, Math.round(8 * bubbleScale))
+                                        property int valueFont: Math.max(9, Math.round(13 * bubbleScale))
+                                        property int unitFont: Math.max(7, Math.round(6.5 * bubbleScale))
+                                        property int nameFont: Math.max(8, Math.round(8 * bubbleScale))
                                         property var shown: displayValue(modelData)
                                         property bool hasUnit: bubbleUnit() !== ""
                                         x: px * bubbleScale - 19 * bubbleScale
@@ -622,14 +627,14 @@ Item {
                                     Text {
                                         text: metricShort()
                                         color: Theme.text4
-                                        font.pixelSize: 7
-                                        font.letterSpacing: 0.8
+                                        font.pixelSize: 9
+                                        font.letterSpacing: 0.6
                                         font.capitalization: Font.AllUppercase
                                     }
                                     Text {
                                         text: legend[0] + " — " + legend[1]
                                         color: Theme.text3
-                                        font.pixelSize: 8
+                                        font.pixelSize: 10
                                         font.weight: Font.Medium
                                     }
                                 }
@@ -642,7 +647,7 @@ Item {
                                 visible: !narrow
                                 text: tr("Stadt anklicken für das komplette Wetter")
                                 color: Theme.text4
-                                font.pixelSize: 8
+                                font.pixelSize: 10
                             }
                         }
                     }
@@ -717,7 +722,7 @@ Item {
                                     Text {
                                         text: modelData.city.state || ""
                                         color: Theme.text4
-                                        font.pixelSize: 9
+                                        font.pixelSize: 10
                                         elide: Text.ElideRight
                                         width: parent.width
                                     }
@@ -744,7 +749,7 @@ Item {
                                             anchors.verticalCenter: rankValue.verticalCenter
                                             text: rankingDisplay(modelData.city).unit
                                             color: Theme.text3
-                                            font.pixelSize: 8
+                                            font.pixelSize: 10
                                         }
                                     }
                                     Row {
@@ -761,9 +766,9 @@ Item {
                                                 ? brise.formatTemp(rawValue(modelData.city, "temperature"))
                                                 : (modelData.city.condition ? brise.conditionText(modelData.city.condition, modelData.city.icon) : tr("Keine Daten"))
                                             color: Theme.text4
-                                            font.pixelSize: 8
+                                            font.pixelSize: 10
                                             elide: Text.ElideRight
-                                            width: 32
+                                            width: 38
                                             horizontalAlignment: Text.AlignRight
                                         }
                                     }
@@ -802,7 +807,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: tr("Frische Werte vom DWD")
                                     color: Theme.text4
-                                    font.pixelSize: 8
+                                    font.pixelSize: 10
                                 }
                             }
                             Text {
@@ -811,7 +816,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: loadedCount ? new Date().toTimeString().slice(0, 5) + " " : ""
                                 color: Theme.text4
-                                font.pixelSize: 8
+                                font.pixelSize: 10
                             }
                         }
                     }
@@ -845,9 +850,9 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: modelData.label
                                         color: Theme.text3
-                                        font.pixelSize: 8
+                                        font.pixelSize: 10
                                         font.weight: Font.DemiBold
-                                        font.letterSpacing: 0.9
+                                        font.letterSpacing: 0.6
                                         font.capitalization: Font.AllUppercase
                                     }
                                 }
@@ -867,7 +872,7 @@ Item {
                                     width: parent.width - 30
                                     text: modelData.sub
                                     color: Theme.text3
-                                    font.pixelSize: 8
+                                    font.pixelSize: 10
                                     elide: Text.ElideRight
                                 }
                             }

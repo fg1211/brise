@@ -301,7 +301,7 @@ Item {
                 Text {
                     text: rowModel.hint || ""
                     color: Theme.text3
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     lineHeight: 1.4
                     wrapMode: Text.WordWrap
                     width: parent.width
@@ -328,7 +328,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: overlay.labelFor(rowModel.options, rowModel.value)
                     color: Theme.text2
-                    font.pixelSize: 11
+                    font.pixelSize: 12
                     elide: Text.ElideRight
                 }
                 UiIcon {
@@ -379,7 +379,7 @@ Item {
                 Text {
                     text: rowModel.hint || ""
                     color: Theme.text3
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     lineHeight: 1.4
                     wrapMode: Text.WordWrap
                     width: parent.width
@@ -485,9 +485,9 @@ Item {
                     Text {
                         text: tr("Brise · Persönlich")
                         color: Theme.accent
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
-                        font.letterSpacing: 1.4
+                        font.letterSpacing: 1.1
                     }
                     Text {
                         text: tr("Einstellungen")
@@ -545,7 +545,7 @@ Item {
                         width: body.width
                         text: tr("Region & Sprache")
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                         font.letterSpacing: 1.3
                     }
@@ -582,7 +582,7 @@ Item {
                         width: body.width
                         text: tr("Darstellung")
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                         font.letterSpacing: 1.3
                     }
@@ -712,7 +712,7 @@ Item {
                         width: body.width
                         text: tr("Einheiten")
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                         font.letterSpacing: 1.3
                     }
@@ -749,7 +749,7 @@ Item {
                         width: body.width
                         text: tr("Aktualisierung")
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                         font.letterSpacing: 1.3
                     }
@@ -786,7 +786,7 @@ Item {
                         width: body.width
                         text: tr("Grafik")
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                         font.letterSpacing: 1.3
                     }
@@ -809,7 +809,7 @@ Item {
                     Item { width: body.width; height: 6 }
                     Rectangle {
                         width: body.width
-                        height: 32
+                        height: 48
                         radius: 10
                         color: Theme.panelSoft
                         border.width: 1
@@ -822,7 +822,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: tr("Grafikänderungen werden sofort übernommen. Für die volle Wirkung starte Brise neu.")
                             color: Theme.text3
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                             wrapMode: Text.WordWrap
                         }
                     }
@@ -843,7 +843,7 @@ Item {
                         width: body.width
                         text: tr("Wetterquelle")
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                         font.letterSpacing: 1.3
                     }
@@ -852,6 +852,7 @@ Item {
                         text: tr("Für Deutschland kannst du zwischen DWD und Open-Meteo wählen. Andere Länder nutzen Open-Meteo.")
                         color: Theme.text3
                         font.pixelSize: 10
+                        wrapMode: Text.WordWrap
                     }
                     Item { width: body.width; height: 6 }
                     Repeater {
@@ -974,7 +975,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: tr("Brise nutzt kostenlose, offene Wetterdaten von DWD und Open-Meteo. Es werden keine Konten, API-Schlüssel oder Tracking-Dienste benötigt.")
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         elide: Text.ElideRight
                     }
                     Text {
@@ -982,7 +983,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: tr("Brise") + " " + brise.appVersion
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
                 }
             }

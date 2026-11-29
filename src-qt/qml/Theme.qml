@@ -10,31 +10,31 @@ QtObject {
     readonly property var palette: themeName === "dusk" ? {
         bg: "#160f18", bgDeep: "#0d0810", panel: "#ad2d1d2e", panelSolid: "#241826",
         line: "#211fbea0", lineStrong: "#3dffbea0", text: "#f8ece8", text2: "#c8aeb1",
-        text3: "#9b8189", text4: "#7f6870", warm: "#ffd7a1", alert: "#ff9a86",
+        text3: "#b39aa1", text4: "#a58d93", warm: "#ffd7a1", alert: "#ff9a86",
         violet: "#d2a5ff", success: "#a8e6b0", sky: "#ffc98f",
         ambient: "../assets/ambient.svg"
     } : themeName === "ocean" ? {
         bg: "#06131f", bgDeep: "#030d17", panel: "#ad0e283b", panelSolid: "#0b1f2e",
         line: "#1f8ccdff", lineStrong: "#3b96d6ff", text: "#e9f5ff", text2: "#a4c2d6",
-        text3: "#6e91a8", text4: "#607f95", warm: "#ffd08b", alert: "#ff9a86",
+        text3: "#8aabc0", text4: "#819fb3", warm: "#ffd08b", alert: "#ff9a86",
         violet: "#b9a5ff", success: "#7de3bb", sky: "#8ed6ff",
         ambient: "../assets/ambient.svg"
     } : themeName === "forest" ? {
         bg: "#081712", bgDeep: "#040e0b", panel: "#ad0f2b22", panelSolid: "#0b1d17",
         line: "#1f8ce6b4", lineStrong: "#3896f0be", text: "#eafaf1", text2: "#a4c8b6",
-        text3: "#719585", text4: "#627e71", warm: "#ffd08b", alert: "#ff9a86",
+        text3: "#8cae9d", text4: "#84a091", warm: "#ffd08b", alert: "#ff9a86",
         violet: "#b8c9ff", success: "#8ce7b8", sky: "#86dbd0",
         ambient: "../assets/ambient.svg"
     } : day ? {
         bg: "#e9f0ef", bgDeep: "#dbe6e5", panel: "#b3ffffff", panelSolid: "#f8fcfb",
         line: "#1a1b4f4f", lineStrong: "#30176058", text: "#0d2428", text2: "#426066",
-        text3: "#71878b", text4: "#596f74", warm: "#b77313", alert: "#c14e37",
+        text3: "#556c70", text4: "#596f74", warm: "#b77313", alert: "#c14e37",
         violet: "#7558be", success: "#16865d", sky: "#2179b8",
         ambient: "../assets/ambient-day.svg"
     } : {
         bg: "#070f17", bgDeep: "#050b11", panel: "#a30f1d29", panelSolid: "#0d1a25",
         line: "#1c9dd1d0", lineStrong: "#33a6e8df", text: "#e9f4f2", text2: "#a8bdc2",
-        text3: "#708991", text4: "#6b8189", warm: "#ffd08b", alert: "#ff9a86",
+        text3: "#8ba5ad", text4: "#879fa7", warm: "#ffd08b", alert: "#ff9a86",
         violet: "#c0aaff", success: "#8ce7b8", sky: "#7cc8ff",
         ambient: "../assets/ambient.svg"
     }

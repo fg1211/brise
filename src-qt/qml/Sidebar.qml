@@ -47,8 +47,8 @@ Rectangle {
         id: inner
         anchors.fill: parent
         anchors.topMargin: Theme.compactHeight ? 12 : 20
-        anchors.leftMargin: 15
-        anchors.rightMargin: 15
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
 
         Rectangle {
             id: searchButton
@@ -61,15 +61,17 @@ Rectangle {
             border.color: Theme.lineStrong
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: 10
+                anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 9
                 UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "search"; iconSize: 15 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, searchButton.width - 70)
                     text: tr("Ort hinzufügen")
                     color: Theme.text3
-                    font.pixelSize: 12
+                    font.pixelSize: 13
+                    elide: Text.ElideRight
                 }
             }
             Rectangle {
@@ -84,7 +86,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: "+"
                     color: Theme.text3
-                    font.pixelSize: 11
+                    font.pixelSize: 12
                 }
             }
             MouseArea { anchors.fill: parent; onClicked: searchOverlay.open() }
@@ -104,7 +106,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: tr("Deine Orte").toUpperCase()
                 color: Theme.text3
-                font.pixelSize: 10
+                font.pixelSize: 11
                 font.weight: Font.DemiBold
                 font.letterSpacing: 1.1
             }
@@ -119,7 +121,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: brise.favoriteList.length
                     color: Theme.text3
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.weight: Font.DemiBold
                 }
             }
@@ -185,7 +187,7 @@ Rectangle {
                         Text {
                             text: modelData.state
                             color: Theme.text3
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                             elide: Text.ElideRight
                             width: parent.width
                         }
@@ -228,7 +230,7 @@ Rectangle {
                 text: tr("No places yet — search worldwide and tap the star.")
                 color: Theme.text3
                 font.pixelSize: 12
-                width: 210
+                width: Math.min(210, Math.max(120, favorites.width - 24))
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
             }
@@ -240,7 +242,7 @@ Rectangle {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 15
-            height: sourceCard.visible ? 244 : 90
+            height: sourceCard.visible ? 214 : 84
 
             Column {
                 anchors.fill: parent
@@ -255,7 +257,7 @@ Rectangle {
                     border.color: Theme.line
                     Row {
                         anchors.left: parent.left
-                        anchors.leftMargin: 11
+                        anchors.leftMargin: 13
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 10
                         Rectangle {
@@ -282,7 +284,7 @@ Rectangle {
                     }
                     UiIcon {
                         anchors.right: parent.right
-                        anchors.rightMargin: 11
+                        anchors.rightMargin: 13
                         anchors.verticalCenter: parent.verticalCenter
                         name: "arrowUpRight"
                         iconSize: 13
@@ -302,9 +304,9 @@ Rectangle {
                     Column {
                         id: sourceColumn
                         anchors.left: parent.left
-                        anchors.leftMargin: 11
+                        anchors.leftMargin: 13
                         anchors.right: parent.right
-                        anchors.rightMargin: 11
+                        anchors.rightMargin: 13
                         anchors.top: parent.top
                         anchors.topMargin: 11
                         spacing: 7
@@ -331,8 +333,8 @@ Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: tr("Offene Daten").toUpperCase()
                                 color: Theme.text3
-                                font.pixelSize: 8
-                                font.letterSpacing: 0.4
+                                font.pixelSize: 10
+                                font.letterSpacing: 0.3
                             }
                         }
                         Text {
@@ -345,17 +347,17 @@ Rectangle {
                         Item {
                             width: parent.width
                             height: 14
-                            Text { anchors.left: parent.left; text: tr("Kostenlos, ohne Anmeldung"); color: Theme.text4; font.pixelSize: 9 }
-                            Text { anchors.right: parent.right; text: tr("Info"); color: Theme.text2; font.pixelSize: 9 }
+                            Text { anchors.left: parent.left; text: tr("Kostenlos, ohne Anmeldung"); color: Theme.text4; font.pixelSize: 10 }
+                            Text { anchors.right: parent.right; text: tr("Info"); color: Theme.text2; font.pixelSize: 10 }
                         }
                     }
                 }
 
                 Text {
                     visible: !Theme.compactHeight
-                    text: "Brise 1.1.0"
+                    text: tr("Brise") + " " + brise.appVersion
                     color: Theme.text4
-                    font.pixelSize: 8
+                    font.pixelSize: 10
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                 }

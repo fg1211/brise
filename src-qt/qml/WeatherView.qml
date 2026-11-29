@@ -23,7 +23,7 @@ Item {
     property int span4: Math.max(0, contentWidth - span8 - gap)
     property bool stacked: view.width <= 1140 || contentWidth <= 800
     property bool compactTiles: contentWidth < 700
-    property real bannerHeight: alerts.length ? 48 : 0
+    property real bannerHeight: alerts.length && !stacked ? 48 : 0
     property real row1Y: bannerHeight ? bannerHeight + gap : 0
     property real row1Height: stacked ? 430 : 442
     property real row2Y: row1Y + row1Height + gap
@@ -242,8 +242,8 @@ Item {
                             Text {
                                 text: view.alerts.length ? (view.text(view.alerts[0], "event", "") + ": " + view.text(view.alerts[0], "headline", "")) : ""
                                 color: Theme.text2
-                                font.pixelSize: 10
-                                elide: Text.ElideRight
+                                font.pixelSize: 11
+                                wrapMode: Text.WordWrap
                                 width: Math.min(700, dashboard.width - 220)
                             }
                         }
@@ -257,8 +257,8 @@ Item {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: view.alerts.length ? view.text(view.alerts[0], "expiry_text", "") : ""
-                            color: Theme.text3
-                            font.pixelSize: 9
+                            color: Theme.text2
+                            font.pixelSize: 10
                         }
                         UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; iconSize: 12 }
                     }
@@ -311,6 +311,7 @@ Item {
                         visible: false
                         onWidthChanged: requestPaint()
                         onHeightChanged: requestPaint()
+                        onVisibleChanged: requestPaint()
 
                         onPaint: {
                             const ctx = getContext("2d");
@@ -347,6 +348,7 @@ Item {
                         visible: false
                         onWidthChanged: requestPaint()
                         onHeightChanged: requestPaint()
+                        onVisibleChanged: requestPaint()
 
                         onPaint: {
                             const ctx = getContext("2d");
@@ -410,10 +412,10 @@ Item {
                                 width: Math.min(implicitWidth, Math.max(0, parent.width - 151
                                     - (alertBadge.visible ? alertBadge.width + 8 : 0)))
                                 text: view.text(wx, "observed_date", "")
-                                color: Theme.day ? "#945a5852" : "#94cde4e4"
+                                color: Theme.text2
                                 font.family: Theme.fontBody
-                                font.pixelSize: Math.round(9.5)
-                                font.letterSpacing: 0.095
+                                font.pixelSize: 11
+                                font.letterSpacing: 0.2
                                 elide: Text.ElideRight
                             }
                             Rectangle {
@@ -481,7 +483,7 @@ Item {
                                 lineHeightMode: Text.FixedHeight
                             }
                             Item {
-                                width: 160
+                                width: Math.min(160, Math.max(80, heroPlace.width - 200))
                                 height: 12
                                 anchors.verticalCenter: parent.verticalCenter
                                 Rectangle {
@@ -496,8 +498,9 @@ Item {
                                     anchors.leftMargin: 9
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: brise.currentCity.state
-                                    color: Theme.day ? "#8c2a5852" : "#85c7e1e0"
-                                    font.pixelSize: 10
+                                    color: Theme.text2
+                                    font.pixelSize: 11
+                                    width: parent.width - 9
                                     elide: Text.ElideRight
                                 }
                             }
@@ -568,18 +571,19 @@ Item {
                                 }
                                 Row {
                                     spacing: 7
+                                    visible: dashboard.width >= 400
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "Gefühlt " + view.text(view.current, "apparent", "–")
-                                        color: Theme.day ? "#a61a3f3a" : "#9ed0e7e5"
-                                        font.pixelSize: Math.round(10.5)
+                                        color: Theme.text2
+                                        font.pixelSize: 11
                                     }
                                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 3; height: 3; radius: 2; color: Theme.text4 }
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "Luftfeuchte " + view.text(view.current, "humidity_text", "–")
-                                        color: Theme.day ? "#a61a3f3a" : "#9ed0e7e5"
-                                        font.pixelSize: Math.round(10.5)
+                                        color: Theme.text2
+                                        font.pixelSize: 11
                                     }
                                 }
                                 Row {
@@ -638,41 +642,46 @@ Item {
                                         spacing: 2
                                         Text {
                                             text: view.value(wx, "rain_start", false) ? "Regen im Blick" : "NÄCHSTE STUNDEN"
-                                            color: Theme.day ? "#8030485a" : "#7ac6e1df"
-                                            font.pixelSize: 8
+                                            color: Theme.text2
+                                            font.pixelSize: 10
                                             font.weight: Font.DemiBold
-                                            font.letterSpacing: 0.8
+                                            font.letterSpacing: 0.5
                                         }
                                         Text {
                                             text: view.text(wx, "hero_outlook", "Voraussichtlich trocken — ruhiges Wetter in Sicht.")
-                                            color: Theme.day ? "#db1a3f3a" : "#d1dff0ee"
-                                            font.pixelSize: Math.round(10.5)
+                                            color: Theme.text
+                                            font.pixelSize: 11
                                             lineHeight: 1.4
-                                            width: Math.min(240, heroFooter.width - 100)
+                                            width: Math.min(280, heroFooter.width - 100)
                                             elide: Text.ElideRight
                                         }
                                     }
                                 }
                             }
-                            Rectangle { width: Math.max(10, parent.width - outlookRect.width - stationColumn.width - 32); height: 1; color: "transparent" }
+                            Rectangle { width: Math.max(8, parent.width - outlookRect.width - stationColumn.width - 32); height: 1; color: "transparent" }
                             Column {
                                 id: stationColumn
                                 anchors.bottom: parent.bottom
+                                width: Math.min(260, Math.max(120, parent.width - outlookRect.width - 40))
                                 spacing: 0
                                 Text {
-                                    height: 12.75
+                                    width: parent.width
+                                    height: 14
                                     verticalAlignment: Text.AlignBottom
                                     text: view.text(wx, "station_name", "Wetterstation")
-                                    color: Theme.day ? "#9e295648" : "#9ed3e8e6"
-                                    font.pixelSize: Math.round(8.5)
+                                    color: Theme.text2
+                                    font.pixelSize: 10
                                     font.weight: Font.Medium
+                                    elide: Text.ElideRight
                                 }
                                 Text {
-                                    height: 12.75
+                                    width: parent.width
+                                    height: 14
                                     verticalAlignment: Text.AlignTop
                                     text: view.text(view.current, "observation_text", "") + " · " + (view.value(wx, "stale", false) ? "Offline-Daten" : ("Aktualisiert " + view.text(wx, "fetched_text", "gerade eben")))
-                                    color: Theme.day ? "#75295850" : "#6bc6dedd"
-                                    font.pixelSize: Math.round(8.5)
+                                    color: Theme.text3
+                                    font.pixelSize: 10
+                                    elide: Text.ElideRight
                                 }
                             }
                         }
@@ -1003,6 +1012,7 @@ Item {
                                 y: 7
                                 width: 117
                                 height: 12
+                                visible: parent.width >= 300
                                 spacing: 5
                                 Rectangle { width: 3; height: 9; anchors.verticalCenter: parent.verticalCenter; radius: 2; color: Theme.day ? "#378fd2" : "#65baff" }
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: "Regenwahrscheinlichkeit"; color: Theme.text3; font.pixelSize: 9 }
@@ -1011,6 +1021,7 @@ Item {
                             Text {
                                 width: 72
                                 anchors.verticalCenter: parent.verticalCenter
+                                visible: parent.width >= 300
                                 horizontalAlignment: Text.AlignRight
                                 text: view.text(view.chart, "hint_text", "trocken")
                                 color: Theme.text4
@@ -1145,6 +1156,7 @@ Item {
                         visible: false
                         onWidthChanged: requestPaint()
                         onHeightChanged: requestPaint()
+                        onVisibleChanged: requestPaint()
 
                         onPaint: {
                             const ctx = getContext("2d");
@@ -1312,7 +1324,7 @@ Item {
                             spacing: 0
                             Text { width: parent.width; height: 10; verticalAlignment: Text.AlignVCenter; text: "MONDPHASE"; color: Theme.violet; font.pixelSize: 8; font.weight: Font.DemiBold; font.letterSpacing: 0.88 }
                             Rectangle { width: parent.width; height: 3; color: "transparent" }
-                            Text { width: parent.width; height: 18; verticalAlignment: Text.AlignVCenter; text: view.text(view.moon, "name", "Neumond"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; font.weight: Font.Medium }
+                            Text { width: parent.width; height: 18; verticalAlignment: Text.AlignVCenter; text: view.text(view.moon, "name", "Neumond"); color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: 14; font.weight: Font.Medium; elide: Text.ElideRight }
                             Rectangle { width: parent.width; height: 3; color: "transparent" }
                             Text { width: parent.width; height: 11; verticalAlignment: Text.AlignVCenter; text: view.text(view.moon, "detail", "zunehmend") + " · " + Math.round(Number(view.value(view.moon, "age", 0)) || 0) + " Tage alt"; color: Theme.text3; font.pixelSize: 9 }
                             Rectangle { width: parent.width; height: 6; color: "transparent" }
@@ -1491,6 +1503,7 @@ Item {
                             visible: false
                             onWidthChanged: requestPaint()
                             onHeightChanged: requestPaint()
+                            onVisibleChanged: requestPaint()
 
                             onPaint: {
                                 const ctx = getContext("2d");
@@ -1634,7 +1647,7 @@ Item {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
-                                anchors.verticalCenterOffset: -9
+                                anchors.verticalCenterOffset: -12
                                 spacing: 9
                                 Rectangle {
                                     width: 28
@@ -1644,10 +1657,11 @@ Item {
                                     UiIcon { anchors.centerIn: parent; name: "info"; iconSize: 14; variant: "success" }
                                 }
                                 Text {
-                                    width: 240
+                                    width: Math.min(240, parent.width - 60)
                                     text: "Keine aktiven Warnungen"
                                     color: Theme.text2
-                                    font.pixelSize: 10
+                                    font.pixelSize: 11
+                                    elide: Text.ElideRight
                                     font.weight: Font.Medium
                                     lineHeight: 14.5
                                     lineHeightMode: Text.FixedHeight
@@ -1655,16 +1669,16 @@ Item {
                             }
                             Column {
                                 anchors.left: parent.left
-                                anchors.leftMargin: 49
+                                anchors.leftMargin: 52
                                 anchors.right: parent.right
                                 anchors.rightMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
-                                anchors.verticalCenterOffset: 9
+                                anchors.verticalCenterOffset: 12
                                 Text {
                                     width: parent.width
                                     text: view.value(wx, "alerts_available", true) ? "Der DWD meldet für diese Region derzeit keine amtliche Wetterwarnung." : "Die Warnlage konnte gerade nicht abgerufen werden."
                                     color: Theme.text3
-                                    font.pixelSize: 10
+                                    font.pixelSize: 11
                                     lineHeight: 14.5
                                     lineHeightMode: Text.FixedHeight
                                     wrapMode: Text.WordWrap
@@ -1757,9 +1771,9 @@ Item {
                                     anchors.fill: parent
                                     spacing: 4
                                     Text { width: parent.width; text: view.text(modelData, "event", "") + ": " + view.text(modelData, "headline", ""); color: Theme.text; font.pixelSize: 11; font.weight: Font.DemiBold; wrapMode: Text.WordWrap }
-                                    Text { width: parent.width; text: view.text(modelData, "period_text", ""); color: Theme.text3; font.pixelSize: 9 }
-                                    Text { width: parent.width; text: view.text(modelData, "description", ""); color: Theme.text2; font.pixelSize: 9; wrapMode: Text.WordWrap }
-                                    Text { width: parent.width; text: view.text(modelData, "instruction", ""); color: Theme.text4; font.pixelSize: 8; wrapMode: Text.WordWrap }
+                                    Text { width: parent.width; text: view.text(modelData, "period_text", ""); color: Theme.text3; font.pixelSize: 10 }
+                                    Text { width: parent.width; text: view.text(modelData, "description", ""); color: Theme.text2; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                    Text { width: parent.width; text: view.text(modelData, "instruction", ""); color: Theme.text2; font.pixelSize: 11; wrapMode: Text.WordWrap }
                                 }
                             }
                         }

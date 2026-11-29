@@ -26,9 +26,9 @@ Item {
                 text: head.kickerText
                 color: Theme.text3
                 font.family: Theme.fontBody
-                font.pixelSize: 9
+                font.pixelSize: 10
                 font.weight: Font.DemiBold
-                font.letterSpacing: 1.4
+                font.letterSpacing: 1.0
             }
         }
         Text {
@@ -55,7 +55,7 @@ Item {
             anchors.centerIn: parent
             text: head.pillText
             color: head.pillTone === "alert" ? Theme.alert : head.pillTone === "warm" ? Theme.warm : Theme.text3
-            font.pixelSize: 9
+            font.pixelSize: 10
             font.weight: Font.DemiBold
         }
         width: pillLabel.implicitWidth + 16
@@ -64,7 +64,7 @@ Item {
             visible: false
             text: head.pillText
             font.family: Theme.fontBody
-            font.pixelSize: 9
+            font.pixelSize: 10
             font.weight: Font.DemiBold
             font.letterSpacing: 0.18
         }

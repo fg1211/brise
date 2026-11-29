@@ -121,7 +121,7 @@ ApplicationWindow {
         anchors.rightMargin: 22
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 20
-        width: Math.min(370, 70 + brise.statusText.length * 6)
+        width: Math.min(370, 84 + brise.statusText.length * 6.5)
         height: 40
         radius: 12
         visible: brise.statusText !== ""
@@ -149,9 +149,9 @@ ApplicationWindow {
                 text: brise.statusText
                 color: Theme.text2
                 font.family: Theme.fontBody
-                font.pixelSize: 12
+                font.pixelSize: 13
                 elide: Text.ElideRight
-                width: Math.min(300, toast.width - 52)
+                width: Math.min(320, toast.width - 56)
             }
         }
     }

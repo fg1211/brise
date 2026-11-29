@@ -87,8 +87,9 @@ Rectangle {
                     source: Qt.resolvedUrl("../assets/logo.svg")
                     width: 24
                     height: 24
-                    sourceSize.width: 24
-                    sourceSize.height: 24
+                    readonly property int rasterSize: Math.ceil(Math.max(2, Screen.devicePixelRatio || 1))
+                    sourceSize.width: 24 * rasterSize
+                    sourceSize.height: 24 * rasterSize
                 }
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
@@ -119,7 +120,7 @@ Rectangle {
                     id: brandTag
                     anchors.verticalCenter: parent.verticalCenter
                     visible: bar.width > 1120
-                    width: brandTagText.implicitWidth + 12
+                    width: brandTagText.implicitWidth + 16
                     height: 17
                     radius: 5
                     border.width: 1
@@ -129,10 +130,10 @@ Rectangle {
                         id: brandTagText
                         anchors.centerIn: parent
                         text: brise.providerLabel
-                        color: Theme.text3
-                        font.pixelSize: 8
+                        color: Theme.text2
+                        font.pixelSize: 10
                         font.weight: Font.Bold
-                        font.letterSpacing: 1.36
+                        font.letterSpacing: 0.8
                     }
                 }
             }
@@ -228,8 +229,8 @@ Rectangle {
                     id: liveText
                     anchors.verticalCenter: parent.verticalCenter
                     text: brise.providerLabel + " " + tr("Daten aktuell")
-                    color: Theme.text3
-                    font.pixelSize: 10
+                    color: Theme.text2
+                    font.pixelSize: 11
                     font.weight: Font.DemiBold
                 }
             }
@@ -303,7 +304,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: tr("Strg K")
                         color: Theme.text3
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                     }
                 }

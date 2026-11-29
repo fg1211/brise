@@ -112,9 +112,9 @@ Item {
                 text: "DWD-RADAR"
                 color: Theme.sky
                 font.family: Theme.fontBody
-                font.pixelSize: 8
+                font.pixelSize: 10
                 font.weight: Font.DemiBold
-                font.letterSpacing: 0.96
+                font.letterSpacing: 0.6
             }
         }
 
@@ -132,11 +132,11 @@ Item {
         Rectangle { width: parent.width; height: 3; color: "transparent" }
 
         Text {
-            width: Math.min(240, parent.width)
+            width: Math.min(280, parent.width)
             text: teaser.text
             color: Theme.text3
             font.family: Theme.fontBody
-            font.pixelSize: Math.round(9.5)
+            font.pixelSize: 11
             lineHeight: 1.45
             wrapMode: Text.WordWrap
         }
@@ -150,7 +150,7 @@ Item {
                 text: "Animierte Vorschau"
                 color: Theme.text2
                 font.family: Theme.fontBody
-                font.pixelSize: 9
+                font.pixelSize: 10
                 font.weight: Font.Medium
             }
             UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "arrowUpRight"; iconSize: 11; variant: "accent" }

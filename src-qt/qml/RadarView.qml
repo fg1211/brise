@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Window
 
 Item {
     id: view
@@ -295,7 +296,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: ready ? (isForecast(frameIndex) ? tr("Prognose") : tr("Live")) : tr("Aktuell")
                                                 color: isForecast(frameIndex) ? Theme.sky : Theme.accent
-                                                font.pixelSize: 8
+                                                font.pixelSize: 10
                                                 font.weight: Font.DemiBold
                                                 font.letterSpacing: 0.5
                                                 font.capitalization: Font.AllUppercase
@@ -322,8 +323,10 @@ Item {
                                 anchors.fill: parent
                                 source: brise.radarImageSource
                                 fillMode: Image.PreserveAspectFit
-                                smooth: true
+                                smooth: false
                                 asynchronous: true
+                                sourceSize.width: Math.max(1, Math.ceil(width * Screen.devicePixelRatio))
+                                sourceSize.height: Math.max(1, Math.ceil(height * Screen.devicePixelRatio))
                             }
 
                             Item {
@@ -364,7 +367,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: city.name || ""
                                         color: Theme.text
-                                        font.pixelSize: 8
+                                        font.pixelSize: 10
                                         font.weight: Font.DemiBold
                                     }
                                 }
@@ -401,7 +404,7 @@ Item {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: tr("DWD-Radarverbund · 5-Minuten-Komposite")
                                             color: Theme.text2
-                                            font.pixelSize: 8
+                                            font.pixelSize: 10
                                             font.weight: Font.Medium
                                         }
                                     }
@@ -430,7 +433,7 @@ Item {
                                             text: ready ? (isForecast(frameIndex) ? tr("Vorhersage") : tr("Messung")) + " · "
                                                 + (frameIndex + 1) + "/" + frameCount : tr("lädt")
                                             color: Theme.text2
-                                            font.pixelSize: 8
+                                            font.pixelSize: 10
                                             font.weight: Font.Medium
                                         }
                                     }
@@ -460,7 +463,7 @@ Item {
                                             id: precipLabel
                                             text: tr("Niederschlag")
                                             color: Theme.text2
-                                            font.pixelSize: 9
+                                            font.pixelSize: 10
                                             font.letterSpacing: 0.6
                                             font.capitalization: Font.AllUppercase
                                         }
@@ -472,7 +475,7 @@ Item {
                                             id: precipUnit
                                             text: tr("mm/h")
                                             color: Theme.text2
-                                            font.pixelSize: 9
+                                            font.pixelSize: 10
                                             font.letterSpacing: 0.6
                                         }
                                     }
@@ -492,25 +495,25 @@ Item {
                                     }
                                     Row {
                                         width: 132
-                                        Text { id: scaleLight; text: tr("leicht"); color: Theme.text3; font.pixelSize: 9 }
+                                        Text { id: scaleLight; text: tr("leicht"); color: Theme.text3; font.pixelSize: 10 }
                                         Item {
                                             width: Math.max(0, (132 - scaleLight.implicitWidth - scaleMedium.implicitWidth
                                                 - scaleStrong.implicitWidth - scaleExtreme.implicitWidth) / 3)
                                             height: 1
                                         }
-                                        Text { id: scaleMedium; text: tr("mäßig"); color: Theme.text3; font.pixelSize: 9 }
+                                        Text { id: scaleMedium; text: tr("mäßig"); color: Theme.text3; font.pixelSize: 10 }
                                         Item {
                                             width: Math.max(0, (132 - scaleLight.implicitWidth - scaleMedium.implicitWidth
                                                 - scaleStrong.implicitWidth - scaleExtreme.implicitWidth) / 3)
                                             height: 1
                                         }
-                                        Text { id: scaleStrong; text: tr("stark"); color: Theme.text3; font.pixelSize: 9 }
+                                        Text { id: scaleStrong; text: tr("stark"); color: Theme.text3; font.pixelSize: 10 }
                                         Item {
                                             width: Math.max(0, (132 - scaleLight.implicitWidth - scaleMedium.implicitWidth
                                                 - scaleStrong.implicitWidth - scaleExtreme.implicitWidth) / 3)
                                             height: 1
                                         }
-                                        Text { id: scaleExtreme; text: tr("extrem"); color: Theme.text3; font.pixelSize: 9 }
+                                        Text { id: scaleExtreme; text: tr("extrem"); color: Theme.text3; font.pixelSize: 10 }
                                     }
                                 }
                             }
@@ -522,8 +525,8 @@ Item {
                                 anchors.bottomMargin: 13
                                 text: tr("DWD Radarverbund · via Bright Sky") + (brise.radarStale ? " · " + tr("Offline-Daten") : "")
                                 visible: !view.noDwd
-                                color: Theme.day ? "#b4183e3a" : "#664d6b68"
-                                font.pixelSize: 9
+                                color: Theme.text3
+                                font.pixelSize: 10
                                 font.letterSpacing: 0.2
                             }
 
@@ -616,7 +619,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: frameTime(0)
                                 color: Theme.text3
-                                font.pixelSize: 8
+                                font.pixelSize: 10
                             }
                             Slider {
                                 id: timeline
@@ -664,7 +667,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: frameCount ? frameTime(frameCount - 1) : tr("+90 Min.")
                                 color: Theme.text3
-                                font.pixelSize: 8
+                                font.pixelSize: 10
                             }
                         }
 
@@ -674,9 +677,9 @@ Item {
                             y: scrubber.y + 26
                             width: parent.width - 40
                             height: 18
-                            Text { width: parent.width / 3; text: tr("Beobachtung"); color: Theme.text4; font.pixelSize: 8 }
-                            Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter }
-                            Text { width: parent.width / 3; text: tr("Prognose"); color: Theme.text4; font.pixelSize: 8; horizontalAlignment: Text.AlignRight }
+                            Text { width: parent.width / 3; text: tr("Beobachtung"); color: Theme.text4; font.pixelSize: 10 }
+                            Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter }
+                            Text { width: parent.width / 3; text: tr("Prognose"); color: Theme.text4; font.pixelSize: 10; horizontalAlignment: Text.AlignRight }
                         }
                     }
 
@@ -712,7 +715,7 @@ Item {
                                 y: 64
                                 text: trf("Über {city}", { city: city.name || "" })
                                 color: Theme.text3
-                                font.pixelSize: 8
+                                font.pixelSize: 10
                                 font.weight: Font.DemiBold
                                 font.letterSpacing: 1
                                 font.capitalization: Font.AllUppercase
@@ -766,9 +769,9 @@ Item {
                                 x: 17
                                 y: 211
                                 width: parent.width - 34
-                                Text { width: parent.width / 3; text: frameTime(0); color: Theme.text4; font.pixelSize: 8 }
-                                Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter }
-                                Text { width: parent.width / 3; text: frameCount ? frameTime(frameCount - 1) : tr("+90 Min."); color: Theme.text4; font.pixelSize: 8; horizontalAlignment: Text.AlignRight }
+                                Text { width: parent.width / 3; text: frameTime(0); color: Theme.text4; font.pixelSize: 10 }
+                                Text { width: parent.width / 3; text: tr("Jetzt"); color: Theme.text4; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter }
+                                Text { width: parent.width / 3; text: frameCount ? frameTime(frameCount - 1) : tr("+90 Min."); color: Theme.text4; font.pixelSize: 10; horizontalAlignment: Text.AlignRight }
                             }
                         }
 
@@ -809,7 +812,7 @@ Item {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: modelData.label
                                             color: Theme.text3
-                                            font.pixelSize: 9
+                                            font.pixelSize: 10
                                         }
                                         Item {
                                             width: Math.max(0, parent.width - 14 - 18
@@ -821,7 +824,7 @@ Item {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: modelData.range
                                             color: Theme.text4
-                                            font.pixelSize: 8
+                                            font.pixelSize: 10
                                         }
                                     }
                                 }
@@ -849,7 +852,7 @@ Item {
                                         text: "DWD"
                                         color: Theme.accent
                                         font.family: Theme.fontDisplay
-                                        font.pixelSize: 9
+                                        font.pixelSize: 10
                                         font.weight: Font.DemiBold
                                         font.letterSpacing: 1
                                     }
@@ -858,7 +861,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: tr("Amtliches Radar")
                                     color: Theme.text3
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                 }
                             }
                             Text {
@@ -877,15 +880,15 @@ Item {
                                 width: parent.width - 32
                                 spacing: 12
                                 Column {
-                                    Text { text: tr("Radius"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
+                                    Text { text: tr("Radius"); color: Theme.text4; font.pixelSize: 10; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
                                     Text { text: Math.round((radar.distance || 120000) / 1000) + " km"; color: Theme.text2; font.pixelSize: 10 }
                                 }
                                 Column {
-                                    Text { text: tr("Radarbilder"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
+                                    Text { text: tr("Radarbilder"); color: Theme.text4; font.pixelSize: 10; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
                                     Text { text: frameCount ? frameCount : "–"; color: Theme.text2; font.pixelSize: 10 }
                                 }
                                 Column {
-                                    Text { text: ready ? tr("Max. Intensität") : tr("Aktualisierung"); color: Theme.text4; font.pixelSize: 7; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
+                                    Text { text: ready ? tr("Max. Intensität") : tr("Aktualisierung"); color: Theme.text4; font.pixelSize: 10; font.letterSpacing: 0.8; font.capitalization: Font.AllUppercase }
                                     Text { text: ready ? intensityText(maxIntensityRaw) : tr("5 Min."); color: Theme.text2; font.pixelSize: 10 }
                                 }
                             }

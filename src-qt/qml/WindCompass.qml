@@ -65,7 +65,7 @@ Canvas {
         }
         ctx.restore();
 
-        ctx.font = "700 7px Inter";
+        ctx.font = "700 9px Inter";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = Theme.accent;

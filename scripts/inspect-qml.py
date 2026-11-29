@@ -9,13 +9,17 @@ ROOT = Path(__file__).resolve().parents[1] / "src-qt"
 sys.path.insert(0, str(ROOT))
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
-from PySide6.QtCore import QPointF, QTimer  # noqa: E402
+from PySide6.QtCore import QPointF, Qt, QTimer  # noqa: E402
 from PySide6.QtGui import QFontDatabase, QGuiApplication  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 from PySide6.QtQuick import QQuickItem  # noqa: E402
 
 from brise_app import Controller, RadarImageProvider  # noqa: E402
 
+os.environ.setdefault("QT_ENABLE_HIGHDPI_SCALING", "1")
+os.environ.setdefault("QT_SCALE_FACTOR_ROUNDING_POLICY", "PassThrough")
+if hasattr(QGuiApplication, "setHighDpiScaleFactorRoundingPolicy"):
+    QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
 app = QGuiApplication(sys.argv)
 font_dir = ROOT / "assets" / "fonts"
 for font in sorted(font_dir.glob("*")):

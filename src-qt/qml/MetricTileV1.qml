@@ -91,7 +91,7 @@ Rectangle {
             text: tile.subText
             color: Theme.text3
             font.family: Theme.fontBody
-            font.pixelSize: 8
+            font.pixelSize: 10
             elide: Text.ElideRight
         }
     }

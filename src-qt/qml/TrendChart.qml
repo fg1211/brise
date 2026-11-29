@@ -4,6 +4,9 @@ Canvas {
     id: chart
     property var chartData: ({})
     property bool dayTheme: Theme.day
+    property string axisLabelColor: Theme.text3
+    property string curveColor: Theme.accent
+    property string nowColor: Theme.accentStrong
     width: 713
     height: 243
     antialiasing: true
@@ -11,6 +14,9 @@ Canvas {
     onDayThemeChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
+    onAxisLabelColorChanged: requestPaint()
+    onCurveColorChanged: requestPaint()
+    onNowColorChanged: requestPaint()
 
     function rgba(hex, alpha) {
         return "rgba(" + parseInt(hex.slice(1, 3), 16) + "," + parseInt(hex.slice(3, 5), 16) + "," + parseInt(hex.slice(5, 7), 16) + "," + alpha + ")";
@@ -36,11 +42,11 @@ Canvas {
         const left = Number(data.left || 39);
         const right = Number(data.right || 17);
         const baseline = Number(data.baseline || (dataHeight - bottom));
-        const lineColor = dayTheme ? "#0f9b83" : "#89f4d9";
+        const lineColor = curveColor;
         const rainColor = dayTheme ? "#378fd2" : "#65baff";
         const nightColor = dayTheme ? "rgba(44,87,142,0.055)" : "rgba(122,162,255,0.065)";
-        const gridColor = dayTheme ? "rgba(28,85,78,0.1)" : "rgba(164,211,207,0.075)";
-        const tickColor = dayTheme ? "rgba(42,88,82,0.18)" : "rgba(164,211,207,0.2)";
+        const gridColor = dayTheme ? "rgba(28,85,78,0.16)" : "rgba(164,211,207,0.14)";
+        const tickColor = dayTheme ? "rgba(42,88,82,0.3)" : "rgba(164,211,207,0.36)";
 
         for (const rect of (data.night_rects || [])) {
             ctx.fillStyle = nightColor;
@@ -124,7 +130,7 @@ Canvas {
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.fillStyle = dayTheme ? "#0d9f86" : "#7deed3";
+        ctx.fillStyle = nowColor;
         ctx.beginPath();
         ctx.arc(px(points[0].x), py(points[0].y), 3.5, 0, Math.PI * 2);
         ctx.fill();
@@ -139,12 +145,12 @@ Canvas {
         ctx.lineTo(px(dataWidth - right), py(baseline));
         ctx.stroke();
 
-        ctx.fillStyle = dayTheme ? "#71878b" : "#708991";
-        ctx.font = "8.5px Inter";
+        ctx.fillStyle = axisLabelColor;
+        ctx.font = "10px Inter";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         for (const line of (data.grid || []))
-            ctx.fillText(line.label, px(left - 8), py(line.y + 3.5));
+            ctx.fillText(line.label, px(left - 8), py(line.y));
 
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
@@ -157,10 +163,11 @@ Canvas {
             ctx.fillText(tick.label, px(tick.x), py(baseline + 9));
         }
 
-        ctx.fillStyle = dayTheme ? "#0d9f86" : "#7deed3";
-        ctx.font = "700 7.5px Inter";
+        ctx.fillStyle = nowColor;
+        ctx.font = "700 9.5px Inter";
         ctx.textBaseline = "alphabetic";
-        const nowX = Math.min(dataWidth - right - 20, Math.max(left + 20, data.now_x || left));
-        ctx.fillText(data.now_label || "JETZT", px(nowX), py(top - 7));
+        const nowX = Number.isFinite(data.now_label_x) ? data.now_label_x
+            : Math.min(dataWidth - right - 20, Math.max(left + 20, data.now_x || left));
+        ctx.fillText(data.now_label || "JETZT", px(nowX), py(top - 6));
     }
 }

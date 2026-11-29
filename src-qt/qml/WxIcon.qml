@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 
 Image {
     id: icon
@@ -8,8 +9,9 @@ Image {
     height: iconSize
     fillMode: Image.PreserveAspectFit
     smooth: true
-    sourceSize.width: iconSize * 2
-    sourceSize.height: iconSize * 2
+    readonly property int rasterSize: Math.ceil(Math.max(2, Screen.devicePixelRatio || 1))
+    sourceSize.width: iconSize * rasterSize
+    sourceSize.height: iconSize * rasterSize
     source: {
         const known = [
             "clear-day", "clear-night", "partly-cloudy-day", "partly-cloudy-night",

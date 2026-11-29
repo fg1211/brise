@@ -583,33 +583,37 @@ Item {
             color: Theme.line
         }
         Row {
+            id: hintRow
             anchors.left: parent.left
             anchors.leftMargin: 16
             anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 32
             spacing: 16
+            visible: dialog.width >= 430
             Text {
                 text: "↑ ↓  " + tr("Navigieren")
                 color: Theme.text3
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
             Text {
                 text: "↵  " + tr("Öffnen")
                 color: Theme.text3
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
             Text {
                 text: tr("Strg K") + "  " + tr("Jederzeit")
                 color: Theme.text3
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
         }
         Text {
             anchors.right: parent.right
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
+            visible: dialog.width >= 430
             text: tr("Open-Meteo · offene Daten")
             color: Theme.text3
-            font.pixelSize: 9
+            font.pixelSize: 10
         }
     }
 
