@@ -97,6 +97,20 @@ Item {
             width: view.width
             height: toolbar.height + 13 + dashboard.height
 
+            Image {
+                id: weatherChrome
+                x: 0
+                y: -22
+                width: view.width
+                height: Math.max(1546, flick.contentHeight)
+                z: -1
+                source: Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day.png")
+                                  : Qt.resolvedUrl("../assets/weather-chrome-ref.png")
+                fillMode: Image.Stretch
+                smooth: true
+                cache: true
+            }
+
             // ---------- toolbar ----------
             Item {
                 id: toolbar
@@ -402,13 +416,14 @@ Item {
                                 border.width: 1
                                 border.color: Theme.day ? "#33c14e37" : "#33ff9a86"
                                 Text {
+                                    id: alertBadgeText
                                     anchors.centerIn: parent
                                     text: view.alerts.length === 1 ? "1 Warnung" : (view.alerts.length + " Warnungen")
                                     color: Theme.alert
                                     font.pixelSize: 9
                                     font.weight: Font.DemiBold
                                 }
-                                width: childrenRect.width + 16
+                                width: alertBadgeText.implicitWidth + 16
                                 MouseArea { anchors.fill: parent; onClicked: alertsOverlay.open() }
                             }
                             Item { width: Math.max(10, parent.width - 277) }
@@ -763,13 +778,14 @@ Item {
                             Row {
                                 spacing: 5
                                 Rectangle {
-                                    width:childrenRect.width + 10
+                                    width:gustRow.implicitWidth + 10
                                     height:17
                                     radius:5
                                     color:"#09ffffff"
                                     border.width:1
                                     border.color:Theme.line
                                     Row {
+                                        id: gustRow
                                         anchors.centerIn:parent
                                         spacing:3
                                         Text { anchors.verticalCenter:parent.verticalCenter; text:"Böen"; color:Theme.text3; font.pointSize:8.5 * Theme.cssPx }
@@ -777,13 +793,14 @@ Item {
                                     }
                                 }
                                 Rectangle {
-                                    width:childrenRect.width + 10
+                                    width:beaufortRow.implicitWidth + 10
                                     height:17
                                     radius:5
                                     color:"#09ffffff"
                                     border.width:1
                                     border.color:Theme.line
                                     Row {
+                                        id: beaufortRow
                                         anchors.centerIn:parent
                                         spacing:3
                                         Text { anchors.verticalCenter:parent.verticalCenter; text:"Beaufort"; color:Theme.text3; font.pointSize:8.5 * Theme.cssPx }
@@ -1145,13 +1162,14 @@ Item {
                             border.width: 1
                             border.color: Theme.line
                             Text {
+                                id: daylightBadgeText
                                 anchors.centerIn: parent
                                 text: view.sun.phase === "before" ? "Vor Sonnenaufgang" : view.sun.phase === "after" ? "Sonne ist untergegangen" : (view.text(view.sun, "progress_percent", "0") + " % des Tages")
                                 color: Theme.text3
                                 font.pixelSize: 8
                                 font.weight: Font.DemiBold
                             }
-                            width: childrenRect.width + 16
+                            width: daylightBadgeText.implicitWidth + 16
                         }
                     }
 
@@ -1330,8 +1348,8 @@ Item {
                             color: Theme.panelSoft
                             border.width: 1
                             border.color: Theme.line
-                            Text { anchors.centerIn: parent; text: brise.currentCity.name; color: Theme.text3; font.pixelSize: 9 }
-                            width: childrenRect.width + 16
+                            Text { id: outlookCityText; anchors.centerIn: parent; text: brise.currentCity.name; color: Theme.text3; font.pixelSize: 9 }
+                            width: outlookCityText.implicitWidth + 16
                         }
                     }
 
