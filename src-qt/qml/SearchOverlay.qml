@@ -329,6 +329,7 @@ Item {
                     }
                     Item {
                         width: Math.max(120, parent.width - 78)
+                        height: 28
                         anchors.verticalCenter: parent.verticalCenter
                         TextInput {
                             id: searchInput
