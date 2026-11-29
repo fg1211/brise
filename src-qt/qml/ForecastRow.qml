@@ -2,6 +2,13 @@ import QtQuick
 
 Item {
     id: row
+    function tr(key) {
+        if (!brise)
+            return ""
+        var language = brise.language
+        return brise.tr(key)
+    }
+
     property var day: ({})
     property int index: 0
     property real minValue: 0
@@ -36,7 +43,7 @@ Item {
             width: 70
             anchors.verticalCenter: parent.verticalCenter
             Text {
-                text: row.index === 0 ? brise.tr("Heute") : row.index === 1 ? brise.tr("Morgen") : brise.weekdayName(row.day.date, true)
+                text: row.index === 0 ? tr("Heute") : row.index === 1 ? tr("Morgen") : brise.weekdayName(row.day.date, true)
                 color: Theme.text
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
@@ -68,7 +75,7 @@ Item {
                 UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "droplet"; iconSize: 8 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: row.day.probability ? Math.round(row.day.probability) + " %" : (row.day.precipitation > 0 ? brise.formatPrecip(row.day.precipitation) : brise.tr("trocken"))
+                    text: row.day.probability ? Math.round(row.day.probability) + " %" : (row.day.precipitation > 0 ? brise.formatPrecip(row.day.precipitation) : tr("trocken"))
                     color: row.day.probability && row.day.probability >= 20 ? Theme.sky : Theme.text4
                     font.pixelSize: 8
                 }
