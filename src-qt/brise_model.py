@@ -215,7 +215,10 @@ class Settings:
         provider = str(self.values.get("provider", "dwd")).lower()
         if provider not in ("dwd", "open-meteo"):
             provider = "dwd"
-        self.values["provider"] = "dwd" if self.values["country"] == "DE" else "open-meteo" if self.values["country"] == "ALL" else provider
+        if self.values["country"] == "DE":
+            self.values["provider"] = provider
+        else:
+            self.values["provider"] = "open-meteo"
         overrides = self.values.get("city_providers")
         if isinstance(overrides, dict):
             self.values["city_providers"] = {
