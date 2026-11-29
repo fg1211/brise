@@ -3,6 +3,13 @@ import QtQuick.Controls
 
 Item {
     id: view
+    function tr(key) {
+        if (!brise)
+            return ""
+        var language = brise.language
+        return brise.tr(key)
+    }
+
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
 
@@ -23,17 +30,15 @@ Item {
         : Math.max(420, Math.min(555, view.height * 0.52))
 
     readonly property var legendRows: [
-        { label: brise.tr("leicht"), range: "< 2 mm/h", color: "#bf5fc1ff" },
-        { label: brise.tr("mäßig"), range: "2–6 mm/h", color: "#cc46dcce" },
-        { label: brise.tr("kräftig"), range: "6–10 mm/h", color: "#e6f9e264" },
-        { label: brise.tr("stark"), range: "10–25 mm/h", color: "#f2ffa84c" },
-        { label: brise.tr("extrem"), range: "> 25 mm/h", color: "#ffe854c9" }
+        { label: tr("leicht"), range: "< 2 mm/h", color: "#bf5fc1ff" },
+        { label: tr("mäßig"), range: "2–6 mm/h", color: "#cc46dcce" },
+        { label: tr("kräftig"), range: "6–10 mm/h", color: "#e6f9e264" },
+        { label: tr("stark"), range: "10–25 mm/h", color: "#f2ffa84c" },
+        { label: tr("extrem"), range: "> 25 mm/h", color: "#ffe854c9" }
     ]
 
-    function tr(key) { return brise.tr(key); }
-
     function trf(key, values) {
-        var text = brise.tr(key);
+        var text = tr(key);
         for (var name in values)
             text = text.split("{" + name + "}").join(values[name]);
         return text;
