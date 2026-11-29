@@ -42,11 +42,26 @@ WEEKDAYS = {
     "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     "nl": ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"],
 }
+SHORT_WEEKDAYS = {
+    "de": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+    "en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "nl": ["ma", "di", "wo", "do", "vr", "za", "zo"],
+}
+SHORT_MONTHS = {
+    "de": ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
+    "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "nl": ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
+}
 MOON_NAMES = {
     "de": ["Neumond", "Zunehmende Sichel", "Erstes Viertel", "Zunehmender Mond", "Vollmond", "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel"],
     "en": ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"],
     "nl": ["Nieuwe maan", "Wassende maan", "Eerste kwartier", "Wassende maan", "Volle maan", "Afnemende maan", "Laatste kwartier", "Afnemende maan"],
 }
+
+
+def _round_temp(value: float) -> int:
+    """Match JavaScript Math.round for displayed temperatures."""
+    return math.floor(value + 0.5)
 
 
 def _run_async(
@@ -145,6 +160,7 @@ class Controller(QObject):
         self.view = "weather"
         self.clock_time = "--:--"
         self.clock_date = ""
+        self.smoke_now: datetime | None = None
         self.search_generation = 0
         self.radar_generation = 0
         self.germany_generation = 0
@@ -204,9 +220,12 @@ class Controller(QObject):
         self._refresh_timer.start(minutes * 60 * 1000)
 
     def _update_clock(self) -> None:
-        now = datetime.now().astimezone()
+        now = self.smoke_now or datetime.now().astimezone()
         new_time = now.strftime("%H:%M")
-        new_date = now.strftime("%d.%m.%Y")
+        language = self._language()
+        weekdays = SHORT_WEEKDAYS.get(language, SHORT_WEEKDAYS["de"])
+        months = SHORT_MONTHS.get(language, SHORT_MONTHS["de"])
+        new_date = f"{weekdays[now.weekday()]}, {now.day:02d}. {months[now.month - 1]}."
         if new_time != self.clock_time:
             self.clock_time = new_time
             self.clockChanged.emit()
@@ -292,7 +311,7 @@ class Controller(QObject):
                 continue
             entry = self._city_dict(city)
             data = self.weather.get(city_id)
-            entry["temperature"] = round(data["temperature"]) if data and data.get("temperature") is not None else None
+            entry["temperature"] = _round_temp(data["temperature"]) if data and data.get("temperature") is not None else None
             entry["icon"] = data.get("icon", "cloudy") if data else "cloudy"
             result.append(entry)
         return result
@@ -365,7 +384,7 @@ class Controller(QObject):
             return "–"
         fahrenheit = str(self.settings["temp_unit"]).lower() == "f"
         converted = number * 9.0 / 5.0 + 32.0 if fahrenheit else number
-        return f"{round(converted)}°"
+        return f"{_round_temp(converted)}°"
 
     @Slot("QVariant", result=str)
     def formatPrecip(self, value: Any) -> str:
@@ -403,7 +422,7 @@ class Controller(QObject):
             return "–"
         if number >= 1000:
             return f"{number / 1000:.1f} km"
-        return f"{round(number)} m"
+        return f"{_round_temp(number)} m"
 
     @Slot("QVariant", result=str)
     def formatDuration(self, value: Any) -> str:
@@ -585,7 +604,7 @@ class Controller(QObject):
 
         _run_async(lambda: weather.search_places(query, self._language()), done, self)
 
-    def _apply_weather_result(self, result: Any, city: model.City) -> None:
+    def _apply_weather_result(self, result: Any, city: model.City, now: Any = None) -> None:
         """Convert a fetched bundle into the exact old v1 view model."""
         bundle = weather.as_v1_bundle(result if isinstance(result, dict) else {}, city)
         built = weather_model.build_model(
@@ -593,6 +612,7 @@ class Controller(QObject):
             self._city_dict(city),
             dict(self.settings.values),
             self._language(),
+            now,
         )
         current = built.get("current") or {}
         built["city_id"] = bundle.get("city_id") or city.id
@@ -744,11 +764,21 @@ class Controller(QObject):
     def initialize(self) -> None:
         self._set_status(self.providerLabel)
         if os.environ.get("BRISE_SMOKE_V1"):
+            self.selected_id = "berlin"
+            self.settings.values["theme"] = "night"
+            self.cityChanged.emit()
+            self.settingsChanged.emit()
             city = self._city()
             cached = Path.home() / ".cache" / "de.brise.wetter" / "weather" / f"{city.id}.json"
             try:
                 bundle = json.loads(cached.read_text(encoding="utf-8"))
-                self._apply_weather_result(bundle, city)
+                observed = datetime(2026, 11, 28, 23, 17,
+                                    tzinfo=timezone(timedelta(hours=1)))
+                bundle["fetched_at"] = 1795623760
+                self.smoke_now = observed
+                self._tick_timer.stop()
+                self._update_clock()
+                self._apply_weather_result(bundle, city, observed)
                 return
             except (OSError, ValueError) as error:
                 self._set_status(f"{self._tr('Wetter nicht erreichbar')}: {error}")
