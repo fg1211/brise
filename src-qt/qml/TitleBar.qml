@@ -13,6 +13,7 @@ Rectangle {
 
     Rectangle {
         anchors.fill: parent
+        visible: brise.viewName !== "weather"
         gradient: Gradient {
             GradientStop { position: 0; color: Theme.day ? "#f1f7fbef" : "#f0122a38" }
             GradientStop { position: 1; color: Theme.day ? "#e0eef5e1" : "#d108141e" }
@@ -23,6 +24,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         height: 2
+        visible: brise.viewName !== "weather"
         gradient: Gradient {
             GradientStop { position: 0; color: "transparent" }
             GradientStop { position: 0.24; color: Theme.accent }
@@ -37,6 +39,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         height: 1
         color: Theme.line
+        visible: brise.viewName !== "weather"
     }
 
     MouseArea {
