@@ -720,7 +720,7 @@ class Controller(QObject):
             self.germany_metric = metric
             self.germanyChanged.emit()
 
-    @Slot(str, object)
+    @Slot(str, "QVariant")
     def setSetting(self, key: str, value: Any) -> None:
         if key == "city_provider":
             try:
@@ -740,7 +740,8 @@ class Controller(QObject):
             self.settings[key] = value
         self._apply_refresh_timer()
         self._broadcast_settings()
-        self.loadWeather(True)
+        if key not in ("theme", "accent", "animations", "acceleration", "vsync"):
+            self.loadWeather(True)
 
     @Slot()
     def resetSettings(self) -> None:
