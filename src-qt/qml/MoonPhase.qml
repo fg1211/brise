@@ -35,16 +35,26 @@ Canvas {
         const value = Math.max(0, Math.min(1, moon.illumination));
         if (value > 0.001) {
             const rx = Math.abs(1 - 2 * value) * 10 * scale;
-            const outerClockwise = moon.waxing;
-            const innerClockwise = moon.waxing ? (value < 0.5) : (value >= 0.5);
+            const outerSweep = moon.waxing ? 1 : 0;
+            const innerSweep = moon.waxing ? (value < 0.5 ? 0 : 1) : (value < 0.5 ? 1 : 0);
             ctx.save();
             ctx.beginPath();
             if (value >= 0.999) {
                 ctx.arc(cx, cy, r, 0, Math.PI * 2);
             } else {
-                ctx.moveTo(cx, cy - r);
-                ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, !outerClockwise);
-                ctx.ellipse(cx, cy, rx, r, 0, Math.PI / 2, -Math.PI / 2, !innerClockwise);
+                const outerFrom = -Math.PI / 2;
+                const outerTo = outerSweep ? Math.PI / 2 : -3 * Math.PI / 2;
+                const innerFrom = Math.PI / 2;
+                const innerTo = innerSweep ? 3 * Math.PI / 2 : -Math.PI / 2;
+                ctx.moveTo(cx + r * Math.cos(outerFrom), cy + r * Math.sin(outerFrom));
+                for (let step = 1; step <= 48; step++) {
+                    const angle = outerFrom + (outerTo - outerFrom) * step / 48;
+                    ctx.lineTo(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
+                }
+                for (let step = 0; step <= 48; step++) {
+                    const angle = innerFrom + (innerTo - innerFrom) * step / 48;
+                    ctx.lineTo(cx + rx * Math.cos(angle), cy + r * Math.sin(angle));
+                }
                 ctx.closePath();
             }
             ctx.clip();
