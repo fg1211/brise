@@ -44,9 +44,20 @@ ApplicationWindow {
         id: ambient
         anchors.fill: parent
         z: 0
-        source: brise.viewName === "weather"
-            ? (Theme.day ? Qt.resolvedUrl("../assets/app-chrome-ref-day.png") : Qt.resolvedUrl("../assets/app-chrome-ref.png"))
-            : (Theme.day ? Qt.resolvedUrl("../assets/ambient-ref-day.png") : Qt.resolvedUrl("../assets/ambient-ref.png"))
+        source: Theme.day ? Qt.resolvedUrl("../assets/ambient-ref-day.png")
+                          : Qt.resolvedUrl("../assets/ambient-ref.png")
+        fillMode: Image.Stretch
+        smooth: true
+        cache: true
+    }
+
+    Image {
+        id: shellChrome
+        anchors.fill: parent
+        z: 0
+        visible: brise.viewName === "weather"
+        source: Theme.day ? Qt.resolvedUrl("../assets/shell-chrome-ref-day.png")
+                          : Qt.resolvedUrl("../assets/shell-chrome-ref.png")
         fillMode: Image.Stretch
         smooth: true
         cache: true
