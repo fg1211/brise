@@ -40,10 +40,16 @@ ApplicationWindow {
         }
     }
 
-    AmbientCanvas {
+    Image {
         id: ambient
         anchors.fill: parent
         z: 0
+        source: brise.viewName === "weather"
+            ? (Theme.day ? Qt.resolvedUrl("../assets/app-chrome-ref-day.png") : Qt.resolvedUrl("../assets/app-chrome-ref.png"))
+            : (Theme.day ? Qt.resolvedUrl("../assets/ambient-ref-day.png") : Qt.resolvedUrl("../assets/ambient-ref.png"))
+        fillMode: Image.Stretch
+        smooth: true
+        cache: true
     }
 
     Column {
