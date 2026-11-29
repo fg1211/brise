@@ -52,8 +52,8 @@
     .art-wind path { stroke: #c2ece9; stroke-opacity: .16; stroke-dasharray: 14 9; }
   </style>
     
-      <g class="art-stars"><circle class="art-star is-bright" cx="334" cy="67" r="1.5" style="animation-delay:0s"/><circle class="art-star" cx="398" cy="44" r="1" style="animation-delay:-1.2s"/><circle class="art-star" cx="456" cy="90" r="1.3" style="animation-delay:-2.1s"/><circle class="art-star is-bright" cx="514" cy="48" r="0.9" style="animation-delay:-0.4s"/><circle class="art-star" cx="284" cy="113" r="0.9" style="animation-delay:-3.2s"/><circle class="art-star" cx="542" cy="132" r="1.4" style="animation-delay:-1.7s"/><circle class="art-star is-bright" cx="368" cy="145" r="1" style="animation-delay:-4.1s"/><circle class="art-star" cx="489" cy="187" r="1.1" style="animation-delay:-2.8s"/><circle class="art-star" cx="313" cy="198" r="0.8" style="animation-delay:-0.9s"/><circle class="art-star is-bright" cx="433" cy="25" r="1.1" style="animation-delay:-3.7s"/><circle class="art-star" cx="560" cy="223" r="0.7" style="animation-delay:-2.3s"/><circle class="art-star" cx="249" cy="158" r="0.7" style="animation-delay:-1.5s"/></g>
-    <circle class="art-aura" cx="412" cy="156" r="195" fill="url(#artMoonGlow)"/>
+      <g class="art-stars"><circle class="art-star is-bright" cx="334" cy="67" r="1.5" style="animation-delay:0s;opacity:0.714533"/><circle class="art-star" cx="398" cy="44" r="1" style="animation-delay:-1.2s;opacity:0.26242"/><circle class="art-star" cx="456" cy="90" r="1.3" style="animation-delay:-2.1s;opacity:0.516748"/><circle class="art-star is-bright" cx="514" cy="48" r="0.9" style="animation-delay:-0.4s;opacity:0.829103"/><circle class="art-star" cx="284" cy="113" r="0.9" style="animation-delay:-3.2s;opacity:0.910243"/><circle class="art-star" cx="542" cy="132" r="1.4" style="animation-delay:-1.7s;opacity:0.353122"/><circle class="art-star is-bright" cx="368" cy="145" r="1" style="animation-delay:-4.1s;opacity:0.265322"/><circle class="art-star" cx="489" cy="187" r="1.1" style="animation-delay:-2.8s;opacity:0.827095"/><circle class="art-star" cx="313" cy="198" r="0.8" style="animation-delay:-0.9s;opacity:0.269757"/><circle class="art-star is-bright" cx="433" cy="25" r="1.1" style="animation-delay:-3.7s;opacity:0.310321"/><circle class="art-star" cx="560" cy="223" r="0.7" style="animation-delay:-2.3s;opacity:0.614877"/><circle class="art-star" cx="249" cy="158" r="0.7" style="animation-delay:-1.5s;opacity:0.300504"/></g>
+    <circle class="art-aura" cx="412" cy="156" r="195" fill="url(#artMoonGlow)" transform="translate(-1.01764 -0.38532) scale(1.00247)" style="opacity:0.810335"/>
     <circle cx="412" cy="156" r="150" fill="none" stroke="rgba(255,255,255,.09)" stroke-dasharray="2 9"/>
     <g class="art-moon">
       <circle cx="412" cy="156" r="73" fill="url(#artMoonBody)"/>
@@ -64,7 +64,7 @@
       <circle cx="412" cy="156" r="87" fill="none" stroke="rgba(220,232,255,.2)"/>
     </g>
       <g opacity=".62">
-        <g class="art-cloud drift-slow" transform="translate(388 145) scale(0.82)" opacity="0.5">
+        <g class="art-cloud drift-slow" transform="translate(395.68301 139.8658) scale(0.82)" opacity="0.5">
     <ellipse cx="0" cy="42" rx="153" ry="61" fill="url(#artCloudSilver)"/>
     <circle cx="-72" cy="19" r="55" fill="url(#artCloudSilver)"/>
     <circle cx="5" cy="-13" r="78" fill="url(#artCloudSilver)"/>
@@ -73,7 +73,7 @@
     <ellipse cx="-38" cy="-15" rx="106" ry="42" fill="url(#artCloudHighlight)" opacity=".55"/>
   </g>
       </g>
-      <g class="art-cloud drift-main" transform="translate(302 244) scale(1.02)" opacity="1">
+      <g class="art-cloud drift-main" transform="translate(302.56649 242.86885) scale(1.02)" opacity="1">
     <ellipse cx="0" cy="42" rx="153" ry="61" fill="url(#artCloudDark)"/>
     <circle cx="-72" cy="19" r="55" fill="url(#artCloudDark)"/>
     <circle cx="5" cy="-13" r="78" fill="url(#artCloudDark)"/>
@@ -81,7 +81,7 @@
     <circle cx="127" cy="43" r="38" fill="url(#artCloudDark)"/>
     <ellipse cx="-38" cy="-15" rx="106" ry="42" fill="url(#artCloudHighlight)" opacity=".55"/>
   </g>
-      <g class="art-cloud drift-slow" transform="translate(513 314) scale(0.5)" opacity="0.34">
+      <g class="art-cloud drift-slow" transform="translate(520.68301 308.8658) scale(0.5)" opacity="0.34">
     <ellipse cx="0" cy="42" rx="153" ry="61" fill="url(#artCloudSilver)"/>
     <circle cx="-72" cy="19" r="55" fill="url(#artCloudSilver)"/>
     <circle cx="5" cy="-13" r="78" fill="url(#artCloudSilver)"/>
