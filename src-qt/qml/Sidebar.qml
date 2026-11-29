@@ -2,6 +2,13 @@ import QtQuick
 
 Rectangle {
     id: sidebar
+    function tr(key) {
+        if (!brise)
+            return ""
+        var language = brise.language
+        return brise.tr(key)
+    }
+
     property var searchOverlay: null
     width: Theme.sidebarWidth
     height: parent ? parent.height : 0
@@ -60,7 +67,7 @@ Rectangle {
                 UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "search"; iconSize: 15 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: brise.tr("Ort hinzufügen")
+                    text: tr("Ort hinzufügen")
                     color: Theme.text3
                     font.pixelSize: 12
                 }
@@ -95,7 +102,7 @@ Rectangle {
             Text {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: brise.tr("Deine Orte").toUpperCase()
+                text: tr("Deine Orte").toUpperCase()
                 color: Theme.text3
                 font.pixelSize: 10
                 font.weight: Font.DemiBold
@@ -217,7 +224,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 visible: brise.favoriteList.length === 0
-                text: brise.tr("No places yet — search worldwide and tap the star.")
+                text: tr("No places yet — search worldwide and tap the star.")
                 color: Theme.text3
                 font.pixelSize: 12
                 width: 210
@@ -260,13 +267,13 @@ Rectangle {
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
                             Text {
-                                text: brise.tr("Ganz Deutschland")
+                                text: tr("Ganz Deutschland")
                                 color: Theme.text
                                 font.pixelSize: 12
                                 font.weight: Font.DemiBold
                             }
                             Text {
-                                text: brise.tr("21 Städte im Blick")
+                                text: tr("21 Städte im Blick")
                                 color: Theme.text3
                                 font.pixelSize: 10
                             }
@@ -321,7 +328,7 @@ Rectangle {
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: brise.tr("Offene Daten").toUpperCase()
+                                text: tr("Offene Daten").toUpperCase()
                                 color: Theme.text3
                                 font.pixelSize: 8
                                 font.letterSpacing: 0.4
@@ -329,7 +336,7 @@ Rectangle {
                         }
                         Text {
                             width: parent.width
-                            text: brise.tr("Wetterdaten aus offenen Quellen – DWD und Open-Meteo.")
+                            text: tr("Wetterdaten aus offenen Quellen – DWD und Open-Meteo.")
                             color: Theme.text3
                             font.pixelSize: 10
                             wrapMode: Text.WordWrap
@@ -337,8 +344,8 @@ Rectangle {
                         Item {
                             width: parent.width
                             height: 14
-                            Text { anchors.left: parent.left; text: brise.tr("Kostenlos, ohne Anmeldung"); color: Theme.text4; font.pixelSize: 9 }
-                            Text { anchors.right: parent.right; text: brise.tr("Info"); color: Theme.text2; font.pixelSize: 9 }
+                            Text { anchors.left: parent.left; text: tr("Kostenlos, ohne Anmeldung"); color: Theme.text4; font.pixelSize: 9 }
+                            Text { anchors.right: parent.right; text: tr("Info"); color: Theme.text2; font.pixelSize: 9 }
                         }
                     }
                 }
