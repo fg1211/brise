@@ -19,6 +19,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+try:
+    from brise_i18n import tr as _i18n_tr
+except Exception:
+    _i18n_tr = None
+
 __all__ = [
     "build_model",
     "DEFAULT_SETTINGS",
@@ -89,28 +94,78 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 }
 
 ICON_LABELS = {
-    "clear-day": "Klar",
-    "clear-night": "Klar",
-    "partly-cloudy-day": "Leicht bewölkt",
-    "partly-cloudy-night": "Leicht bewölkt",
-    "cloudy": "Bewölkt",
-    "fog": "Nebel",
-    "wind": "Windig",
-    "rain": "Regen",
-    "sleet": "Schneeregen",
-    "snow": "Schnee",
-    "hail": "Hagel",
-    "thunderstorm": "Gewitter",
+    "de": {
+        "clear-day": "Klar",
+        "clear-night": "Klar",
+        "partly-cloudy-day": "Leicht bewölkt",
+        "partly-cloudy-night": "Leicht bewölkt",
+        "cloudy": "Bewölkt",
+        "fog": "Nebel",
+        "wind": "Windig",
+        "rain": "Regen",
+        "sleet": "Schneeregen",
+        "snow": "Schnee",
+        "hail": "Hagel",
+        "thunderstorm": "Gewitter",
+    },
+    "en": {
+        "clear-day": "Clear",
+        "clear-night": "Clear",
+        "partly-cloudy-day": "Partly cloudy",
+        "partly-cloudy-night": "Partly cloudy",
+        "cloudy": "Cloudy",
+        "fog": "Fog",
+        "wind": "Windy",
+        "rain": "Rain",
+        "sleet": "Sleet",
+        "snow": "Snow",
+        "hail": "Hail",
+        "thunderstorm": "Thunderstorm",
+    },
+    "nl": {
+        "clear-day": "Helder",
+        "clear-night": "Helder",
+        "partly-cloudy-day": "Licht bewolkt",
+        "partly-cloudy-night": "Licht bewolkt",
+        "cloudy": "Bewolkt",
+        "fog": "Mist",
+        "wind": "Winderig",
+        "rain": "Regen",
+        "sleet": "Sneeuwregen",
+        "snow": "Sneeuw",
+        "hail": "Hagel",
+        "thunderstorm": "Onweer",
+    },
 }
 
 CONDITION_LABELS = {
-    "dry": "Trocken",
-    "fog": "Nebel",
-    "rain": "Regen",
-    "sleet": "Schneeregen",
-    "snow": "Schnee",
-    "hail": "Hagel",
-    "thunderstorm": "Gewitter",
+    "de": {
+        "dry": "Trocken",
+        "fog": "Nebel",
+        "rain": "Regen",
+        "sleet": "Schneeregen",
+        "snow": "Schnee",
+        "hail": "Hagel",
+        "thunderstorm": "Gewitter",
+    },
+    "en": {
+        "dry": "Dry",
+        "fog": "Fog",
+        "rain": "Rain",
+        "sleet": "Sleet",
+        "snow": "Snow",
+        "hail": "Hail",
+        "thunderstorm": "Thunderstorm",
+    },
+    "nl": {
+        "dry": "Droog",
+        "fog": "Mist",
+        "rain": "Regen",
+        "sleet": "Sneeuwregen",
+        "snow": "Sneeuw",
+        "hail": "Hagel",
+        "thunderstorm": "Onweer",
+    },
 }
 
 LOCALE_TAGS = {"de": "de-DE", "en": "en-GB", "nl": "nl-NL"}
@@ -142,6 +197,257 @@ _MONTHS_SHORT = {
 
 _ACTIVE_LOCALE = "de"
 _ACTIVE_TZ = TIME_ZONE
+
+_STRINGS = {
+    "de": {
+        "now": "JETZT",
+        "dry": "trocken",
+        "no_chart_data": "Noch keine Verlaufsdaten verfügbar.",
+        "up_to_rain": "bis {count} % Regen",
+        "direction_unknown": "Richtung unbekannt",
+        "today": "Heute",
+        "tomorrow": "Morgen",
+        "now_short": "Jetzt",
+        "rain_likely_from": "Ab {time} Uhr wird Regen wahrscheinlich.",
+        "dry_12h": "In den nächsten 12 Stunden bleibt es voraussichtlich trocken.",
+        "weather_warning": "Wetterwarnung",
+        "official_dwd_warning": "Amtliche DWD-Warnung",
+        "weather_event": "Wetterereignis",
+        "weather_station": "Wetterstation",
+        "before_sunrise": "Vor Sonnenaufgang",
+        "after_sunset": "Sonne ist untergegangen",
+        "day_percent": "{percent} % des Tages",
+        "waxing": "zunehmend",
+        "waning": "abnehmend",
+        "days_old": "{count} Tage alt",
+        "illuminated": "{percent} % beleuchtet",
+        "rain_prob_rises": "Ab {time} Uhr steigt die Regenwahrscheinlichkeit.",
+        "dry_next_hours": "Die nächsten Stunden bleiben voraussichtlich trocken.",
+        "tip_warning_title": "Amtliche Warnung beachten",
+        "tip_warning_text": "{event}: {headline}. Prüfe die DWD-Hinweise für deine Region.",
+        "tip_thunder_title": "Gewitter im Anmarsch",
+        "tip_thunder_text": "Halte dich von offenen Flächen und hohen Bäumen fern. Lose Gegenstände auf Balkon und Terrasse sichern.",
+        "tip_cold_title": "Warm durch den Tag",
+        "tip_frosty": "Es ist frostig.",
+        "tip_snow_possible": "Schnee und Schneeregen sind möglich.",
+        "tip_cold_suffix": " Eine warme Schicht, Handschuhe und feste Schuhe machen den Weg angenehmer.",
+        "tip_wind_title": "Der Wind legt zu",
+        "tip_wind_text": "Mit kräftigen Böen rechnen. Fahrradanhänger, Schirme und alles Leichte lieber gut sichern.",
+        "tip_rain_title": "Regenjacke einpacken",
+        "tip_rain_busy": "Heute kommt einiges zusammen.",
+        "tip_rain_light": "Für den Weg reicht meist ein leichter Schutz.",
+        "tip_warm_title": "Sommerlich warm",
+        "tip_warm_text": "Trinke genug Wasser und such dir für die Mittagsstunden ein schattiges Plätzchen. Die Abendluft wird angenehmer.",
+        "tip_clear_morning": "Der Morgen bleibt klar",
+        "tip_clear_golden": "Die goldene Stunde wartet",
+        "tip_clear_sky": "Kaum Wolken am Himmel. ",
+        "tip_golden_text": "Rund um {time} Uhr taucht die Sonne alles in warmes Licht.",
+        "tip_evening_walk": "Ein guter Abend für einen langen Spaziergang.",
+        "tip_grey_title": "Grau, aber trocken",
+        "tip_grey_text": "Dichte Wolken, aber kaum Regen in Sicht. Die Luft bleibt ruhig — ein guter Moment für eine Runde draußen.",
+        "tip_calm_title": "Ein ruhiger Tag",
+        "tip_rain_later": "Später kann etwas Regen dazukommen.",
+        "tip_dry_hours": "Für die nächsten Stunden ist kaum Regen unterwegs.",
+        "offline_data": "Offline-Daten",
+        "updated": "Aktualisiert {value}",
+        "hero_dry": "Voraussichtlich trocken — ruhiges Wetter in Sicht.",
+        "daylight": "Tageslicht: {value}",
+        "since_sunrise": "seit Sonnenaufgang",
+        "active_now": "aktuell aktiv",
+        "until": "bis {day} {time}",
+        "from": "ab {day} {time} Uhr",
+        "until_time": "bis {day} {time} Uhr",
+        "time_unknown": "Zeitpunkt unbekannt",
+        "o_clock": " Uhr",
+        "stable": "stabil",
+        "rising": "steigend",
+        "falling": "fallend",
+        "just_now": "gerade eben",
+        "in_short": "in Kürze",
+        "in_1_hour": "in 1 Stunde",
+        "in_hours": "in {count} Stunden",
+        "1_min_ago": "vor 1 Minute",
+        "mins_ago": "vor {count} Minuten",
+        "1_hour_ago": "vor 1 Stunde",
+        "hours_ago": "vor {count} Stunden",
+        "1_day_ago": "vor 1 Tag",
+        "days_ago": "vor {count} Tagen",
+        "unknown": "Unbekannt",
+    },
+    "en": {
+        "now": "NOW",
+        "dry": "dry",
+        "no_chart_data": "No history data available yet.",
+        "up_to_rain": "up to {count} % rain",
+        "direction_unknown": "Direction unknown",
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "now_short": "Now",
+        "rain_likely_from": "Rain becomes likely from {time}.",
+        "dry_12h": "It is expected to stay dry for the next 12 hours.",
+        "weather_warning": "Weather warning",
+        "official_dwd_warning": "Official DWD warning",
+        "weather_event": "Weather event",
+        "weather_station": "Weather station",
+        "before_sunrise": "Before sunrise",
+        "after_sunset": "The sun has set",
+        "day_percent": "{percent} % of the day",
+        "waxing": "waxing",
+        "waning": "waning",
+        "days_old": "{count} days old",
+        "illuminated": "{percent} % illuminated",
+        "rain_prob_rises": "The chance of rain rises from {time}.",
+        "dry_next_hours": "The next few hours are expected to stay dry.",
+        "tip_warning_title": "Pay attention to the official warning",
+        "tip_warning_text": "{event}: {headline}. Check the DWD advice for your region.",
+        "tip_thunder_title": "Thunderstorm on the way",
+        "tip_thunder_text": "Stay away from open areas and tall trees. Secure loose objects on the balcony and terrace.",
+        "tip_cold_title": "Warm all day",
+        "tip_frosty": "It is frosty.",
+        "tip_snow_possible": "Snow and sleet are possible.",
+        "tip_cold_suffix": " A warm layer, gloves and sturdy shoes make the trip more pleasant.",
+        "tip_wind_title": "The wind is picking up",
+        "tip_wind_text": "Expect strong gusts. Secure bike trailers, umbrellas and anything light.",
+        "tip_rain_title": "Pack a rain jacket",
+        "tip_rain_busy": "Quite a bit is adding up today.",
+        "tip_rain_light": "A light layer is usually enough for the trip.",
+        "tip_warm_title": "Warm and summery",
+        "tip_warm_text": "Drink enough water and find a shady spot around midday. The evening air will be more pleasant.",
+        "tip_clear_morning": "The morning stays clear",
+        "tip_clear_golden": "The golden hour is waiting",
+        "tip_clear_sky": "Hardly any clouds in the sky. ",
+        "tip_golden_text": "Around {time} the sun bathes everything in warm light.",
+        "tip_evening_walk": "A good evening for a long walk.",
+        "tip_grey_title": "Grey but dry",
+        "tip_grey_text": "Dense clouds but little rain in sight. The air stays calm — a good moment for a stint outside.",
+        "tip_calm_title": "A calm day",
+        "tip_rain_later": "A little rain may arrive later.",
+        "tip_dry_hours": "There is little rain on the way for the next few hours.",
+        "offline_data": "Offline data",
+        "updated": "Updated {value}",
+        "hero_dry": "Expected to stay dry — calm weather ahead.",
+        "daylight": "Daylight: {value}",
+        "since_sunrise": "since sunrise",
+        "active_now": "currently active",
+        "until": "until {day} {time}",
+        "from": "from {day} at {time}",
+        "until_time": "until {day} at {time}",
+        "time_unknown": "Time unknown",
+        "o_clock": "",
+        "stable": "steady",
+        "rising": "rising",
+        "falling": "falling",
+        "just_now": "just now",
+        "in_short": "shortly",
+        "in_1_hour": "in 1 hour",
+        "in_hours": "in {count} hours",
+        "1_min_ago": "1 minute ago",
+        "mins_ago": "{count} minutes ago",
+        "1_hour_ago": "1 hour ago",
+        "hours_ago": "{count} hours ago",
+        "1_day_ago": "1 day ago",
+        "days_ago": "{count} days ago",
+        "unknown": "Unknown",
+    },
+    "nl": {
+        "now": "NU",
+        "dry": "droog",
+        "no_chart_data": "Nog geen verloopgegevens beschikbaar.",
+        "up_to_rain": "tot {count} % regen",
+        "direction_unknown": "Richting onbekend",
+        "today": "Vandaag",
+        "tomorrow": "Morgen",
+        "now_short": "Nu",
+        "rain_likely_from": "Vanaf {time} uur wordt regen waarschijnlijk.",
+        "dry_12h": "De komende 12 uur blijft het naar verwachting droog.",
+        "weather_warning": "Weerwaarschuwing",
+        "official_dwd_warning": "Officiële DWD-waarschuwing",
+        "weather_event": "Weergebeurtenis",
+        "weather_station": "Weerstation",
+        "before_sunrise": "Voor zonsopkomst",
+        "after_sunset": "De zon is ondergegaan",
+        "day_percent": "{percent} % van de dag",
+        "waxing": "wassend",
+        "waning": "afnemend",
+        "days_old": "{count} dagen oud",
+        "illuminated": "{percent} % verlicht",
+        "rain_prob_rises": "Vanaf {time} uur stijgt de regenkans.",
+        "dry_next_hours": "De komende uren blijven naar verwachting droog.",
+        "tip_warning_title": "Let op de officiële waarschuwing",
+        "tip_warning_text": "{event}: {headline}. Check de DWD-tips voor jouw regio.",
+        "tip_thunder_title": "Onweer onderweg",
+        "tip_thunder_text": "Blijf weg van open plekken en hoge bomen. Zet losse spullen op balkon en terras vast.",
+        "tip_cold_title": "Warm door de dag",
+        "tip_frosty": "Het is ijzig.",
+        "tip_snow_possible": "Sneeuw en sneeuwregen zijn mogelijk.",
+        "tip_cold_suffix": " Een warme laag, handschoenen en stevige schoenen maken de weg aangenamer.",
+        "tip_wind_title": "De wind neemt toe",
+        "tip_wind_text": "Reken op krachtige windstoten. Zet fietsaanhangers, parasols en alles wat licht is goed vast.",
+        "tip_rain_title": "Neem een regenjas mee",
+        "tip_rain_busy": "Vandaag komt er behoorlijk wat bij elkaar.",
+        "tip_rain_light": "Een lichte bescherming is meestal genoeg voor onderweg.",
+        "tip_warm_title": "Zomers warm",
+        "tip_warm_text": "Drink genoeg water en zoek rond het middaguur een schaduwrijk plekje. De avondlucht wordt aangenamer.",
+        "tip_clear_morning": "De ochtend blijft helder",
+        "tip_clear_golden": "Het gouden uur wacht",
+        "tip_clear_sky": "Bijna geen wolken aan de hemel. ",
+        "tip_golden_text": "Rond {time} uur zet de zon alles in warm licht.",
+        "tip_evening_walk": "Een goede avond voor een lange wandeling.",
+        "tip_grey_title": "Grijs maar droog",
+        "tip_grey_text": "Dichte wolken, maar weinig regen in zicht. De lucht blijft rustig — een goed moment voor een rondje buiten.",
+        "tip_calm_title": "Een rustige dag",
+        "tip_rain_later": "Later kan er wat regen bijkomen.",
+        "tip_dry_hours": "De komende uren is er nauwelijks regen onderweg.",
+        "offline_data": "Offline gegevens",
+        "updated": "Bijgewerkt {value}",
+        "hero_dry": "Naar verwachting droog — rustig weer in zicht.",
+        "daylight": "Daglicht: {value}",
+        "since_sunrise": "sinds zonsopkomst",
+        "active_now": "nu actief",
+        "until": "tot {day} {time}",
+        "from": "vanaf {day} om {time}",
+        "until_time": "tot {day} om {time}",
+        "time_unknown": "Tijd onbekend",
+        "o_clock": " uur",
+        "stable": "stabiel",
+        "rising": "stijgend",
+        "falling": "dalend",
+        "just_now": "net",
+        "in_short": "binnenkort",
+        "in_1_hour": "over 1 uur",
+        "in_hours": "over {count} uur",
+        "1_min_ago": "1 minuut geleden",
+        "mins_ago": "{count} minuten geleden",
+        "1_hour_ago": "1 uur geleden",
+        "hours_ago": "{count} uur geleden",
+        "1_day_ago": "1 dag geleden",
+        "days_ago": "{count} dagen geleden",
+        "unknown": "Onbekend",
+    },
+}
+
+
+def _t(key: str, locale: str | None = None, **kwargs: Any) -> str:
+    lang = _locale(locale)
+    text = _STRINGS.get(lang, _STRINGS["de"]).get(key)
+    if text is None:
+        text = _STRINGS["de"].get(key, key)
+    if kwargs:
+        try:
+            return text.format(**kwargs)
+        except Exception:
+            return text
+    return text
+
+
+def _localized_alert_text(raw: Any, key: str, locale: str | None = None, fallback: str = "") -> str:
+    """Prefer the alert text in the active language before the German source."""
+    order = ("de", "en") if _locale(locale) == "de" else ("en", "de")
+    for lang in order:
+        value = _text(raw.get(f"{key}_{lang}")) if isinstance(raw, Mapping) else ""
+        if value:
+            return value
+    return fallback
 
 
 # ---------------------------------------------------------------------------
@@ -342,9 +648,16 @@ def dayKeyDate(key: str, tz: ZoneInfo | timezone | None = None) -> datetime:
         return datetime.now(tz or _zone(_ACTIVE_TZ))
 
 
+def normalizeWeatherLocale(language: str | None = None) -> str:
+    """Map locale tags such as ``en-GB`` onto the supported base languages."""
+    candidate = _text(language).lower()
+    base = candidate.split("-", 1)[0]
+    return base if base in LOCALE_TAGS else "de"
+
+
 def setWeatherLocale(language: str = "de") -> str:
     global _ACTIVE_LOCALE
-    _ACTIVE_LOCALE = _text(language) if _text(language) in LOCALE_TAGS else "de"
+    _ACTIVE_LOCALE = normalizeWeatherLocale(language)
     return _ACTIVE_LOCALE
 
 
@@ -361,7 +674,7 @@ def setWeatherTimeZone(timeZone: Any) -> str:
 
 
 def _locale(locale: str | None = None) -> str:
-    return _text(locale) or _ACTIVE_LOCALE or "de"
+    return normalizeWeatherLocale(locale) if locale else (_ACTIVE_LOCALE or "de")
 
 
 # ---------------------------------------------------------------------------
@@ -434,10 +747,11 @@ def formatTitleDate(value: Any = None, tz: ZoneInfo | timezone | None = None,
 
 
 def formatRelative(value: Any = None, now: Any = None,
-                   tz: ZoneInfo | timezone | None = None) -> str:
+                   tz: ZoneInfo | timezone | None = None,
+                   locale: str | None = None) -> str:
     date = toDate(value, tz or _zone(_ACTIVE_TZ))
     if date is None:
-        return "gerade eben"
+        return _t("just_now", locale)
     reference = toDate(now, tz or _zone(_ACTIVE_TZ)) if now is not None else datetime.now(tz or _zone(_ACTIVE_TZ))
     if reference is None:
         reference = datetime.now(tz or _zone(_ACTIVE_TZ))
@@ -445,52 +759,71 @@ def formatRelative(value: Any = None, now: Any = None,
     if minutes < -1:
         ahead = math.ceil(-minutes / 60)
         if ahead <= 1:
-            return "in Kürze"
+            return _t("in_short", locale)
         # Kept for parity with the JS branch (unreachable because ahead <= 1).
-        return "in 1 Stunde" if ahead == 1 else f"in {ahead} Stunden"
+        return _t("in_1_hour", locale) if ahead == 1 else _t("in_hours", locale, count=ahead)
     if minutes < 1:
-        return "gerade eben"
+        return _t("just_now", locale)
     if minutes == 1:
-        return "vor 1 Minute"
+        return _t("1_min_ago", locale)
     if minutes < 60:
-        return f"vor {minutes} Minuten"
+        return _t("mins_ago", locale, count=minutes)
     hours = math.floor(minutes / 60)
     if hours == 1:
-        return "vor 1 Stunde"
+        return _t("1_hour_ago", locale)
     if hours < 24:
-        return f"vor {hours} Stunden"
+        return _t("hours_ago", locale, count=hours)
     days = math.floor(hours / 24)
-    return "vor 1 Tag" if days == 1 else f"vor {days} Tagen"
+    return _t("1_day_ago", locale) if days == 1 else _t("days_ago", locale, count=days)
 
 
 def formatUpdated(value: Any = None, now: Any = None,
-                  tz: ZoneInfo | timezone | None = None) -> str:
-    return formatRelative(value, now, tz)
+                  tz: ZoneInfo | timezone | None = None,
+                  locale: str | None = None) -> str:
+    return formatRelative(value, now, tz, locale)
 
 
-def formatDuration(minutes: Any) -> str:
+def formatDuration(minutes: Any, locale: str | None = None) -> str:
     value = _finite(minutes)
     if value is None:
         return "–"
     full = _js_round(value)
     hours = full // 60
     mins = full % 60
+    lang = _locale(locale)
     if hours <= 0:
+        if lang == "en":
+            return f"{mins} min"
+        if lang == "nl":
+            return f"{mins} min"
         return f"{mins} Min."
+    if lang == "en":
+        return f"{hours} h {mins} min"
+    if lang == "nl":
+        return f"{hours} uur {mins} min"
     return f"{hours} Std. {mins} Min."
 
 
-def formatDurationShort(minutes: Any) -> str:
+def formatDurationShort(minutes: Any, locale: str | None = None) -> str:
     value = _finite(minutes)
     if value is None:
         return "–"
     full = max(0, _js_round(value))
+    lang = _locale(locale)
+    if lang == "en":
+        return f"{full // 60}:{full % 60:02d} h"
+    if lang == "nl":
+        return f"{full // 60}:{full % 60:02d} uur"
     return f"{full // 60}:{full % 60:02d} Std."
 
 
-def iconLabel(icon: Any = "", condition: Any = "") -> str:
+def iconLabel(icon: Any = "", condition: Any = "", locale: str | None = None) -> str:
+    lang = _locale(locale)
     name = str(icon or "")
-    return ICON_LABELS.get(name) or CONDITION_LABELS.get(str(condition or "")) or "Unbekannt"
+    cond = str(condition or "")
+    icons = ICON_LABELS.get(lang, ICON_LABELS["de"])
+    conds = CONDITION_LABELS.get(lang, CONDITION_LABELS["de"])
+    return icons.get(name) or conds.get(cond) or _t("unknown", lang)
 
 
 def iconFamily(icon: Any = "") -> str:
@@ -608,11 +941,23 @@ _CARDINALS = [
     "N", "NNO", "NO", "ONO", "O", "OSO", "SO", "SSO",
     "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW",
 ]
-_CARDINALS_LONG = [
-    "Norden", "Nordnordosten", "Nordosten", "Ostnordosten", "Osten", "Ostsüdosten",
-    "Südosten", "Südsüdosten", "Süden", "Südsüdwesten", "Südwesten", "Westsüdwesten",
-    "Westen", "Westnordwesten", "Nordwesten", "Nordnordwesten",
-]
+_CARDINALS_LONG = {
+    "de": [
+        "Norden", "Nordnordosten", "Nordosten", "Ostnordosten", "Osten", "Ostsüdosten",
+        "Südosten", "Südsüdosten", "Süden", "Südsüdwesten", "Südwesten", "Westsüdwesten",
+        "Westen", "Westnordwesten", "Nordwesten", "Nordnordwesten",
+    ],
+    "en": [
+        "North", "North-northeast", "Northeast", "East-northeast", "East", "East-southeast",
+        "Southeast", "South-southeast", "South", "South-southwest", "Southwest", "West-southwest",
+        "West", "West-northwest", "Northwest", "North-northwest",
+    ],
+    "nl": [
+        "Noorden", "Noordnoordoosten", "Noordoosten", "Oostnoordoosten", "Oosten", "Oostzuidoosten",
+        "Zuidoosten", "Zuidzuidoosten", "Zuiden", "Zuidzuidwesten", "Zuidwesten", "Westzuidwesten",
+        "Westen", "Westnoordwesten", "Noordwesten", "Noordnoordwesten",
+    ],
+}
 
 
 def _cardinal_index(degrees: Any) -> int | None:
@@ -628,9 +973,12 @@ def cardinalDirection(degrees: Any) -> str:
     return "–" if index is None else _CARDINALS[index]
 
 
-def cardinalLong(degrees: Any) -> str:
+def cardinalLong(degrees: Any, locale: str | None = None) -> str:
     index = _cardinal_index(degrees)
-    return "unbekannt" if index is None else _CARDINALS_LONG[index]
+    if index is None:
+        return _t("unknown", locale).lower() if _locale(locale) == "de" else _t("unknown", locale)
+    lang = _locale(locale)
+    return _CARDINALS_LONG.get(lang, _CARDINALS_LONG["de"])[index]
 
 
 def beaufort(kmh: Any) -> int | None:
@@ -760,28 +1108,29 @@ def sunProgress(now: Any, sunrise: Any, sunset: Any,
     return _sun_progress(reference, rise, setting)
 
 
-def _moon_info(value: datetime) -> dict[str, Any]:
+def _moon_info(value: datetime, locale: str | None = None) -> dict[str, Any]:
     known_new_moon = datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc)
     cycle = 29.530588853
     days = (value - known_new_moon).total_seconds() / 86400.0
     age = ((days % cycle) + cycle) % cycle
     fraction = age / cycle
     illumination = (1 - math.cos(2 * math.pi * fraction)) / 2
-    name = "Neumond"
+    lang = _locale(locale)
+    name = {"de": "Neumond", "en": "New moon", "nl": "Nieuwe maan"}.get(lang, "Neumond")
     if 0.03 <= fraction < 0.22:
-        name = "Zunehmende Sichel"
+        name = {"de": "Zunehmende Sichel", "en": "Waxing crescent", "nl": "Wassende sikkel"}.get(lang, name)
     elif 0.22 <= fraction < 0.28:
-        name = "Zunehmender Halbmond"
+        name = {"de": "Zunehmender Halbmond", "en": "Waxing half moon", "nl": "Wassende halve maan"}.get(lang, name)
     elif 0.28 <= fraction < 0.47:
-        name = "Zunehmender Mond"
+        name = {"de": "Zunehmender Mond", "en": "Waxing moon", "nl": "Wassende maan"}.get(lang, name)
     elif 0.47 <= fraction < 0.53:
-        name = "Vollmond"
+        name = {"de": "Vollmond", "en": "Full moon", "nl": "Volle maan"}.get(lang, name)
     elif 0.53 <= fraction < 0.72:
-        name = "Abnehmender Mond"
+        name = {"de": "Abnehmender Mond", "en": "Waning moon", "nl": "Afnemende maan"}.get(lang, name)
     elif 0.72 <= fraction < 0.78:
-        name = "Abnehmender Halbmond"
+        name = {"de": "Abnehmender Halbmond", "en": "Waning half moon", "nl": "Afnemende halve maan"}.get(lang, name)
     elif 0.78 <= fraction < 0.97:
-        name = "Abnehmende Sichel"
+        name = {"de": "Abnehmende Sichel", "en": "Waning crescent", "nl": "Afnemende sikkel"}.get(lang, name)
     return {
         "age": age,
         "fraction": fraction,
@@ -792,10 +1141,11 @@ def _moon_info(value: datetime) -> dict[str, Any]:
     }
 
 
-def moonInfo(value: Any = None, tz: ZoneInfo | timezone | None = None) -> dict[str, Any]:
+def moonInfo(value: Any = None, tz: ZoneInfo | timezone | None = None,
+             locale: str | None = None) -> dict[str, Any]:
     zone = tz or _zone(_ACTIVE_TZ)
     reference = _parse_ts(value, zone) if value is not None else datetime.now(zone)
-    return _moon_info(reference)
+    return _moon_info(reference, locale)
 
 
 # ---------------------------------------------------------------------------
@@ -807,13 +1157,14 @@ def _hour_dt(hour: Mapping[str, Any], tz: ZoneInfo | timezone) -> datetime | Non
 
 
 def _pressure_trend(hours: list[dict[str, Any]], hour_dts: list[datetime],
-                    current: Mapping[str, Any], now: datetime) -> dict[str, Any]:
+                    current: Mapping[str, Any], now: datetime,
+                    locale: str | None = None) -> dict[str, Any]:
     reference = _finite(current.get("pressure_msl"))
     if reference is None:
         reference = next((_finite(h.get("pressure_msl")) for h in hours
                           if _finite(h.get("pressure_msl")) is not None), None)
     if reference is None:
-        return {"label": "stabil", "delta": 0}
+        return {"label": _t("stable", locale), "delta": 0}
     target = now - timedelta(hours=3) + timedelta(minutes=30)
     prior = None
     for hour, moment in zip(hours, hour_dts):
@@ -821,23 +1172,23 @@ def _pressure_trend(hours: list[dict[str, Any]], hour_dts: list[datetime],
             prior = hour
     older = _finite(prior.get("pressure_msl")) if prior else None
     if older is None:
-        return {"label": "stabil", "delta": 0}
+        return {"label": _t("stable", locale), "delta": 0}
     delta = reference - older
     if delta > 0.7:
-        return {"label": "steigend", "delta": delta}
+        return {"label": _t("rising", locale), "delta": delta}
     if delta < -0.7:
-        return {"label": "fallend", "delta": delta}
-    return {"label": "stabil", "delta": delta}
+        return {"label": _t("falling", locale), "delta": delta}
+    return {"label": _t("stable", locale), "delta": delta}
 
 
 def pressureTrend(hourly: Any, current: Any = None,
-                  now: Any = None) -> dict[str, Any]:
+                  now: Any = None, locale: str | None = None) -> dict[str, Any]:
     tz = _zone(_ACTIVE_TZ)
     reference = datetime.now(tz) if now is None else (_parse_ts(now, tz) or datetime.now(tz))
     hours = _list(hourly)
     dts = [_hour_dt(h, tz) or reference for h in hours if isinstance(h, Mapping)]
     clean = [h for h in hours if isinstance(h, Mapping)]
-    return _pressure_trend(clean, dts, _dict(current), reference)
+    return _pressure_trend(clean, dts, _dict(current), reference, locale)
 
 
 def dominantIcon(hours: Any) -> str:
@@ -895,23 +1246,24 @@ def metricBarWidth(value: Any, maxValue: Any = 100) -> str:
     return f"{_to_fixed(_clamp((number or 0) / maximum * 100, 0, 100), 1)}%"
 
 
-def formatAlertExpiry(alert: Any) -> str:
+def formatAlertExpiry(alert: Any, locale: str | None = None) -> str:
     expires = _get(alert, "expires")
     date = toDate(expires)
     if date is None:
-        return "aktuell aktiv"
-    return f"bis {formatWeekday(date, True)} {formatTime(date)}"
+        return _t("active_now", locale)
+    return _t("until", locale, day=formatWeekday(date, True, locale=locale), time=formatTime(date))
 
 
-def formatAlertPeriod(alert: Any) -> str:
+def formatAlertPeriod(alert: Any, locale: str | None = None) -> str:
     parts = []
     onset = toDate(_get(alert, "onset"))
     expires = toDate(_get(alert, "expires"))
+    lang = _locale(locale)
     if onset is not None:
-        parts.append(f"ab {formatWeekday(onset, True)} {formatTime(onset)} Uhr")
+        parts.append(_t("from", lang, day=formatWeekday(onset, True, locale=lang), time=formatTime(onset)))
     if expires is not None:
-        parts.append(f"bis {formatWeekday(expires, True)} {formatTime(expires)} Uhr")
-    return " · ".join(parts) if parts else "Zeitpunkt unbekannt"
+        parts.append(_t("until_time", lang, day=formatWeekday(expires, True, locale=lang), time=formatTime(expires)))
+    return " · ".join(parts) if parts else _t("time_unknown", lang)
 
 
 def instantHourLabel(value: Any, tz: ZoneInfo | timezone | None = None) -> str:
@@ -926,10 +1278,17 @@ def formatHourKey(hour: Any, tz: ZoneInfo | timezone | None = None) -> str:
     return formatTime(_get(hour, "timestamp"), tz)
 
 
-def weatherSummaryText(model: Any, settings: Any = None) -> str:
+def weatherSummaryText(model: Any, settings: Any = None, locale: str | None = None) -> str:
     unit = _get(settings, "temp_unit", "c", "tempUnit")
     temp = formatTemp(_get(_get(model, "current", {}), "temp_c", None, "tempC"), unit)
-    return f"{temp} und {_get(_get(model, 'current', {}), 'label', '').lower()} in {_get(_get(model, 'city', {}), 'name', '')}"
+    lang = _locale(locale)
+    condition = _get(_get(model, "current", {}), "label", "")
+    city = _get(_get(model, "city", {}), "name", "")
+    if lang == "en":
+        return f"{temp} and {condition.lower()} in {city}"
+    if lang == "nl":
+        return f"{temp} en {condition.lower()} in {city}"
+    return f"{temp} und {condition.lower()} in {city}"
 
 
 # ---------------------------------------------------------------------------
@@ -945,7 +1304,8 @@ _CHART_RIGHT = 17
 _RANGE_COUNTS = {"24h": 25, "48h": 49, "7d": None}
 
 
-def _chart_empty(range_key: str, now_x: float = float(_CHART_LEFT)) -> dict[str, Any]:
+def _chart_empty(range_key: str, now_x: float = float(_CHART_LEFT),
+                locale: str | None = None) -> dict[str, Any]:
     return {
         "width": _CHART_WIDTH,
         "height": _CHART_HEIGHT,
@@ -962,15 +1322,15 @@ def _chart_empty(range_key: str, now_x: float = float(_CHART_LEFT)) -> dict[str,
         "bars": [],
         "x_ticks": [],
         "now_x": now_x,
-        "now_label": "JETZT",
+        "now_label": _t("now", locale),
         "now_label_x": _clamp(now_x, _CHART_LEFT + 20, _CHART_WIDTH - _CHART_RIGHT - 20),
         "baseline": _CHART_TOP + (_CHART_HEIGHT - _CHART_TOP - _CHART_BOTTOM),
         "max_prob": 0,
-        "hint_text": "trocken",
+        "hint_text": _t("dry", locale),
         "line_path": "",
         "area_path": "",
         "empty": True,
-        "empty_text": "Noch keine Verlaufsdaten verfügbar.",
+        "empty_text": _t("no_chart_data", locale),
     }
 
 
@@ -1026,14 +1386,12 @@ def _chart_night_intervals(data: list[tuple[dict[str, Any], datetime]],
     start_key = localDayKey(start - timedelta(days=1), tz)
     try:
         year, month, day = (int(part) for part in start_key.split("-"))
+        base_date = datetime(year, month, day, 12, tzinfo=timezone.utc)
     except (ValueError, TypeError):
         return []
     intervals: list[dict[str, Any]] = []
     for offset in range(-1, 9):
-        try:
-            date = datetime(year, month, day + offset, 12, tzinfo=timezone.utc)
-        except ValueError:
-            continue
+        date = base_date + timedelta(days=offset)
         key = localDayKey(date, tz)
         next_key_date = dayKeyDate(key) + timedelta(days=1)
         sun = _solar_times(date, lat, lon, tz)
@@ -1053,7 +1411,7 @@ def _build_chart(range_key: str, hours: list[dict[str, Any]],
                  tz: ZoneInfo | timezone, locale: str) -> dict[str, Any]:
     data = _range_data(hours, hour_dts, range_key, now)
     if len(data) < 2:
-        return _chart_empty(range_key)
+        return _chart_empty(range_key, locale=locale)
 
     plot_width = _CHART_WIDTH - _CHART_LEFT - _CHART_RIGHT
     plot_height = _CHART_HEIGHT - _CHART_TOP - _CHART_BOTTOM
@@ -1192,11 +1550,11 @@ def _build_chart(range_key: str, hours: list[dict[str, Any]],
         "bars": bars,
         "x_ticks": x_ticks,
         "now_x": now_x,
-        "now_label": "JETZT",
+        "now_label": _t("now", locale),
         "now_label_x": _clamp(now_x, _CHART_LEFT + 20, _CHART_WIDTH - _CHART_RIGHT - 20),
         "baseline": baseline,
         "max_prob": max_prob,
-        "hint_text": f"bis {_js_number(max_prob)} % Regen" if max_prob > 0 else "trocken",
+        "hint_text": _t("up_to_rain", locale, count=_js_number(max_prob)) if max_prob > 0 else _t("dry", locale),
         "line_path": line_path,
         "area_path": area_path,
         "empty": False,
@@ -1246,7 +1604,7 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
     tz = _zone(tz_name)
     setWeatherTimeZone(tz_name)
     locale = _text(language) or _text(settings_data.get("language")) or "de"
-    setWeatherLocale(locale)
+    locale = setWeatherLocale(locale)
     if now is None:
         reference = datetime.now(tz)
     else:
@@ -1295,7 +1653,7 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
                                            record.get("wind_speed")),
             "icon": icon,
             "family": iconFamily(icon),
-            "label": iconLabel(icon, condition),
+            "label": iconLabel(icon, condition, locale),
             "condition": condition,
             "precip": precip if precip is not None else 0.0,
             "prob": prob,
@@ -1386,13 +1744,13 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
     }
     current["temp"] = formatTemp(current_temp, temp_unit)
     current["apparent"] = formatTemp(current["apparent_c"], temp_unit)
-    current["label"] = iconLabel(current_icon_raw, raw_current.get("condition"))
+    current["label"] = iconLabel(current_icon_raw, raw_current.get("condition"), locale)
     current["wind_text"] = formatWind(current_wind, wind_unit, 0)
     wind_parts = current["wind_text"].split(" ")
     current["wind_num"] = wind_parts[0]
     current["wind_unit"] = " ".join(wind_parts[1:])
-    current["wind_dir"] = (f"{cardinalDirection(current_direction)} · {cardinalLong(current_direction)}"
-                           if current_direction is not None else "Richtung unbekannt")
+    current["wind_dir"] = (f"{cardinalDirection(current_direction)} · {cardinalLong(current_direction, locale)}"
+                           if current_direction is not None else _t("direction_unknown", locale))
     current["beaufort"] = beaufort(current_wind)
     humidity_rounded = _js_round(current_humidity) if current_humidity is not None else None
     cloud_rounded = _js_round(current_cloud) if current_cloud is not None else None
@@ -1440,13 +1798,13 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
         if prob_max is not None:
             rain_text = f"{_js_round(prob_max)} %"
         else:
-            rain_text = formatPrecip(rain_total, precip_unit) if rain_total > 0 else "trocken"
+            rain_text = formatPrecip(rain_total, precip_unit) if rain_total > 0 else _t("dry", locale)
         day_length = sun_for_day["dayMinutes"]
         day = {
             "key": key,
             "date": _iso(date, tz),
             "short_date": formatDateShort(date, tz, locale),
-            "day_label": ("Heute" if offset == 0 else "Morgen" if offset == 1
+            "day_label": (_t("today", locale) if offset == 0 else _t("tomorrow", locale) if offset == 1
                           else formatWeekday(date, True, tz, locale)),
             "weekday": formatWeekday(date, True, tz, locale),
             "high": formatTemp(high, temp_unit),
@@ -1455,12 +1813,12 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
             "low_c": low,
             "icon": icon,
             "family": iconFamily(icon),
-            "label": iconLabel(icon, day_hours[0].get("condition", "")),
+            "label": iconLabel(icon, day_hours[0].get("condition", ""), locale),
             "precip_sum": rain_total,
             "prob_max": prob_max,
             "rain_text": rain_text,
             "sunshine_minutes": sunshine,
-            "sunshine_text": formatDuration(sunshine),
+            "sunshine_text": formatDuration(sunshine, locale),
             "max_wind": max(speeds) if speeds else None,
             "max_gust": max(gusts) if gusts else None,
             "sunrise": _iso(sun_for_day["sunrise"], tz),
@@ -1468,7 +1826,7 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
             "sunrise_text": formatTime(sun_for_day["sunrise"], tz, locale),
             "sunset_text": formatTime(sun_for_day["sunset"], tz, locale),
             "day_minutes": day_length,
-            "day_length": formatDuration(day_length) if day_length > 0 else "–",
+            "day_length": formatDuration(day_length, locale) if day_length > 0 else "–",
             "is_today": key == today_key,
             "hours": day_hours,
             "date_long": formatDateLong(date, tz, locale),
@@ -1496,7 +1854,7 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
         current["high_c"] = today["high_c"]
         current["low_c"] = today["low_c"]
         current["sunshine_minutes"] = today["sunshine_minutes"]
-        current["sunshine_text"] = formatDuration(today["sunshine_minutes"])
+        current["sunshine_text"] = formatDuration(today["sunshine_minutes"], locale)
         current["day_minutes"] = today["day_minutes"]
         current["day_length"] = today["day_length"]
     else:
@@ -1507,8 +1865,8 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
         current["sunshine_minutes"] = None
         current["sunshine_text"] = "–"
         current["day_minutes"] = sun_now["dayMinutes"]
-        current["day_length"] = formatDuration(sun_now["dayMinutes"]) if sun_now["dayMinutes"] > 0 else "–"
-    current["observation_text"] = f"{formatTime(current_timestamp, tz, locale)} Uhr"
+        current["day_length"] = formatDuration(sun_now["dayMinutes"], locale) if sun_now["dayMinutes"] > 0 else "–"
+    current["observation_text"] = f"{formatTime(current_timestamp, tz, locale)}{_t('o_clock', locale)}"
     current["humidity_percent"] = humidity_rounded
     current["cloud_cover_percent"] = cloud_rounded
     current["wind_num"] = current["wind_num"] or "–"
@@ -1522,7 +1880,7 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
             break
         copy = dict(hour)
         copy["is_now"] = index == 0 or moment >= reference - timedelta(minutes=30) and not hourly_rail
-        copy["rail_time"] = "Jetzt" if not hourly_rail else copy["time"]
+        copy["rail_time"] = _t("now_short", locale) if not hourly_rail else copy["time"]
         hourly_rail.append(copy)
     next_pairs = [(hour, moment) for hour, moment in pairs if moment >= reference]
     next12 = [hour for hour, _ in next_pairs[:12]]
@@ -1537,14 +1895,17 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
         "start_time": rain_window["time"] if rain_window else "",
         "total12": total_rain12,
         "max_probability": high_prob12,
-        "text": (f"Ab {rain_window['time']} Uhr wird Regen wahrscheinlich." if rain_window
-                 else "In den nächsten 12 Stunden bleibt es voraussichtlich trocken."),
+        "text": (_t("rain_likely_from", locale, time=rain_window["time"]) if rain_window
+                 else _t("dry_12h", locale)),
     }
 
     # --- alerts / station / pressure ---------------------------------------
     severity_ranks = {"extreme": 4, "severe": 3, "moderate": 2, "minor": 1}
-    severity_labels = {"extreme": "Extrem", "severe": "Schwer", "moderate": "Mäßig",
-                       "minor": "Wetterwarnung"}
+    severity_labels = {
+        "de": {"extreme": "Extrem", "severe": "Schwer", "moderate": "Mäßig", "minor": "Wetterwarnung"},
+        "en": {"extreme": "Extreme", "severe": "Severe", "moderate": "Moderate", "minor": "Weather warning"},
+        "nl": {"extreme": "Extreem", "severe": "Ernstig", "moderate": "Gemiddeld", "minor": "Weerwaarschuwing"},
+    }
     alerts: list[dict[str, Any]] = []
     for raw in _list(b.get("alerts")):
         if not isinstance(raw, Mapping):
@@ -1559,20 +1920,22 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
         severity = str(raw.get("severity") or "minor").lower()
         rank = severity_ranks.get(severity, 1)
         alert = _safe_copy(raw)
+        sev_labels = severity_labels.get(locale, severity_labels["de"])
         alert.update({
             "onset": _iso(onset, tz),
             "expires": _iso(expires, tz),
             "severity": severity,
             "severity_rank": rank,
-            "severity_label": severity_labels.get(severity, "Wetterwarnung"),
-            "headline": (_text(raw.get("headline_de")) or _text(raw.get("headline_en"))
-                         or "Amtliche DWD-Warnung"),
-            "description": _text(raw.get("description_de")) or _text(raw.get("description_en")),
-            "instruction": _text(raw.get("instruction_de")) or _text(raw.get("instruction_en")),
-            "event": _text(raw.get("event_de")) or _text(raw.get("event_en")) or "Wetterereignis",
+            "severity_label": sev_labels.get(severity, sev_labels["minor"]),
+            "headline": (_localized_alert_text(raw, "headline", locale)
+                         or _t("official_dwd_warning", locale)),
+            "description": _localized_alert_text(raw, "description", locale),
+            "instruction": _localized_alert_text(raw, "instruction", locale),
+            "event": (_localized_alert_text(raw, "event", locale)
+                      or _t("weather_event", locale)),
         })
-        alert["expiry_text"] = formatAlertExpiry(alert)
-        alert["period_text"] = formatAlertPeriod(alert)
+        alert["expiry_text"] = formatAlertExpiry(alert, locale)
+        alert["period_text"] = formatAlertPeriod(alert, locale)
         alerts.append(alert)
     alerts.sort(key=lambda alert: (-int(alert["severity_rank"]),
                                    toDate(alert["onset"]).timestamp() if alert["onset"] else 0))
@@ -1582,11 +1945,11 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
                         if source.get("id") == raw_current.get("source_id")),
                        sources[0] if sources else None)
     station = _safe_copy(station_raw) if station_raw is not None else None
-    station_name = "Wetterstation"
+    station_name = _t("weather_station", locale)
     if station:
         station_name = str(station.get("station_name") or station.get("id") or station_name)
 
-    trend = _pressure_trend(hourly, hour_dts, current, reference)
+    trend = _pressure_trend(hourly, hour_dts, current, reference, locale)
     pressure = {"value": current_pressure, **trend}
     pressure["text"] = current["pressure_text"]
     current["pressure_trend_label"] = pressure["label"]
@@ -1617,8 +1980,8 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
         phase = "before" if reference < sunrise_now else "after" if reference >= sunset_now else "day"
     else:
         phase = "day"
-    phase_label = {"before": "Vor Sonnenaufgang", "after": "Sonne ist untergegangen"}.get(
-        phase, f"{progress_percent} % des Tages")
+    phase_label = {"before": _t("before_sunrise", locale), "after": _t("after_sunset", locale)}.get(
+        phase, _t("day_percent", locale, percent=progress_percent))
     sun = {
         "sunrise": _iso(sunrise_now, tz),
         "sunset": _iso(sunset_now, tz),
@@ -1626,7 +1989,7 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
         "sunrise_text": formatTime(sunrise_now, tz, locale),
         "sunset_text": formatTime(sunset_now, tz, locale),
         "day_minutes": sun_now["dayMinutes"],
-        "day_length": formatDuration(sun_now["dayMinutes"]) if sun_now["dayMinutes"] > 0 else "–",
+        "day_length": formatDuration(sun_now["dayMinutes"], locale) if sun_now["dayMinutes"] > 0 else "–",
         "progress": progress_raw,
         "progress_percent": progress_percent,
         "phase": phase,
@@ -1645,91 +2008,92 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
         "polar_day": sun_now["polarDay"],
     }
 
-    moon = _moon_info(reference)
-    moon["detail"] = "zunehmend" if moon["waxing"] else "abnehmend"
+    moon = _moon_info(reference, locale)
+    moon["detail"] = _t("waxing", locale) if moon["waxing"] else _t("waning", locale)
     moon["age_days"] = _js_round(moon["age"])
-    moon["detail_line"] = f"{moon['detail']} · {moon['age_days']} Tage alt"
-    moon["caption"] = f"{moon['percent']} % beleuchtet"
+    moon["detail_line"] = f"{moon['detail']} · {_t('days_old', locale, count=moon['age_days'])}"
+    moon["caption"] = _t("illuminated", locale, percent=moon["percent"])
 
     # --- tip (exact old branch order) --------------------------------------
-    next_rain_line = (f"Ab {rain_window['time']} Uhr steigt die Regenwahrscheinlichkeit."
-                      if rain_window else "Die nächsten Stunden bleiben voraussichtlich trocken.")
+    next_rain_line = (_t("rain_prob_rises", locale, time=rain_window["time"])
+                      if rain_window else _t("dry_next_hours", locale))
     severe_alert = next((alert for alert in alerts if alert["severity_rank"] >= 3), None)
     current_family = current["family"]
     temp_value = current["temp_c"]
     gust_value = current["gust_speed"]
     if severe_alert:
         import re
-        cleaned_headline = re.sub(r"^Amtliche WARNUNG vor ", "", severe_alert["headline"], flags=re.IGNORECASE)
+        cleaned_headline = re.sub(
+            r"^(?:Amtliche WARNUNG vor |Official WARNING of |Officiële WAARSCHUWING voor )",
+            "", severe_alert["headline"], flags=re.IGNORECASE)
         tip = {
-            "title": "Amtliche Warnung beachten",
-            "text": (f"{severe_alert['event']}: {cleaned_headline}. "
-                     "Prüfe die DWD-Hinweise für deine Region."),
+            "title": _t("tip_warning_title", locale),
+            "text": _t("tip_warning_text", locale, event=severe_alert["event"], headline=cleaned_headline),
             "icon": "warning",
             "tone": "warning",
         }
     elif (current["condition"] == "thunderstorm"
           or any(hour["icon"] == "thunderstorm" for hour in next12)):
         tip = {
-            "title": "Gewitter im Anmarsch",
-            "text": ("Halte dich von offenen Flächen und hohen Bäumen fern. "
-                     "Lose Gegenstände auf Balkon und Terrasse sichern."),
+            "title": _t("tip_thunder_title", locale),
+            "text": _t("tip_thunder_text", locale),
             "icon": "warning", "tone": "warning",
         }
     elif ((temp_value is not None and temp_value <= 2.5)
           or any(hour["icon"] in ("snow", "sleet") for hour in next12)):
         frost = temp_value is not None and temp_value <= 2.5
         tip = {
-            "title": "Warm durch den Tag",
-            "text": (("Es ist frostig." if frost else "Schnee und Schneeregen sind möglich.")
-                     + " Eine warme Schicht, Handschuhe und feste Schuhe machen den Weg angenehmer."),
+            "title": _t("tip_cold_title", locale),
+            "text": ((_t("tip_frosty", locale) if frost else _t("tip_snow_possible", locale))
+                     + _t("tip_cold_suffix", locale)),
             "icon": "thermometer", "tone": "cool",
         }
     elif ((gust_value is not None and gust_value >= 55)
           or any((hour["gust_speed"] or 0) >= 55 for hour in next12)):
         tip = {
-            "title": "Der Wind legt zu",
-            "text": ("Mit kräftigen Böen rechnen. Fahrradanhänger, Schirme und alles Leichte "
-                     "lieber gut sichern."),
+            "title": _t("tip_wind_title", locale),
+            "text": _t("tip_wind_text", locale),
             "icon": "wind", "tone": "breeze",
         }
     elif (high_prob12 >= 55 or total_rain12 > 0.3) and rain_window:
         tip = {
-            "title": "Regenjacke einpacken",
+            "title": _t("tip_rain_title", locale),
             "text": (f"{next_rain_line} "
-                     + ("Heute kommt einiges zusammen." if total_rain12 > 1
-                        else "Für den Weg reicht meist ein leichter Schutz.")),
+                     + (_t("tip_rain_busy", locale) if total_rain12 > 1
+                        else _t("tip_rain_light", locale))),
             "icon": "umbrella", "tone": "rain",
         }
     elif temp_value is not None and temp_value >= 28:
         tip = {
-            "title": "Sommerlich warm",
-            "text": ("Trinke genug Wasser und such dir für die Mittagsstunden ein schattiges "
-                     "Plätzchen. Die Abendluft wird angenehmer."),
+            "title": _t("tip_warm_title", locale),
+            "text": _t("tip_warm_text", locale),
             "icon": "sun", "tone": "warm",
         }
     elif current_family == "clear" and sunrise_now and sunset_now:
         golden = sunset_now - timedelta(minutes=70)
         tip = {
-            "title": "Der Morgen bleibt klar" if reference < sunrise_now else "Die goldene Stunde wartet",
-            "text": ("Kaum Wolken am Himmel. " + (
-                f"Rund um {formatTime(golden, tz, locale)} Uhr taucht die Sonne alles in warmes Licht."
-                if reference < sunset_now else "Ein guter Abend für einen langen Spaziergang.")),
+            "title": _t("tip_clear_morning", locale) if reference < sunrise_now else _t("tip_clear_golden", locale),
+            "text": (_t("tip_clear_sky", locale) + (
+                _t("tip_golden_text", locale, time=formatTime(golden, tz, locale))
+                if reference < sunset_now else _t("tip_evening_walk", locale))),
             "icon": "sparkles", "tone": "clear",
         }
     elif (current["cloud_cover"] or 0) > 85 and not rain_window:
         tip = {
-            "title": "Grau, aber trocken",
-            "text": ("Dichte Wolken, aber kaum Regen in Sicht. Die Luft bleibt ruhig — "
-                     "ein guter Moment für eine Runde draußen."),
+            "title": _t("tip_grey_title", locale),
+            "text": _t("tip_grey_text", locale),
             "icon": "cloud", "tone": "neutral",
         }
     else:
+        calm_prefix = {
+            "de": f"{current['label']} bei {formatTemp(temp_value, temp_unit)}. ",
+            "en": f"{current['label']} at {formatTemp(temp_value, temp_unit)}. ",
+            "nl": f"{current['label']} bij {formatTemp(temp_value, temp_unit)}. ",
+        }.get(locale, f"{current['label']} bei {formatTemp(temp_value, temp_unit)}. ")
         tip = {
-            "title": "Ein ruhiger Tag",
-            "text": (f"{current['label']} bei {formatTemp(temp_value, temp_unit)}. "
-                     + ("Später kann etwas Regen dazukommen." if rain_window
-                        else "Für die nächsten Stunden ist kaum Regen unterwegs.")),
+            "title": _t("tip_calm_title", locale),
+            "text": calm_prefix + (_t("tip_rain_later", locale) if rain_window
+                                   else _t("tip_dry_hours", locale)),
             "icon": "sparkles", "tone": "neutral",
         }
 
@@ -1737,10 +2101,10 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
     fetched_epoch = _epoch(b.get("fetched_at"))
     fetched_dt = (datetime.fromtimestamp(fetched_epoch, tz=timezone.utc) if fetched_epoch is not None
                   else datetime.fromtimestamp(reference.timestamp(), tz=timezone.utc))
-    fetched_text = formatRelative(fetched_dt, reference, tz)
+    fetched_text = formatRelative(fetched_dt, reference, tz, locale)
     fetched_time = formatTime(fetched_dt, tz, locale)
     stale = bool(b.get("stale"))
-    updated_label = "Offline-Daten" if stale else f"Aktualisiert {fetched_text}"
+    updated_label = _t("offline_data", locale) if stale else _t("updated", locale, value=fetched_text)
 
     charts = {
         "24h": _build_chart("24h", hourly, hour_dts, city_data, settings_data, reference, tz, locale),
@@ -1752,17 +2116,17 @@ def build_model(bundle: dict[str, Any], city: dict[str, Any],
     observed_date = formatDateLong(current_timestamp, tz, locale)
     rain_start = rain_window is not None
     rain_start_time = rain_window["time"] if rain_window else ""
-    hero_outlook = (f"Ab {rain_start_time} Uhr wird Regen wahrscheinlich." if rain_start
-                    else "Voraussichtlich trocken — ruhiges Wetter in Sicht.")
+    hero_outlook = (_t("rain_likely_from", locale, time=rain_start_time) if rain_start
+                    else _t("hero_dry", locale))
     sunshine_minutes = today.get("sunshine_minutes") if today else None
     day_minutes = today.get("day_minutes") if today else None
     if (_finite(day_minutes) is not None and day_minutes > 0
             and _finite(sunshine_minutes) is not None):
         sunshine_bar = round(_clamp(sunshine_minutes / day_minutes * 100, 0, 100), 1)
-        daylight_caption = f"Tageslicht: {formatDuration(day_minutes)}"
+        daylight_caption = _t("daylight", locale, value=formatDuration(day_minutes))
     else:
         sunshine_bar = -1
-        daylight_caption = "seit Sonnenaufgang"
+        daylight_caption = _t("since_sunrise", locale)
 
     return {
         "city": city_data,
