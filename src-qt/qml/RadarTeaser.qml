@@ -10,7 +10,7 @@ Item {
         radius: Theme.radiusLg
         color: "transparent"
         border.width: 1
-        border.color: Theme.day ? "#242179b8" : "#247cc8ff"
+        border.color: "#247cc8ff"
     }
 
     Canvas {
@@ -93,7 +93,7 @@ Item {
 
     Column {
         anchors.left: parent.left
-        anchors.leftMargin: 18
+        anchors.leftMargin: 16
         anchors.right: parent.right
         anchors.rightMargin: 17
         anchors.verticalCenter: parent.verticalCenter
@@ -122,7 +122,7 @@ Item {
             font.family: Theme.fontDisplay
             font.pixelSize: 16
             font.weight: Font.Medium
-            font.letterSpacing: -0.5
+            font.letterSpacing: -0.48
         }
 
         Rectangle { width: parent.width; height: 3; color: "transparent" }
@@ -132,8 +132,8 @@ Item {
             text: teaser.text
             color: Theme.text3
             font.family: Theme.fontBody
-            font.pixelSize: 9
-            lineHeight: 1.35
+            font.pointSize: 9.5 * Theme.cssPx
+            lineHeight: 1.45
             wrapMode: Text.WordWrap
         }
 
@@ -147,7 +147,7 @@ Item {
                 color: Theme.text2
                 font.family: Theme.fontBody
                 font.pixelSize: 9
-                font.weight: Font.DemiBold
+                font.weight: Font.Medium
             }
             UiIcon { anchors.verticalCenter: parent.verticalCenter; name: "arrowUpRight"; iconSize: 11; variant: "accent" }
         }
