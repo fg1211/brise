@@ -10,7 +10,7 @@ Rectangle {
     property real barValue: -1
     property color barColor: Theme.accent
 
-    color: Theme.day ? "#70ffffff" : "#8d09131c"
+    color: Theme.day ? "#70ffffff" : "#8d09141d"
     clip: true
 
     Column {
@@ -35,9 +35,9 @@ Rectangle {
                 text: tile.labelText
                 color: Theme.text3
                 font.family: Theme.fontBody
-                font.pixelSize: 8
-                font.weight: Font.DemiBold
-                font.letterSpacing: 0.08
+                font.pointSize: 8.5 * Theme.cssPx
+                font.weight: Font.Medium
+                font.letterSpacing: 0.085
             }
         }
 
@@ -50,9 +50,11 @@ Rectangle {
                 text: tile.valueText
                 color: Theme.text
                 font.family: Theme.fontDisplay
-                font.pixelSize: 15
+                font.pointSize: 15.5 * Theme.cssPx
                 font.weight: Font.Medium
-                font.letterSpacing: -0.45
+                font.letterSpacing: -0.465
+                lineHeight: 17.05
+                lineHeightMode: Text.FixedHeight
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -60,17 +62,17 @@ Rectangle {
                 text: tile.unitText
                 color: Theme.text3
                 font.family: Theme.fontBody
-                font.pixelSize: 8
-                font.weight: Font.DemiBold
+                font.pointSize: 8.5 * Theme.cssPx
+                font.weight: Font.Normal
             }
         }
 
-        Rectangle { width: parent.width; height: 5; color: "transparent" }
+        Rectangle { width: parent.width; height: tile.barValue >= 0 ? 5 : 0; color: "transparent" }
 
         Rectangle {
             visible: tile.barValue >= 0
             width: parent.width
-            height: 3
+            height: tile.barValue >= 0 ? 3 : 0
             radius: 99
             color: Theme.day ? "#12114237" : "#0dffffff"
             Rectangle {
@@ -82,7 +84,7 @@ Rectangle {
             }
         }
 
-        Rectangle { width: parent.width; height: 3; color: "transparent" }
+        Rectangle { width: parent.width; height: tile.barValue >= 0 ? 3 : 7; color: "transparent" }
 
         Text {
             width: parent.width
