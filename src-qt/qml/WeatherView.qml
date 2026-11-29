@@ -995,9 +995,9 @@ Item {
                                 Rectangle { width: 3; height: 9; anchors.verticalCenter: parent.verticalCenter; radius: 2; color: Theme.day ? "#378fd2" : "#65baff" }
                                 Text { anchors.verticalCenter: parent.verticalCenter; text: "Regenwahrscheinlichkeit"; color: Theme.text3; font.pixelSize: 9 }
                             }
-                            Item { width: Math.max(0, parent.width - 290); height: 1 }
+                            Item { width: Math.max(0, parent.width - 299); height: 1 }
                             Text {
-                                width: 63
+                                width: 72
                                 anchors.verticalCenter: parent.verticalCenter
                                 horizontalAlignment: Text.AlignRight
                                 text: view.text(view.chart, "hint_text", "trocken")
