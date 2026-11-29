@@ -442,6 +442,7 @@ Item {
                                 anchors.rightMargin: 13
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 12
+                                visible: view.ready
                                 width: inLegend.implicitWidth + 20
                                 height: 58
                                 radius: 9
@@ -773,6 +774,7 @@ Item {
                             width: parent.width
                             height: 138
                             cardRadius: Theme.radiusLg
+                            visible: view.ready
                             Text {
                                 x: 17
                                 y: 15
