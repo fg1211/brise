@@ -10,6 +10,7 @@ Rectangle {
 
     Rectangle {
         anchors.fill: parent
+        visible: brise.viewName !== "weather"
         gradient: Gradient {
             GradientStop { position: 0; color: Theme.day ? "#d3fbfffe" : "#cc0e1f2b" }
             GradientStop { position: 1; color: Theme.day ? "#a0eef8f5" : "#a808121b" }
@@ -24,6 +25,7 @@ Rectangle {
         width: 2
         color: Theme.accent
         opacity: 0.35
+        visible: brise.viewName !== "weather"
     }
     Rectangle {
         anchors.right: parent.right
@@ -31,6 +33,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         width: 1
         color: Theme.line
+        visible: brise.viewName !== "weather"
     }
 
     Item {
