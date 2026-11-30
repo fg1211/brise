@@ -109,14 +109,38 @@ Item {
                 z: -1
                 scale: 1 / chromeFactor
                 transformOrigin: Item.TopLeft
+                visible: !view.stacked
+
+                property url chromeSource: chromeFactor === 2
+                    ? (Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day@2x.png")
+                                 : Qt.resolvedUrl("../assets/weather-chrome-ref@2x.png"))
+                    : (Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day.png")
+                                 : Qt.resolvedUrl("../assets/weather-chrome-ref.png"))
 
                 BorderImage {
                     anchors.fill: parent
-                    source: chromeFactor === 2
-                        ? (Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day@2x.png")
-                                     : Qt.resolvedUrl("../assets/weather-chrome-ref@2x.png"))
-                        : (Theme.day ? Qt.resolvedUrl("../assets/weather-chrome-ref-day.png")
-                                     : Qt.resolvedUrl("../assets/weather-chrome-ref.png"))
+                    source: weatherChrome.chromeSource
+                    border.left: 28 * chromeFactor
+                    border.top: 28 * chromeFactor
+                    border.right: 28 * chromeFactor
+                    border.bottom: 28 * chromeFactor
+                    horizontalTileMode: BorderImage.Stretch
+                    verticalTileMode: BorderImage.Stretch
+                    smooth: true
+                    cache: true
+                }
+
+                // The alert banner pushes the cards down. The raster chrome has
+                // its glow bands aligned to the card rows, so draw a second,
+                // shifted copy over the static toolbar area while the cards are
+                // offset. This keeps the panel backgrounds behind the cards.
+                BorderImage {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    y: view.row1Y * chromeFactor
+                    height: parent.height
+                    visible: view.row1Y > 0
+                    source: weatherChrome.chromeSource
                     border.left: 28 * chromeFactor
                     border.top: 28 * chromeFactor
                     border.right: 28 * chromeFactor
@@ -315,6 +339,7 @@ Item {
                     height: view.row1Height
                     radius: Theme.radiusXl
                     heroStyle: true
+
 
                     Canvas {
                         anchors.fill: parent
@@ -706,6 +731,7 @@ Item {
                 WeatherCard {
                     id: nowCard
                     visible: !view.loading
+
                     x: view.stacked ? 0 : view.span8 + view.gap
                     y: view.stacked ? view.row2Y : view.row1Y
                     width: view.stacked ? dashboard.width : view.span4
@@ -909,6 +935,7 @@ Item {
                 WeatherCard {
                     id: trendCard
                     visible: !view.loading
+
                     x: 0
                     y: view.stacked ? view.row3Y : view.row2Y
                     width: view.stacked ? dashboard.width : view.span8
@@ -1158,6 +1185,7 @@ Item {
                 WeatherCard {
                     id: sunCard
                     visible: !view.loading
+
                     x: view.stacked ? 0 : view.span8 + view.gap
                     y: view.stacked ? view.row4Y : view.row2Y
                     width: view.stacked ? dashboard.width : view.span4
@@ -1367,6 +1395,7 @@ Item {
                 WeatherCard {
                     id: forecastCard
                     visible: !view.loading
+
                     x: 0
                     y: view.stacked ? view.row5Y : view.row3Y
                     width: view.stacked ? dashboard.width : view.span8
@@ -1507,6 +1536,7 @@ Item {
 
                     WeatherCard {
                         id: tipCard
+
                         x: 0
                         y: 0
                         width: parent.width
@@ -1616,6 +1646,7 @@ Item {
 
                     WeatherCard {
                         id: alertsCard
+
                         x: 0
                         y: 141
                         width: parent.width

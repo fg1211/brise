@@ -67,6 +67,7 @@ ApplicationWindow {
 
         BorderImage {
             anchors.fill: parent
+            visible: !(viewLoader.item && viewLoader.item.stacked === true)
             source: chromeFactor === 2
                 ? (Theme.day ? Qt.resolvedUrl("../assets/shell-chrome-ref-day@2x.png")
                              : Qt.resolvedUrl("../assets/shell-chrome-ref@2x.png"))
