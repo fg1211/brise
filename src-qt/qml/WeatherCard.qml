@@ -66,9 +66,12 @@ Rectangle {
 
     Rectangle {
         anchors.left: parent.left
+        anchors.leftMargin: card.cardRadius
         anchors.right: parent.right
+        anchors.rightMargin: card.cardRadius
         anchors.top: parent.top
         height: 1
+        radius: 1
         color: Theme.day ? "#ccffffff" : "#1fffffff"
         visible: Theme.stackedCards
     }

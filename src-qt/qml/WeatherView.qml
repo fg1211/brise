@@ -356,8 +356,17 @@ Item {
                             const ctx = getContext("2d");
                             const sw = width - 2;
                             const sh = height - 2;
+                            const radius = parent.cardRadius || Theme.radiusXl;
                             ctx.clearRect(0, 0, width, height);
                             ctx.save();
+                            ctx.beginPath();
+                            ctx.moveTo(radius, 0);
+                            ctx.arcTo(width, 0, width, height, radius);
+                            ctx.arcTo(width, height, 0, height, radius);
+                            ctx.arcTo(0, height, 0, 0, radius);
+                            ctx.arcTo(0, 0, width, 0, radius);
+                            ctx.closePath();
+                            ctx.clip();
                             ctx.translate(1, 1);
                             CssGradient.ellipse(ctx, sw, sh, 0.8, 0.26, 0.55, 0.8, [
                                 [0, "rgba(255,255,255,0.05)"], [0.7, "rgba(255,255,255,0)"]
@@ -391,7 +400,17 @@ Item {
 
                         onPaint: {
                             const ctx = getContext("2d");
+                            const radius = parent.cardRadius || Theme.radiusXl;
                             ctx.clearRect(0, 0, width, height);
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.moveTo(radius, 0);
+                            ctx.arcTo(width, 0, width, height, radius);
+                            ctx.arcTo(width, height, 0, height, radius);
+                            ctx.arcTo(0, height, 0, 0, radius);
+                            ctx.arcTo(0, 0, width, 0, radius);
+                            ctx.closePath();
+                            ctx.clip();
                             ctx.fillStyle = CssGradient.linearGradient(ctx, width, height, 90, Theme.day ? [
                                 [0, "rgba(242,249,246,0.9)"], [0.38, "rgba(242,249,246,0.65)"],
                                 [0.72, "rgba(242,249,246,0.08)"], [1, "rgba(242,249,246,0)"]
@@ -406,6 +425,7 @@ Item {
                                 [0, "rgba(6,14,22,0.76)"], [0.42, "rgba(6,14,22,0)"]
                             ]);
                             ctx.fillRect(0, 0, width, height);
+                            ctx.restore();
                         }
                     }
 
