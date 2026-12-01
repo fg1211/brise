@@ -15,7 +15,7 @@ Rectangle {
     Canvas {
         anchors.fill: parent
         antialiasing: true
-        visible: false
+        visible: Theme.stackedCards
 
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
@@ -70,7 +70,7 @@ Rectangle {
         anchors.top: parent.top
         height: 1
         color: Theme.day ? "#ccffffff" : "#1fffffff"
-        visible: false
+        visible: Theme.stackedCards
     }
 
     Item {

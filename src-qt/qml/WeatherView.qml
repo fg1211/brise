@@ -40,6 +40,9 @@ Item {
     property real row6Height: 418
     property real dashboardHeight: stacked ? row6Y + row6Height : row3Y + 418
 
+    Component.onCompleted: Theme.stackedCards = stacked
+    onStackedChanged: Theme.stackedCards = stacked
+
     function value(object, key, fallback) {
         if (!object || object[key] === undefined || object[key] === null)
             return fallback;
@@ -344,7 +347,7 @@ Item {
                     Canvas {
                         anchors.fill: parent
                         antialiasing: true
-                        visible: false
+                        visible: view.stacked
                         onWidthChanged: requestPaint()
                         onHeightChanged: requestPaint()
                         onVisibleChanged: requestPaint()
@@ -381,7 +384,7 @@ Item {
                     Canvas {
                         anchors.fill: parent
                         antialiasing: true
-                        visible: false
+                        visible: view.stacked
                         onWidthChanged: requestPaint()
                         onHeightChanged: requestPaint()
                         onVisibleChanged: requestPaint()
