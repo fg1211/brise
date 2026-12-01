@@ -342,6 +342,7 @@ Rectangle {
                     height: bar.height
                     Rectangle {
                         anchors.fill: parent
+                        radius: 9
                         color: index === 2
                             ? (winArea.closeArea ? "#cf4b40" : "transparent")
                             : (winArea.containsMouse ? (Theme.day ? "#0f0a2d2d" : "#0fffffff") : "transparent")

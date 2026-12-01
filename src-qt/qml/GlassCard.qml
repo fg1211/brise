@@ -1,4 +1,5 @@
 import QtQuick
+import Qt5Compat.GraphicalEffects
 
 Rectangle {
     id: card
@@ -8,6 +9,15 @@ Rectangle {
     property bool glass: true
     radius: cardRadius
     clip: true
+    layer.enabled: true
+    layer.effect: OpacityMask {
+        maskSource: Rectangle {
+            width: card.width
+            height: card.height
+            radius: card.cardRadius
+            color: "white"
+        }
+    }
     border.width: 1
     border.color: Theme.day ? "#430d9f86" : "#477deed3"
     color: Theme.day ? "#d9ffffff" : "#a6162936"

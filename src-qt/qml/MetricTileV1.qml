@@ -10,6 +10,7 @@ Rectangle {
     property real barValue: -1
     property color barColor: Theme.accent
 
+    radius: Theme.radiusSm
     color: Theme.day ? "#70ffffff" : "#8d09141d"
     clip: true
 
